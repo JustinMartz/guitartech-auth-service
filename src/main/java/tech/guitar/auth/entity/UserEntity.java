@@ -14,9 +14,9 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
-@Entity
+@Entity(name = "User")
 @Table(name = "auth_user") // "user" is reserved in PostgreSQL
-public class User {
+public class UserEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -36,6 +36,8 @@ public class User {
     @Email
     private String email;
 
+    private String role;
+
     @Column(name = "created_on")
     private Instant createdOn;
 
@@ -45,7 +47,7 @@ public class User {
     @Column(name = "deleted_on")
     private Instant deletedOn;
 
-    public User() {
+    public UserEntity() {
     }
 
     @PrePersist
@@ -103,6 +105,14 @@ public class User {
         this.email = email;
     }
 
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
     public Instant getCreatedOn() {
         return createdOn;
     }
@@ -127,5 +137,4 @@ public class User {
         this.deletedOn = deletedOn;
     }
 
-    
 }

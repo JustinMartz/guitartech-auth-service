@@ -1,0 +1,18 @@
+--liquibase formatted sql
+--changeset guitartech:0.0.1-create-user-table
+
+CREATE TABLE auth_user (
+    id BIGSERIAL PRIMARY KEY,
+    external_id UUID NOT NULL UNIQUE,
+    username VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    role VARCHAR(255),
+    created_on TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated_on TIMESTAMP WITH TIME ZONE NOT NULL,
+    deleted_on TIMESTAMP WITH TIME ZONE
+);
+
+CREATE INDEX idx_auth_user_username ON auth_user(username);
+CREATE INDEX idx_auth_user_email ON auth_user(email);
+CREATE INDEX idx_auth_user_external_id ON auth_user(external_id);
