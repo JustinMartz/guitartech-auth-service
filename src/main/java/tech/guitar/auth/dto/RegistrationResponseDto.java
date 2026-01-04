@@ -2,7 +2,7 @@ package tech.guitar.auth.dto;
 
 import java.util.UUID;
 
-public record UserResponseDto(
+public record RegistrationResponseDto(
     UUID id,
     String username,
     String email,
