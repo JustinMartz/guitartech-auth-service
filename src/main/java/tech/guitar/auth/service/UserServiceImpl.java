@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.RegistrationDto;
+import tech.guitar.auth.dto.UpdateUserDto;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.repository.UserRepository;
@@ -64,11 +65,45 @@ public class UserServiceImpl implements UserService {
         return UserMapper.toDomain(user);
     }
 
+    @Override
+    public User updateUser(UUID externalId, UpdateUserDto dto) {
+        UserEntity user = findUserByExternalId(externalId);
+
+        if (user == null) {
+            throw new IllegalArgumentException("User not found");
+        }
+
+        if (dto.username() != null && !dto.username().equals(user.getUsername())) {
+            if (userRepository.existsByUsername(dto.username())) {
+                throw new IllegalArgumentException("Username already exists");
+            }
+            user.setUsername(dto.username());
+        }
+
+        if (dto.email() != null && !dto.email().equals(user.getEmail())) {
+            if (userRepository.existsByEmail(dto.email())) {
+                throw new IllegalArgumentException("Email already exists");
+            }
+            user.setEmail(dto.email());
+        }
+
+        if (dto.role() != null) {
+            user.setRole(dto.role());
+        }
+
+        UserEntity updatedUser = userRepository.save(user);
+        return UserMapper.toDomain(updatedUser);
+    }
+
     private UserEntity findUserByUsernameOrEmail(String usernameOrEmail) {
         UserEntity user = userRepository.findByUsername(usernameOrEmail);
         if (user == null) {
             user = userRepository.findByEmail(usernameOrEmail);
         }
         return user;
+    }
+
+    private UserEntity findUserByExternalId(UUID externalId) {
+        return userRepository.findByExternalId(externalId);
     }
 }

@@ -17,7 +17,6 @@ import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.LoginResponseDto;
 import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.RegistrationResponseDto;
-import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.service.UserService;
 
 import javax.crypto.SecretKey;
