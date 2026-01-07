@@ -47,6 +47,9 @@ public class UserEntity {
     @Column(name = "deleted_on")
     private Instant deletedOn;
 
+    @Column(name = "password_updated_on")
+    private Instant passwordUpdatedOn;
+
     public UserEntity() {
     }
 
@@ -135,6 +138,14 @@ public class UserEntity {
 
     public void setDeletedOn(Instant deletedOn) {
         this.deletedOn = deletedOn;
+    }
+
+    public Instant getPasswordUpdatedOn() {
+        return passwordUpdatedOn;
+    }
+
+    public void setPasswordUpdatedOn(Instant passwordUpdatedOn) {
+        this.passwordUpdatedOn = passwordUpdatedOn;
     }
 
 }
