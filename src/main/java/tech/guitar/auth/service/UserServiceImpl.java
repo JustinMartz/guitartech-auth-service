@@ -9,10 +9,11 @@ import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.UpdateUserDto;
 import tech.guitar.auth.entity.UserEntity;
+import tech.guitar.auth.exception.EmailExistsException;
+import tech.guitar.auth.exception.UsernameExistsException;
 import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.repository.UserRepository;
 
-import java.time.Instant;
 import java.util.UUID;
 
 @Service
@@ -23,30 +24,24 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
-    
+
     @Override
-    public User registerUser(RegistrationDto dto) {
-        // Validate that username doesn't already exist
+    public User registerUser(RegistrationDto dto) throws UsernameExistsException, EmailExistsException {
         if (userRepository.existsByUsername(dto.username())) {
-            throw new IllegalArgumentException("Username already exists");
+            throw new UsernameExistsException(dto.username());
         }
 
-        // Validate that email doesn't already exist
         if (userRepository.existsByEmail(dto.email())) {
-            throw new IllegalArgumentException("Email already exists");
+            throw new EmailExistsException(dto.email());
         }
 
-        // Create the entity from DTO
         UserEntity user = new UserEntity();
         user.setExternalId(UUID.randomUUID());
         user.setUsername(dto.username());
         user.setPasswordHash(passwordEncoder.encode(dto.password()));
         user.setEmail(dto.email());
         user.setRole("ADMIN");
-        user.setCreatedOn(Instant.now());
-        user.setUpdatedOn(Instant.now());
 
-        // Save and return
         return UserMapper.toDomain(userRepository.save(user));
     }
 

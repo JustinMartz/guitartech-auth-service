@@ -17,6 +17,8 @@ import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.LoginResponseDto;
 import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.RegistrationResponseDto;
+import tech.guitar.auth.exception.EmailExistsException;
+import tech.guitar.auth.exception.UsernameExistsException;
 import tech.guitar.auth.service.UserService;
 
 import javax.crypto.SecretKey;
@@ -34,14 +36,14 @@ public class AuthController {
     private UserService userService;
 
     @PostMapping("/register")
-    public ResponseEntity<RegistrationResponseDto> register(@Valid @RequestBody RegistrationDto dto) {
+    public ResponseEntity<RegistrationResponseDto> register(@Valid @RequestBody RegistrationDto dto)
+            throws UsernameExistsException, EmailExistsException {
         User user = userService.registerUser(dto);
         RegistrationResponseDto response = new RegistrationResponseDto(
-            user.getExternalId(),
-            user.getUsername(),
-            user.getEmail(),
-            user.getRole()
-        );
+                user.getExternalId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getRole());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -50,25 +52,23 @@ public class AuthController {
         User user = userService.login(dto);
         String token = generateJwt(user);
         LoginResponseDto response = new LoginResponseDto(
-            user.getExternalId(),
-            user.getUsername(),
-            user.getEmail(),
-            user.getRole(),
-            token
-        );
+                user.getExternalId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getRole(),
+                token);
         return ResponseEntity.ok(response);
     }
 
     private String generateJwt(User user) {
         return Jwts.builder()
-            .setSubject(user.getExternalId().toString())
-            .claim("username", user.getUsername())
-            .claim("email", user.getEmail())
-            .claim("role", user.getRole())
-            .setIssuedAt(new Date())
-            .setExpiration(new Date(System.currentTimeMillis() + JWT_EXPIRATION_MS))
-            .signWith(KEY, SignatureAlgorithm.HS512)
-            .compact();
+                .setSubject(user.getExternalId().toString())
+                .claim("username", user.getUsername())
+                .claim("email", user.getEmail())
+                .claim("role", user.getRole())
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + JWT_EXPIRATION_MS))
+                .signWith(KEY, SignatureAlgorithm.HS512)
+                .compact();
     }
 }
-

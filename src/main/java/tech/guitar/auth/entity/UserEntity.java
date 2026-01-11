@@ -8,14 +8,12 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 @Entity(name = "User")
-@Table(name = "auth_user") // "user" is reserved in PostgreSQL
+@Table(name = "auth_user")
 public class UserEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,34 +36,19 @@ public class UserEntity {
 
     private String role;
 
-    @Column(name = "created_on")
+    @Column(name = "created_on", insertable = false, updatable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')")
     private Instant createdOn;
 
-    @Column(name = "updated_on")
+    @Column(name = "updated_on", insertable = false, updatable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')")
     private Instant updatedOn;
 
     @Column(name = "deleted_on")
     private Instant deletedOn;
 
-    @Column(name = "password_updated_on")
+    @Column(name = "password_updated_on", insertable = false, updatable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')")
     private Instant passwordUpdatedOn;
 
     public UserEntity() {
-    }
-
-    @PrePersist
-    protected void onCreate() {
-        if (externalId == null) {
-            externalId = UUID.randomUUID();
-        }
-        Instant now = Instant.now();
-        createdOn = now;
-        updatedOn = now;
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        updatedOn = Instant.now();
     }
 
     public Long getId() {
