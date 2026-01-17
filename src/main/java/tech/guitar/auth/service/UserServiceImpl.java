@@ -40,7 +40,7 @@ public class UserServiceImpl implements UserService {
         user.setUsername(dto.username());
         user.setPasswordHash(passwordEncoder.encode(dto.password()));
         user.setEmail(dto.email());
-        user.setRole("ADMIN");
+        user.setRole("PLAYER");
 
         return UserMapper.toDomain(userRepository.save(user));
     }

@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/migrations/0.0.1-create-user-table.sql
   - include:
       file: db/changelog/migrations/0.0.1-create-password-updated.sql
+  - include:
+      file: db/changelog/migrations/0.0.1-add-is-paid-user.sql

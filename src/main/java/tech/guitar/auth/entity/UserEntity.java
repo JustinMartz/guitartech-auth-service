@@ -5,12 +5,15 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import tech.guitar.auth.enums.Role;
 
 @Entity(name = "User")
 @Table(name = "auth_user")
@@ -34,7 +37,12 @@ public class UserEntity {
     @Email
     private String email;
 
-    private String role;
+    @Column(name = "role")
+    @Enumerated(EnumType.STRING)
+    private Role role;
+
+    @Column(name = "is_paid_user")
+    private boolean isPaidUser;
 
     @Column(name = "created_on", insertable = false, updatable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')")
     private Instant createdOn;
@@ -92,11 +100,19 @@ public class UserEntity {
     }
 
     public String getRole() {
-        return role;
+        return role.getValue();
     }
 
     public void setRole(String role) {
-        this.role = role;
+        this.role = Role.fromString(role);
+    }
+
+    public boolean isPaidUser() {
+        return isPaidUser;
+    }
+
+    public void setPaidUser(boolean isPaidUser) {
+        this.isPaidUser = isPaidUser;
     }
 
     public Instant getCreatedOn() {

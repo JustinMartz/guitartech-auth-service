@@ -11,6 +11,7 @@ public class UserMapper {
         domainUser.setUsername(user.getUsername());
         domainUser.setEmail(user.getEmail());
         domainUser.setRole(user.getRole());
+        domainUser.setPaidUser(user.isPaidUser());
 
         return domainUser;
     }

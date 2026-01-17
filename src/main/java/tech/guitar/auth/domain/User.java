@@ -8,6 +8,7 @@ public class User {
     private String username;
     private String email;
     private String role;
+    private boolean isPaidUser;
 
     public User() {
     }
@@ -52,5 +53,11 @@ public class User {
         this.role = role;
     }
 
-    
+    public boolean isPaidUser() {
+        return isPaidUser;
+    }
+
+    public void setPaidUser(boolean isPaidUser) {
+        this.isPaidUser = isPaidUser;
+    }
 }

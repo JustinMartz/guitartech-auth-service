@@ -13,26 +13,23 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import tech.guitar.auth.domain.User;
-import tech.guitar.auth.dto.RegistrationResponseDto;
 import tech.guitar.auth.dto.UpdateUserDto;
+import tech.guitar.auth.dto.UpdatedUserResponseDto;
+import tech.guitar.auth.service.TokenService;
 import tech.guitar.auth.service.UserService;
-
-import javax.crypto.SecretKey;
 
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
 
-    private static final String JWT_SECRET = "your-secret-key-change-this-in-production-make-it-at-least-32-characters-long";
-    private static final SecretKey KEY = Keys.hmacShaKeyFor(JWT_SECRET.getBytes());
-
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private TokenService tokenService;
 
     @PutMapping("/{id}")
     public ResponseEntity<?> updateUser(
@@ -49,7 +46,7 @@ public class UserController {
         }
 
         User user = userService.updateUser(id, dto);
-        RegistrationResponseDto response = new RegistrationResponseDto(
+        UpdatedUserResponseDto response = new UpdatedUserResponseDto(
             user.getExternalId(),
             user.getUsername(),
             user.getEmail(),
@@ -64,12 +61,7 @@ public class UserController {
             return null;
         }
 
-        Claims claims = Jwts.parserBuilder()
-            .setSigningKey(KEY)
-            .build()
-            .parseClaimsJws(token)
-            .getBody();
-
+        Claims claims = tokenService.parseToken(token);
         return UUID.fromString(claims.getSubject());
     }
 
@@ -79,12 +71,7 @@ public class UserController {
             return null;
         }
 
-        Claims claims = Jwts.parserBuilder()
-            .setSigningKey(KEY)
-            .build()
-            .parseClaimsJws(token)
-            .getBody();
-
+        Claims claims = tokenService.parseToken(token);
         return (String) claims.get("role");
     }
 
