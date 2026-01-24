@@ -5,7 +5,9 @@
 - ✅ JWT token generation and validation
 - ✅ User registration and login endpoints
 - ✅ User profile update endpoint
-- ** Next: Consider using the io.jsonwebtoken.security.Keys class's 'secretKeyFor(SignatureAlgorithm.HS512)' method to create a key guaranteed to be secure enough for HS512.  See https://tools.ietf.org/html/rfc7518#section-3.2 for more information.
+- ⏳ **Next: Custom exceptions for all things related to JWT validation**
+- ⏳ **Next: Thorough validation of user update requests**
+- ⏳ **Next: Password endpoints for reset and change**
 - ⏳ **Next: Unit tests**
 - ⏳ **Then: CI/CD & deployment**
 

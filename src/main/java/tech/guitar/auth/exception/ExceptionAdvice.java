@@ -11,26 +11,29 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class ExceptionAdvice {
   @ExceptionHandler(InvalidLoginException.class)
   @ResponseStatus(HttpStatus.UNAUTHORIZED)
-  String handleInvalidLogin(InvalidLoginException e) {
-    return e.getMessage();
+  ResponseEntity<GuitarTechError> handleInvalidLogin(InvalidLoginException e) {
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        .body(new GuitarTechError(e.getMessage(), HttpStatus.UNAUTHORIZED));
   }
 
   @ExceptionHandler(UsernameExistsException.class)
   @ResponseStatus(HttpStatus.BAD_REQUEST)
   ResponseEntity<GuitarTechError> handleUsernameExists(UsernameExistsException e) {
-    return ResponseEntity.badRequest().body(new GuitarTechError(e.getMessage()));
+    return ResponseEntity.badRequest()
+        .body(new GuitarTechError(e.getMessage(), HttpStatus.BAD_REQUEST));
   }
 
   @ExceptionHandler(EmailExistsException.class)
   @ResponseStatus(HttpStatus.BAD_REQUEST)
   ResponseEntity<GuitarTechError> handleEmailExists(EmailExistsException e) {
-    return ResponseEntity.badRequest().body(new GuitarTechError(e.getMessage()));
+    return ResponseEntity.badRequest()
+        .body(new GuitarTechError(e.getMessage(), HttpStatus.BAD_REQUEST));
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
   @ResponseStatus(HttpStatus.BAD_REQUEST)
   ResponseEntity<GuitarTechError> handleValidationExceptions(MethodArgumentNotValidException e) {
     String message = e.getBindingResult().getFieldError().getDefaultMessage();
-    return ResponseEntity.badRequest().body(new GuitarTechError(message));
+    return ResponseEntity.badRequest().body(new GuitarTechError(message, HttpStatus.BAD_REQUEST));
   }
 }

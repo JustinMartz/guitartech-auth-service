@@ -10,6 +10,7 @@ import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.UpdateUserDto;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.exception.EmailExistsException;
+import tech.guitar.auth.exception.InvalidLoginException;
 import tech.guitar.auth.exception.UsernameExistsException;
 import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.repository.UserRepository;
@@ -43,15 +44,15 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
-  public User login(LoginDto dto) {
+  public User login(LoginDto dto) throws InvalidLoginException {
     UserEntity user = findUserByUsernameOrEmail(dto.usernameOrEmail());
 
     if (user == null) {
-      throw new IllegalArgumentException("Invalid username or email");
+      throw new InvalidLoginException();
     }
 
     if (!passwordEncoder.matches(dto.password(), user.getPasswordHash())) {
-      throw new IllegalArgumentException("Invalid password");
+      throw new InvalidLoginException();
     }
 
     return UserMapper.toDomain(user);

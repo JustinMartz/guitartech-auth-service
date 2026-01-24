@@ -27,7 +27,7 @@ public class UserController {
   @Autowired private TokenService tokenService;
 
   @PutMapping
-  public ResponseEntity<?> updateUser(
+  public ResponseEntity<UpdatedUserResponseDto> updateUser(
       @Valid @RequestBody UpdateUserDto dto,
       HttpServletRequest request,
       Authentication authentication) {
