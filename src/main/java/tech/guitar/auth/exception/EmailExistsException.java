@@ -1,7 +1,10 @@
 package tech.guitar.auth.exception;
 
 public class EmailExistsException extends Exception {
-    public EmailExistsException(String email) {
-        super(String.format("Email address '%s' already exists. Please choose a different email address.", email));
-    }
+  public EmailExistsException(String email) {
+    super(
+        String.format(
+            "Email address '%s' already exists. Please choose a different email" + " address.",
+            email));
+  }
 }

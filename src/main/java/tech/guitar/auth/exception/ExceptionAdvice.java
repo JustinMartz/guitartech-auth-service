@@ -9,29 +9,28 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class ExceptionAdvice {
-    @ExceptionHandler(InvalidLoginException.class)
-    @ResponseStatus(HttpStatus.UNAUTHORIZED)
-    String handleInvalidLogin(InvalidLoginException e) {
-        return e.getMessage();
-    }
+  @ExceptionHandler(InvalidLoginException.class)
+  @ResponseStatus(HttpStatus.UNAUTHORIZED)
+  String handleInvalidLogin(InvalidLoginException e) {
+    return e.getMessage();
+  }
 
-    @ExceptionHandler(UsernameExistsException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    ResponseEntity<GuitarTechError> handleUsernameExists(UsernameExistsException e) {
-        return ResponseEntity.badRequest().body(new GuitarTechError(e.getMessage()));
-    }
+  @ExceptionHandler(UsernameExistsException.class)
+  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  ResponseEntity<GuitarTechError> handleUsernameExists(UsernameExistsException e) {
+    return ResponseEntity.badRequest().body(new GuitarTechError(e.getMessage()));
+  }
 
-    @ExceptionHandler(EmailExistsException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    ResponseEntity<GuitarTechError> handleEmailExists(EmailExistsException e) {
-        return ResponseEntity.badRequest().body(new GuitarTechError(e.getMessage()));
-    }
+  @ExceptionHandler(EmailExistsException.class)
+  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  ResponseEntity<GuitarTechError> handleEmailExists(EmailExistsException e) {
+    return ResponseEntity.badRequest().body(new GuitarTechError(e.getMessage()));
+  }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    ResponseEntity<GuitarTechError> handleValidationExceptions(MethodArgumentNotValidException e) {
-        String message = e.getBindingResult().getFieldError().getDefaultMessage();
-        return ResponseEntity.badRequest().body(new GuitarTechError(message));
-    }
-
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  ResponseEntity<GuitarTechError> handleValidationExceptions(MethodArgumentNotValidException e) {
+    String message = e.getBindingResult().getFieldError().getDefaultMessage();
+    return ResponseEntity.badRequest().body(new GuitarTechError(message));
+  }
 }

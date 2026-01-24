@@ -2,6 +2,7 @@ plugins {
 	id 'java'
 	id 'org.springframework.boot' version '4.0.1'
 	id 'io.spring.dependency-management' version '1.1.7'
+	id 'com.diffplug.spotless' version '7.2.1'
 }
 
 group = 'tech.guitar'
@@ -41,4 +42,26 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+}
+
+spotless {
+	ratchetFrom 'origin/main'
+
+	format 'misc', {
+		target '*.gradle', '.gitattributes', '.gitignore'
+		trimTrailingWhitespace()
+		leadingSpacesToTabs()
+		endWithNewline()
+	}
+
+	java {
+		target 'src/**/*.java'
+		importOrder()
+		removeUnusedImports()
+		removeWildcardImports()
+		googleJavaFormat('1.28.0')
+				.reflowLongStrings()
+				.skipJavadocFormatting()
+		formatAnnotations()
+	}
 }

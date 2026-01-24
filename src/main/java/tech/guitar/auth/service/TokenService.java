@@ -1,14 +1,13 @@
 package tech.guitar.auth.service;
 
 import io.jsonwebtoken.Claims;
+import java.time.Instant;
 import tech.guitar.auth.domain.User;
 
-import java.time.Instant;
-
 public interface TokenService {
-    String generateToken(User user);
+  String generateToken(User user);
 
-    Instant getTokenExpirationInstant();
+  Instant getTokenExpirationInstant();
 
-    Claims parseToken(String token);
+  Claims parseToken(String token);
 }
