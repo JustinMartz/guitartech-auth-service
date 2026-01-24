@@ -2,6 +2,7 @@ package tech.guitar.auth.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -43,5 +44,30 @@ public class ExceptionAdvice {
   ResponseEntity<GuitarTechError> handleAccessDenied(AccessDeniedException e) {
     return ResponseEntity.status(HttpStatus.FORBIDDEN)
         .body(new GuitarTechError(e.getMessage(), HttpStatus.FORBIDDEN));
+  }
+
+  @ExceptionHandler(HttpMessageNotReadableException.class)
+  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  ResponseEntity<GuitarTechError> handleHttpMessageNotReadable(HttpMessageNotReadableException e) {
+    Throwable cause = e.getCause();
+    if (cause != null && cause.getClass().getSimpleName().equals("UnrecognizedPropertyException")) {
+      String propertyName = extractPropertyName(cause);
+      String message =
+          String.format(
+              "Unknown property '%s' in request body.",
+              propertyName != null ? propertyName : "unknown");
+      return ResponseEntity.badRequest().body(new GuitarTechError(message, HttpStatus.BAD_REQUEST));
+    }
+    return ResponseEntity.badRequest()
+        .body(new GuitarTechError("Invalid request body format.", HttpStatus.BAD_REQUEST));
+  }
+
+  private String extractPropertyName(Throwable exception) {
+    try {
+      java.lang.reflect.Method method = exception.getClass().getMethod("getPropertyName");
+      return (String) method.invoke(exception);
+    } catch (Exception ex) {
+      return null;
+    }
   }
 }
