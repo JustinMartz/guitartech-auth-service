@@ -1,6 +1,6 @@
 package tech.guitar.auth.exception;
 
-public class EmailExistsException extends Exception {
+public class EmailExistsException extends RuntimeException {
   public EmailExistsException(String email) {
     super(
         String.format(

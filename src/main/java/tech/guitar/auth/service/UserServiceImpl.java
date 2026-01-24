@@ -1,11 +1,8 @@
 package tech.guitar.auth.service;
 
 import java.util.UUID;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import jakarta.inject.Inject;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.RegistrationDto;
@@ -13,6 +10,7 @@ import tech.guitar.auth.dto.UpdateUserDto;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.InvalidLoginException;
+import tech.guitar.auth.exception.UserNotFoundException;
 import tech.guitar.auth.exception.UsernameExistsException;
 import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.repository.UserRepository;
@@ -24,15 +22,14 @@ public class UserServiceImpl implements UserService {
 
   private PasswordEncoder passwordEncoder;
 
-  @Inject
   public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
     this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
   }
 
   @Override
-  public User registerUser(RegistrationDto dto)
-      throws UsernameExistsException, EmailExistsException {
+  public User registerUser(RegistrationDto dto) {
+
     if (userRepository.existsByUsername(dto.username())) {
       throw new UsernameExistsException(dto.username());
     }
@@ -71,19 +68,19 @@ public class UserServiceImpl implements UserService {
     UserEntity user = findUserByExternalId(externalId);
 
     if (user == null) {
-      throw new IllegalArgumentException("User not found");
+      throw new UserNotFoundException();
     }
 
     if (dto.username() != null && !dto.username().equals(user.getUsername())) {
       if (userRepository.existsByUsername(dto.username())) {
-        throw new IllegalArgumentException("Username already exists");
+        throw new UsernameExistsException(dto.username());
       }
       user.setUsername(dto.username());
     }
 
     if (dto.email() != null && !dto.email().equals(user.getEmail())) {
       if (userRepository.existsByEmail(dto.email())) {
-        throw new IllegalArgumentException("Email already exists");
+        throw new EmailExistsException(dto.email());
       }
       user.setEmail(dto.email());
     }

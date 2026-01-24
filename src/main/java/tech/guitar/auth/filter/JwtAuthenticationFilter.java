@@ -10,9 +10,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.List;
 import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
@@ -43,12 +46,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         Claims claims =
             Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(jwt).getBody();
 
-        String username = (String) claims.get("username");
+        String externalId = claims.getSubject();
+        String role = (String) claims.get("role");
+
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        if (role != null) {
+          authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
+        }
+
         UsernamePasswordAuthenticationToken authentication =
-            new UsernamePasswordAuthenticationToken(username, null, new ArrayList<>());
+            new UsernamePasswordAuthenticationToken(externalId, null, authorities);
         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         SecurityContextHolder.getContext().setAuthentication(authentication);
       }
+
     } catch (Exception ex) {
       logger.error("Could not set user authentication in security context", ex);
     }

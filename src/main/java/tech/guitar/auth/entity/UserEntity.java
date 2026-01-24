@@ -2,6 +2,7 @@ package tech.guitar.auth.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
@@ -12,10 +13,13 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import tech.guitar.auth.enums.Role;
 
 @Entity(name = "User")
 @Table(name = "auth_user")
+@EntityListeners(AuditingEntityListener.class)
 public class UserEntity {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,11 +50,8 @@ public class UserEntity {
       columnDefinition = "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')")
   private Instant createdOn;
 
-  @Column(
-      name = "updated_on",
-      insertable = false,
-      updatable = false,
-      columnDefinition = "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')")
+  @LastModifiedDate
+  @Column(name = "updated_on")
   private Instant updatedOn;
 
   @Column(name = "deleted_on")

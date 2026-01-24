@@ -5,9 +5,11 @@
 - ✅ JWT token generation and validation
 - ✅ User registration and login endpoints
 - ✅ User profile update endpoint
+- ⏳ **Next: Investigate why id and externalId exist for user**
 - ⏳ **Next: Custom exceptions for all things related to JWT validation**
 - ⏳ **Next: Thorough validation of user update requests**
 - ⏳ **Next: Password endpoints for reset and change**
+- ⏳ **Next: Use UUID as principal**
 - ⏳ **Next: Unit tests**
 - ⏳ **Then: CI/CD & deployment**
 

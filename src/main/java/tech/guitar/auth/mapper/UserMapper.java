@@ -29,12 +29,7 @@ public class UserMapper {
 
   public static LoginResponseDto toLoginResponse(User user, String token) {
     LoginResponseDto loginResponseDto =
-        new LoginResponseDto(
-            user.getExternalId(),
-            user.getUsername(),
-            user.getEmail(),
-            user.getRole().getValue(),
-            token);
+        new LoginResponseDto(user.getExternalId(), user.getUsername(), user.getEmail(), token);
 
     return loginResponseDto;
   }

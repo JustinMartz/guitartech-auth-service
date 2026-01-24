@@ -2,7 +2,6 @@ package tech.guitar.auth.controller;
 
 import jakarta.validation.Valid;
 import java.time.Instant;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -14,8 +13,6 @@ import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.LoginResponseDto;
 import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.RegistrationResponseDto;
-import tech.guitar.auth.exception.EmailExistsException;
-import tech.guitar.auth.exception.UsernameExistsException;
 import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.service.TokenService;
 import tech.guitar.auth.service.UserService;
@@ -24,13 +21,17 @@ import tech.guitar.auth.service.UserService;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-  @Autowired private UserService userService;
+  private UserService userService;
 
-  @Autowired private TokenService tokenService;
+  private TokenService tokenService;
+
+  public AuthController(UserService userService, TokenService tokenService) {
+    this.userService = userService;
+    this.tokenService = tokenService;
+  }
 
   @PostMapping("/register")
-  public ResponseEntity<RegistrationResponseDto> register(@Valid @RequestBody RegistrationDto dto)
-      throws UsernameExistsException, EmailExistsException {
+  public ResponseEntity<RegistrationResponseDto> register(@Valid @RequestBody RegistrationDto dto) {
     User user = userService.registerUser(dto);
     String token = tokenService.generateToken(user);
     Instant expiresAt = tokenService.getTokenExpirationInstant();
