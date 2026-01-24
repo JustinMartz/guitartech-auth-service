@@ -15,7 +15,6 @@ import tech.guitar.auth.dto.LoginResponseDto;
 import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.RegistrationResponseDto;
 import tech.guitar.auth.exception.EmailExistsException;
-import tech.guitar.auth.exception.InvalidLoginException;
 import tech.guitar.auth.exception.UsernameExistsException;
 import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.service.TokenService;
@@ -41,8 +40,7 @@ public class AuthController {
   }
 
   @PostMapping("/login")
-  public ResponseEntity<LoginResponseDto> login(@Valid @RequestBody LoginDto dto)
-      throws InvalidLoginException {
+  public ResponseEntity<LoginResponseDto> login(@Valid @RequestBody LoginDto dto) {
     User user = userService.login(dto);
     String token = tokenService.generateToken(user);
     LoginResponseDto response = UserMapper.toLoginResponse(user, token);

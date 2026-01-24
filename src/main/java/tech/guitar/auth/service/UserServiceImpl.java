@@ -1,9 +1,11 @@
 package tech.guitar.auth.service;
 
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import jakarta.inject.Inject;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.RegistrationDto;
@@ -18,9 +20,15 @@ import tech.guitar.auth.repository.UserRepository;
 @Service
 public class UserServiceImpl implements UserService {
 
-  @Autowired private UserRepository userRepository;
+  private UserRepository userRepository;
 
-  @Autowired private PasswordEncoder passwordEncoder;
+  private PasswordEncoder passwordEncoder;
+
+  @Inject
+  public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    this.userRepository = userRepository;
+    this.passwordEncoder = passwordEncoder;
+  }
 
   @Override
   public User registerUser(RegistrationDto dto)
@@ -44,7 +52,7 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
-  public User login(LoginDto dto) throws InvalidLoginException {
+  public User login(LoginDto dto) {
     UserEntity user = findUserByUsernameOrEmail(dto.usernameOrEmail());
 
     if (user == null) {
@@ -89,11 +97,9 @@ public class UserServiceImpl implements UserService {
   }
 
   private UserEntity findUserByUsernameOrEmail(String usernameOrEmail) {
-    UserEntity user = userRepository.findByUsername(usernameOrEmail);
-    if (user == null) {
-      user = userRepository.findByEmail(usernameOrEmail);
-    }
-    return user;
+    return userRepository
+        .findByUsername(usernameOrEmail)
+        .orElseGet(() -> userRepository.findByEmail(usernameOrEmail));
   }
 
   private UserEntity findUserByExternalId(UUID externalId) {

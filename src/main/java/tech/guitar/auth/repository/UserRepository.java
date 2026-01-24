@@ -1,5 +1,6 @@
 package tech.guitar.auth.repository;
 
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -11,7 +12,7 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
 
   boolean existsByEmail(String email);
 
-  UserEntity findByUsername(String username);
+  Optional<UserEntity> findByUsername(String username);
 
   UserEntity findByEmail(String email);
 

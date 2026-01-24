@@ -1,6 +1,6 @@
 package tech.guitar.auth.exception;
 
-public class InvalidLoginException extends Exception {
+public class InvalidLoginException extends RuntimeException {
   private static final String EXCEPTION_MESSAGE = "Invalid username or password. Please try again.";
 
   public InvalidLoginException() {
