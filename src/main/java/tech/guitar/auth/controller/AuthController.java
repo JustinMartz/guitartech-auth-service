@@ -16,6 +16,7 @@ import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.RegistrationResponseDto;
 import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.UsernameExistsException;
+import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.service.TokenService;
 import tech.guitar.auth.service.UserService;
 
@@ -49,12 +50,8 @@ public class AuthController {
     public ResponseEntity<LoginResponseDto> login(@Valid @RequestBody LoginDto dto) {
         User user = userService.login(dto);
         String token = tokenService.generateToken(user);
-        LoginResponseDto response = new LoginResponseDto(
-                user.getExternalId(),
-                user.getUsername(),
-                user.getEmail(),
-                user.getRole(),
-                token);
+        LoginResponseDto response = UserMapper.toLoginResponse(user, token);
+
         return ResponseEntity.ok(response);
     }
 }

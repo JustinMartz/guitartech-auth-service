@@ -2,12 +2,14 @@ package tech.guitar.auth.domain;
 
 import java.util.UUID;
 
+import tech.guitar.auth.enums.Role;
+
 public class User {
     private Long id;
     private UUID externalId;
     private String username;
     private String email;
-    private String role;
+    private Role role;
     private boolean isPaidUser;
 
     public User() {
@@ -45,11 +47,11 @@ public class User {
         this.email = email;
     }
 
-    public String getRole() {
+    public Role getRole() {
         return role;
     }
 
-    public void setRole(String role) {
+    public void setRole(Role role) {
         this.role = role;
     }
 

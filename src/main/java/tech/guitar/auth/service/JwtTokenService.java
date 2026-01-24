@@ -35,7 +35,7 @@ public class JwtTokenService implements TokenService {
                 .setSubject(user.getExternalId().toString())
                 .claim("username", user.getUsername())
                 .claim("role", user.getRole())
-                .claim("isUserPaid", user.isPaidUser())
+                .claim("isPaidUser", user.isPaidUser())
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
                 .signWith(key, SignatureAlgorithm.HS512)

@@ -18,6 +18,7 @@ import jakarta.validation.Valid;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.UpdateUserDto;
 import tech.guitar.auth.dto.UpdatedUserResponseDto;
+import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.service.TokenService;
 import tech.guitar.auth.service.UserService;
 
@@ -46,12 +47,8 @@ public class UserController {
         }
 
         User user = userService.updateUser(id, dto);
-        UpdatedUserResponseDto response = new UpdatedUserResponseDto(
-            user.getExternalId(),
-            user.getUsername(),
-            user.getEmail(),
-            user.getRole()
-        );
+        UpdatedUserResponseDto response = UserMapper.toUpdatedUserResponse(user);
+        
         return ResponseEntity.ok(response);
     }
 
