@@ -13,6 +13,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class AuthenticationEntryPointImpl implements AuthenticationEntryPoint {
 
+  private static final String UNAUTHORIZED_MESSAGE =
+      "Authentication required. Please verify your request is made with a valid Authentication"
+          + " Bearer token.";
+
   @Override
   public void commence(
       HttpServletRequest request,
@@ -23,10 +27,7 @@ public class AuthenticationEntryPointImpl implements AuthenticationEntryPoint {
     response.setStatus(HttpStatus.UNAUTHORIZED.value());
 
     String errorJson =
-        String.format(
-            "{\"error\":\"Authentication required. Verify request is made with a valid"
-                + " Authentication Bearer token.\",\"httpStatus\":%d}",
-            HttpStatus.UNAUTHORIZED.value());
+        new GuitarTechApiMessage(UNAUTHORIZED_MESSAGE, HttpStatus.UNAUTHORIZED).toString();
 
     response.getWriter().write(errorJson);
   }

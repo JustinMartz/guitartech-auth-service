@@ -1,6 +1,5 @@
 package tech.guitar.auth.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
@@ -18,8 +17,15 @@ import tech.guitar.auth.filter.JwtAuthenticationFilter;
 @EnableJpaAuditing
 public class SecurityConfig {
 
-  @Autowired private JwtAuthenticationFilter jwtAuthenticationFilter;
-  @Autowired private AuthenticationEntryPointImpl authenticationEntryPoint;
+  private JwtAuthenticationFilter jwtAuthenticationFilter;
+  private AuthenticationEntryPointImpl authenticationEntryPoint;
+
+  public SecurityConfig(
+      JwtAuthenticationFilter jwtAuthenticationFilter,
+      AuthenticationEntryPointImpl authenticationEntryPoint) {
+    this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+    this.authenticationEntryPoint = authenticationEntryPoint;
+  }
 
   @Bean
   public PasswordEncoder passwordEncoder() {

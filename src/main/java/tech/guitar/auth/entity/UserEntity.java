@@ -47,7 +47,8 @@ public class UserEntity {
       name = "created_on",
       insertable = false,
       updatable = false,
-      columnDefinition = "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')")
+      columnDefinition =
+          "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
   private Instant createdOn;
 
   @LastModifiedDate
