@@ -28,37 +28,50 @@ public class UserEntity {
   @Column(unique = true, nullable = false)
   private UUID externalId;
 
-  @NotBlank @Column(unique = true)
+  @NotBlank @Column(unique = true, nullable = false)
   private String username;
 
-  @NotBlank @Column(name = "password_hash")
+  @NotBlank @Column(name = "password_hash", nullable = false)
   private String passwordHash;
 
-  @NotBlank @Email private String email;
+  @NotBlank @Email @Column(nullable = false)
+  private String email;
 
-  @Column(name = "role")
+  @Column(name = "role", nullable = false)
   @Enumerated(EnumType.STRING)
   private Role role;
 
-  @Column(name = "is_paid_user")
+  @Column(name = "is_paid_user", nullable = false)
   private boolean isPaidUser;
 
   @Column(
       name = "created_on",
       insertable = false,
       updatable = false,
+      nullable = false,
       columnDefinition =
           "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
   private Instant createdOn;
 
   @LastModifiedDate
-  @Column(name = "updated_on")
+  @Column(
+      name = "updated_on",
+      insertable = false,
+      nullable = false,
+      columnDefinition =
+          "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
   private Instant updatedOn;
 
   @Column(name = "deleted_on")
   private Instant deletedOn;
 
-  @Column(name = "password_updated_on")
+  @Column(
+      name = "password_updated_on",
+      insertable = false,
+      updatable = false,
+      nullable = false,
+      columnDefinition =
+          "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
   private Instant passwordUpdatedOn;
 
   public UserEntity() {}

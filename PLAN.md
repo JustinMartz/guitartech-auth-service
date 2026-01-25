@@ -5,8 +5,8 @@
 - ✅ JWT token generation and validation
 - ✅ User registration and login endpoints
 - ✅ User profile update endpoint
-- ⏳ **Next: Custom exceptions for all things related to JWT validation**
-- ⏳ **Next: Password endpoint for reset**
+- ⏳ **Next: Password endpoint for reset: requires email and password reset service**
+- ⏳ **Next: Update passwordUpdatedOn to match updatedOn**
 - ⏳ **Next: Unit tests**
 - ⏳ **Then: CI/CD & deployment**
 
