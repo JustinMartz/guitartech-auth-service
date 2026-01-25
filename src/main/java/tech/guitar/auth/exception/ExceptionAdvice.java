@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -60,6 +61,13 @@ public class ExceptionAdvice {
     }
     return ResponseEntity.badRequest()
         .body(new GuitarTechError("Invalid request body format.", HttpStatus.BAD_REQUEST));
+  }
+
+  @ExceptionHandler(AuthorizationDeniedException.class)
+  @ResponseStatus(HttpStatus.FORBIDDEN)
+  ResponseEntity<GuitarTechError> handleAuthorizationDenied(AuthorizationDeniedException e) {
+    return ResponseEntity.status(HttpStatus.FORBIDDEN)
+        .body(new GuitarTechError(e.getMessage(), HttpStatus.FORBIDDEN));
   }
 
   private String extractPropertyName(Throwable exception) {

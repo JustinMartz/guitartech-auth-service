@@ -6,7 +6,7 @@
 - ✅ User registration and login endpoints
 - ✅ User profile update endpoint
 - ⏳ **Next: Custom exceptions for all things related to JWT validation**
-- ⏳ **Next: Password endpoints for reset and change**
+- ⏳ **Next: Password endpoints for reset, add PreAuthorize to reset and update**
 - ⏳ **Next: Unit tests**
 - ⏳ **Then: CI/CD & deployment**
 

@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.PasswordDto;
