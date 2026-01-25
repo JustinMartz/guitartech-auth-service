@@ -57,11 +57,7 @@ public class UserEntity {
   @Column(name = "deleted_on")
   private Instant deletedOn;
 
-  @Column(
-      name = "password_updated_on",
-      insertable = false,
-      updatable = false,
-      columnDefinition = "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')")
+  @Column(name = "password_updated_on")
   private Instant passwordUpdatedOn;
 
   public UserEntity() {}

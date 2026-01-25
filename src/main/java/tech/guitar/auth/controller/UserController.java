@@ -10,10 +10,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tech.guitar.auth.domain.User;
+import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.dto.UpdateUserDto;
 import tech.guitar.auth.dto.UpdatedUserResponseDto;
 import tech.guitar.auth.mapper.UserMapper;
-import tech.guitar.auth.service.TokenService;
 import tech.guitar.auth.service.UserService;
 
 @RestController
@@ -24,11 +24,9 @@ public class UserController {
   private static final String ACCESS_DENIED_EXCEPTION_MESSAGE = "Only admins can update roles.";
 
   private UserService userService;
-  private TokenService tokenService;
 
-  public UserController(UserService userService, TokenService tokenService) {
+  public UserController(UserService userService) {
     this.userService = userService;
-    this.tokenService = tokenService;
   }
 
   @PutMapping
@@ -49,5 +47,13 @@ public class UserController {
     UpdatedUserResponseDto response = UserMapper.toUpdatedUserResponse(user);
 
     return ResponseEntity.ok(response);
+  }
+
+  @PutMapping("/password")
+  public ResponseEntity<String> updatePassword(
+      @Valid @RequestBody PasswordDto passwordDto, Authentication authentication) {
+    UUID authenticatedUserId = UUID.fromString(authentication.getName());
+    userService.updatePassword(authenticatedUserId, passwordDto);
+    return ResponseEntity.ok("Password updated successfully.");
   }
 }

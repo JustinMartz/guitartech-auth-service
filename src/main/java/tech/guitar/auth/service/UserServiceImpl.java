@@ -1,10 +1,13 @@
 package tech.guitar.auth.service;
 
+import java.time.Instant;
 import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.LoginDto;
+import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.UpdateUserDto;
 import tech.guitar.auth.entity.UserEntity;
@@ -65,7 +68,7 @@ public class UserServiceImpl implements UserService {
 
   @Override
   public User updateUser(UUID externalId, UpdateUserDto dto) {
-    UserEntity user = findUserByExternalId(externalId);
+    UserEntity user = userRepository.findByExternalId(externalId);
 
     if (user == null) {
       throw new UserNotFoundException();
@@ -99,7 +102,16 @@ public class UserServiceImpl implements UserService {
         .orElseGet(() -> userRepository.findByEmail(usernameOrEmail));
   }
 
-  private UserEntity findUserByExternalId(UUID externalId) {
-    return userRepository.findByExternalId(externalId);
+  @Override
+  public void updatePassword(UUID externalId, PasswordDto passwordDto) {
+    UserEntity user = userRepository.findByExternalId(externalId);
+
+    if (user == null) {
+      throw new UserNotFoundException();
+    }
+
+    user.setPasswordHash(passwordEncoder.encode(passwordDto.password()));
+    user.setPasswordUpdatedOn(Instant.now());
+    userRepository.save(user);
   }
 }
