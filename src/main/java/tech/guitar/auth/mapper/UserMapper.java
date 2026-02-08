@@ -1,8 +1,9 @@
 package tech.guitar.auth.mapper;
 
+import java.time.Instant;
 import tech.guitar.auth.domain.User;
-import tech.guitar.auth.dto.LoginResponseDto;
 import tech.guitar.auth.dto.UpdatedUserResponseDto;
+import tech.guitar.auth.dto.UserJwtDto;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.enums.Role;
 
@@ -27,10 +28,10 @@ public class UserMapper {
     return updatedUserResponseDto;
   }
 
-  public static LoginResponseDto toLoginResponse(User user, String token) {
-    LoginResponseDto loginResponseDto =
-        new LoginResponseDto(user.getExternalId(), user.getUsername(), user.getEmail(), token);
+  public static UserJwtDto toUserJwt(User user, String token, Instant tokenExpiresAt) {
+    UserJwtDto userJwt =
+        new UserJwtDto(user.getExternalId(), user.getUsername(), token, tokenExpiresAt);
 
-    return loginResponseDto;
+    return userJwt;
   }
 }

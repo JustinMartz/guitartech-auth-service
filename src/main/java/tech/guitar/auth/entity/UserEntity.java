@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import java.time.Instant;
 import java.util.UUID;
-import org.springframework.data.annotation.LastModifiedDate;
+import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import tech.guitar.auth.enums.Role;
 
@@ -25,16 +25,18 @@ public class UserEntity {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @Column(unique = true, nullable = false)
+  @Column(name = "external_id", unique = true, nullable = false)
   private UUID externalId;
 
-  @NotBlank @Column(unique = true, nullable = false)
+  @NotBlank
+  @Column(unique = true, nullable = false)
   private String username;
 
-  @NotBlank @Column(name = "password_hash", nullable = false)
-  private String passwordHash;
+  // @NotBlank @Column(name = "password_hash", nullable = false)
+  // private String passwordHash;
 
-  @NotBlank @Email @Column(nullable = false)
+  @Email
+  @Column(unique = true, nullable = true)
   private String email;
 
   @Column(name = "role", nullable = false)
@@ -44,6 +46,7 @@ public class UserEntity {
   @Column(name = "is_paid_user", nullable = false)
   private boolean isPaidUser;
 
+  @CreationTimestamp
   @Column(
       name = "created_on",
       insertable = false,
@@ -53,26 +56,11 @@ public class UserEntity {
           "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
   private Instant createdOn;
 
-  @LastModifiedDate
-  @Column(
-      name = "updated_on",
-      insertable = false,
-      nullable = false,
-      columnDefinition =
-          "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
+  @Column(name = "updated_on", nullable = false)
   private Instant updatedOn;
 
   @Column(name = "deleted_on")
   private Instant deletedOn;
-
-  @Column(
-      name = "password_updated_on",
-      insertable = false,
-      updatable = false,
-      nullable = false,
-      columnDefinition =
-          "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
-  private Instant passwordUpdatedOn;
 
   public UserEntity() {}
 
@@ -100,14 +88,6 @@ public class UserEntity {
     this.username = username;
   }
 
-  public String getPasswordHash() {
-    return passwordHash;
-  }
-
-  public void setPasswordHash(String passwordHash) {
-    this.passwordHash = passwordHash;
-  }
-
   public String getEmail() {
     return email;
   }
@@ -120,8 +100,8 @@ public class UserEntity {
     return role.getValue();
   }
 
-  public void setRole(String role) {
-    this.role = Role.fromString(role);
+  public void setRole(Role role) {
+    this.role = role;
   }
 
   public boolean isPaidUser() {
@@ -154,13 +134,5 @@ public class UserEntity {
 
   public void setDeletedOn(Instant deletedOn) {
     this.deletedOn = deletedOn;
-  }
-
-  public Instant getPasswordUpdatedOn() {
-    return passwordUpdatedOn;
-  }
-
-  public void setPasswordUpdatedOn(Instant passwordUpdatedOn) {
-    this.passwordUpdatedOn = passwordUpdatedOn;
   }
 }

@@ -1,6 +1,7 @@
 package tech.guitar.auth.service;
 
-import java.time.Instant;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -9,23 +10,31 @@ import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.UpdateUserDto;
+import tech.guitar.auth.entity.PasswordEntity;
 import tech.guitar.auth.entity.UserEntity;
+import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.InvalidLoginException;
 import tech.guitar.auth.exception.UserNotFoundException;
 import tech.guitar.auth.exception.UsernameExistsException;
 import tech.guitar.auth.mapper.UserMapper;
+import tech.guitar.auth.repository.PasswordRepository;
 import tech.guitar.auth.repository.UserRepository;
 
 @Service
 public class UserServiceImpl implements UserService {
 
   private UserRepository userRepository;
+  private PasswordRepository passwordRepository;
 
   private PasswordEncoder passwordEncoder;
 
-  public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+  public UserServiceImpl(
+      UserRepository userRepository,
+      PasswordRepository passwordRepository,
+      PasswordEncoder passwordEncoder) {
     this.userRepository = userRepository;
+    this.passwordRepository = passwordRepository;
     this.passwordEncoder = passwordEncoder;
   }
 
@@ -43,22 +52,34 @@ public class UserServiceImpl implements UserService {
     UserEntity user = new UserEntity();
     user.setExternalId(UUID.randomUUID());
     user.setUsername(dto.username());
-    user.setPasswordHash(passwordEncoder.encode(dto.password()));
     user.setEmail(dto.email());
-    user.setRole("PLAYER");
+    user.setRole(Role.PLAYER);
 
-    return UserMapper.toDomain(userRepository.save(user));
+    UserEntity savedUser = userRepository.save(user);
+
+    if (Objects.nonNull(dto.password())) {
+      String passwordHash = passwordEncoder.encode(dto.password());
+      PasswordEntity passwordEntity = new PasswordEntity().setPasswordHash(passwordHash);
+      passwordRepository.save(passwordEntity);
+    }
+
+    return UserMapper.toDomain(savedUser);
   }
 
   @Override
   public User login(LoginDto dto) {
-    UserEntity user = findUserByUsernameOrEmail(dto.usernameOrEmail());
+    UserEntity user;
+    Optional<UserEntity> userOptional = userRepository.findByUsername(dto.username());
 
-    if (user == null) {
+    if (userOptional.isEmpty()) {
       throw new InvalidLoginException();
+    } else {
+      user = userOptional.get();
     }
 
-    if (!passwordEncoder.matches(dto.password(), user.getPasswordHash())) {
+    PasswordEntity passwordEntity = passwordRepository.findByUserId(user.getId());
+    // if password exists for user then compare it
+    if (!passwordEncoder.matches(dto.password(), passwordEntity.getPasswordHash())) {
       throw new InvalidLoginException();
     }
 
@@ -88,29 +109,22 @@ public class UserServiceImpl implements UserService {
     }
 
     if (dto.role() != null) {
-      user.setRole(dto.role());
+      user.setRole(Role.fromString(dto.role()));
     }
 
     UserEntity updatedUser = userRepository.save(user);
     return UserMapper.toDomain(updatedUser);
   }
 
-  private UserEntity findUserByUsernameOrEmail(String usernameOrEmail) {
-    return userRepository
-        .findByUsername(usernameOrEmail)
-        .orElseGet(() -> userRepository.findByEmail(usernameOrEmail));
-  }
-
   @Override
-  public void updatePassword(UUID externalId, PasswordDto passwordDto) {
-    UserEntity user = userRepository.findByExternalId(externalId);
+  public void updatePassword(UUID externalUserId, PasswordDto password) {
+    UserEntity user = userRepository.findByExternalId(externalUserId);
+    // if user exists
+    PasswordEntity passwordEntity = passwordRepository.findByUserId(user.getId());
+    // if password exists
+    String passwordHash = passwordEncoder.encode(password.password());
 
-    if (user == null) {
-      throw new UserNotFoundException();
-    }
-
-    user.setPasswordHash(passwordEncoder.encode(passwordDto.password()));
-    user.setPasswordUpdatedOn(Instant.now());
-    userRepository.save(user);
+    passwordEntity.setPasswordHash(passwordHash);
+    passwordRepository.save(passwordEntity);
   }
 }

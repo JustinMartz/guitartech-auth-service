@@ -57,6 +57,7 @@ public class UserController {
   public ResponseEntity<GuitarTechApiMessage> updatePassword(
       @Valid @RequestBody PasswordDto passwordDto, Authentication authentication) {
     UUID authenticatedUserId = UUID.fromString(authentication.getName());
+
     userService.updatePassword(authenticatedUserId, passwordDto);
 
     return ResponseEntity.ok()

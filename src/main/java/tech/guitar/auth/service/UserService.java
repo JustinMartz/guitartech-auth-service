@@ -1,6 +1,7 @@
 package tech.guitar.auth.service;
 
 import java.util.UUID;
+
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.PasswordDto;
@@ -16,5 +17,6 @@ public interface UserService {
 
   User updateUser(UUID externalId, UpdateUserDto dto);
 
-  void updatePassword(UUID externalId, PasswordDto passwordDto);
+  void updatePassword(UUID externalUserId, PasswordDto passwordDto);
+
 }

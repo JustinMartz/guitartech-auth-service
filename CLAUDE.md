@@ -214,25 +214,131 @@ Exception → ExceptionAdvice.handleInvalidLogin() → 401 Unauthorized
 4. **No Token Revocation** - No logout/token blacklisting; tokens valid until expiration
 5. **Role Management** - Role stored as plain string, not a normalized enum or separate table
 6. **Soft Deletes** - `deleted_on` column exists but soft delete logic not implemented in repository queries
-7. **Limited Testing** - Only context loader test; needs comprehensive unit and integration tests
+7. **Incomplete Test Coverage** - Repository layer comprehensive (39 tests); still needs service and controller tests
 8. **No Audit Logging** - No created_by/updated_by fields for audit trails
 
 ## Development Workflow
 
-1. **Feature branches** - Branch off `master` (default branch)
+1. **Feature branches** - Branch off `main` (default branch)
 2. **Validation** - Always validate at DTO level first, add service-level checks for business rules
 3. **Exception handling** - Add handler to `ExceptionAdvice` for custom exceptions
 4. **Database changes** - Create new Liquibase migration files; DO NOT modify existing ones
-5. **Timestamps** - Let database handle via defaults; don't set in Java code
-6. **Testing** - Use Spring Boot Test starters for JPA, Security, Validation testing
+5. **Timestamps** - Let database handle via defaults (defaults set to `CURRENT_TIMESTAMP AT TIME ZONE 'UTC'`); don't set in Java code
+6. **Testing**:
+   - **Repository tests**: Extend `AbstractRepositoryTest`, use `UserEntityBuilder` for fixtures
+   - **Service tests**: Extend `AbstractIntegrationTest`, mock repositories or use real DB
+   - **Controller tests**: Use `@WebMvcTest` with MockMvc, mock service layer
+   - Run all tests: `./gradlew test` (Testcontainers automatically manages database)
+
+## Testing Framework
+
+### Overview
+The project uses **Testcontainers** with PostgreSQL for integration testing. Tests run against a real PostgreSQL database instance (containerized), not an in-memory database. This ensures tests validate actual database behavior.
+
+### Key Components
+
+**Dependencies** (in `build.gradle`):
+```gradle
+testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+testImplementation 'org.testcontainers:junit-jupiter:1.20.4'
+testImplementation 'org.testcontainers:postgresql:1.20.4'
+```
+
+**Test Configuration** (`src/test/resources/application.properties`):
+```properties
+spring.jpa.properties.hibernate.jdbc.time_zone=UTC
+spring.liquibase.enabled=true  # Liquibase migrations run in test DB
+```
+
+### Base Test Classes
+
+**AbstractIntegrationTest** (`tech.guitar.auth`):
+- Declares PostgreSQL container with @Container and @ServiceConnection
+- JVM timezone set to UTC in static initializer
+- PostgreSQL server configured with timezone=UTC
+- All integration tests extend this class
+
+**AbstractRepositoryTest** (`tech.guitar.auth.repository`):
+- Extends AbstractIntegrationTest
+- Provides EntityManager and DataSource access
+- Implements @AfterEach database cleanup via raw JDBC
+- Template for repository-layer tests
+
+### Writing Integration Tests
+
+**Pattern:**
+```java
+@DisplayName("Feature name")
+class UserRepositoryTest extends AbstractRepositoryTest {
+
+  @Autowired private UserRepository userRepository;
+
+  @Test
+  @DisplayName("should do something")
+  void shouldDoSomething() {
+    // Given
+    UserEntity user = UserEntityBuilder.aUser().build();
+
+    // When
+    UserEntity saved = userRepository.save(user);
+
+    // Then
+    assertThat(saved.getId()).isNotNull();
+  }
+}
+```
+
+### Database Cleanup Strategy
+
+After each test, `cleanupDatabase()` executes:
+1. `entityManager.clear()` - Removes all Hibernate-managed entities
+2. Raw JDBC `DELETE FROM auth_user` - Bypasses Spring transaction management
+3. Connection auto-commits the delete
+
+This approach handles PostgreSQL's transaction abort state when tests intentionally trigger constraint violations.
+
+### Timezone Handling in Tests
+
+Timestamps work correctly because:
+1. **JVM Default**: `TimeZone.setDefault(TimeZone.getTimeZone("UTC"))` in AbstractIntegrationTest
+2. **PostgreSQL Server**: `-c timezone=UTC` passed to container startup
+3. **Hibernate**: `spring.jpa.properties.hibernate.jdbc.time_zone=UTC` configured
+
+All three layers aligned to UTC ensures `Instant` objects in Java match database timestamps without offset issues.
+
+### Testing Constraints and Exceptions
+
+Tests can safely validate exception scenarios:
+```java
+@Test
+@DisplayName("should throw on duplicate username")
+void shouldThrowOnDuplicate() {
+  userRepository.save(UserEntityBuilder.aUser().withUsername("dup").build());
+
+  UserEntity duplicate = UserEntityBuilder.aUser().withUsername("dup").build();
+  assertThatThrownBy(() -> userRepository.saveAndFlush(duplicate))
+      .isInstanceOf(DataIntegrityViolationException.class);
+}
+```
+
+The database cleanup strategy ensures the failed transaction state doesn't break subsequent tests.
+
+### Test Utilities
+
+**UserEntityBuilder** (`tech.guitar.auth.testutil`):
+- Fluent builder for creating UserEntity test fixtures
+- Methods: `withUsername()`, `withEmail()`, `withRole()`, `asPaidUser()`, etc.
+- Generates valid random data by default
+
+---
 
 ## CI/CD & Deployment
 
-The project uses **GitLab CI/CD** (defined in `.gitlab-ci.yml`):
+The project uses **Gradle** for builds and **GitLab CI/CD** (defined in `.gitlab-ci.yml`):
 - Stages: build, test
-- Build: Maven compilation with caching
-- Test: Unit tests via Maven
-- Environment: JDK 17, Maven 3.8
+- Build: Gradle compilation with caching
+- Test: `./gradlew test` runs all tests (including Testcontainers)
+- Environment: JDK 21, Gradle 9.2+
 
 ## File Structure Quick Reference
 
@@ -255,4 +361,21 @@ src/main/resources/
 └── db/changelog/
     ├── db.changelog-master.yaml                # Migration master list
     └── migrations/{*.sql}                      # SQL migrations
+
+src/test/java/tech/guitar/auth/
+├── AbstractIntegrationTest.java                # Base class for all integration tests (Testcontainers)
+├── repository/
+│   ├── AbstractRepositoryTest.java             # Base class for repository tests
+│   ├── UserRepositoryTest.java                 # 39 integration tests for UserRepository
+│   └── ...                                     # Future: Other repository tests
+├── service/
+│   └── ...                                     # Future: Service layer tests
+├── controller/
+│   └── ...                                     # Future: Controller layer tests
+└── testutil/
+    └── UserEntityBuilder.java                  # Test fixture builder
+
+src/test/resources/
+├── application.properties                       # Test-specific configuration (test profile)
+└── db/changelog/                               # (Same as main - migrations run on test DB)
 ```

@@ -4,10 +4,6 @@ import java.util.UUID;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.enums.Role;
 
-/**
- * Fluent builder for UserEntity test data. Provides sensible defaults to minimize test setup
- * code.
- */
 public class UserEntityBuilder {
   private Long id;
   private UUID externalId;
@@ -18,7 +14,6 @@ public class UserEntityBuilder {
   private boolean isPaidUser = false;
 
   private UserEntityBuilder() {
-    // Generate unique defaults for each instance
     this.externalId = UUID.randomUUID();
     long nanoTime = System.nanoTime();
     this.username = "testuser_" + nanoTime;
@@ -74,9 +69,8 @@ public class UserEntityBuilder {
     user.setId(id);
     user.setExternalId(externalId);
     user.setUsername(username);
-    user.setPasswordHash(passwordHash);
     user.setEmail(email);
-    user.setRole(role.getValue());
+    user.setRole(role);
     user.setPaidUser(isPaidUser);
     return user;
   }

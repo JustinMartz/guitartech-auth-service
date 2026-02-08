@@ -24,7 +24,7 @@ import tech.guitar.auth.testutil.UserEntityBuilder;
 @DisplayName("UserRepository Integration Tests")
 @Transactional
 @TestMethodOrder(OrderAnnotation.class)
-class UserRepositoryTest extends AbstractRepositoryTest {
+class UserRepositoryTest {
 
   @Autowired private UserRepository userRepository;
 
@@ -61,7 +61,6 @@ class UserRepositoryTest extends AbstractRepositoryTest {
 
       // When
       UserEntity saved = userRepository.saveAndFlush(user);
-      entityManager.refresh(saved);
       Instant afterSave = Instant.now();
 
       // Then
@@ -79,7 +78,6 @@ class UserRepositoryTest extends AbstractRepositoryTest {
 
       // When
       UserEntity saved = userRepository.saveAndFlush(user);
-      entityManager.refresh(saved);
 
       // Then
       assertThat(saved.getUpdatedOn()).isNotNull();
@@ -133,14 +131,12 @@ class UserRepositoryTest extends AbstractRepositoryTest {
       // Given
       UserEntity user =
           userRepository.save(UserEntityBuilder.aUser().withUsername("original").build());
-      entityManager.refresh(user);
       Instant originalCreatedOn = user.getCreatedOn();
 
       // When
       Thread.sleep(100); // Ensure time passes
       user.setUsername("updated");
       UserEntity updated = userRepository.saveAndFlush(user);
-      entityManager.clear(); // Clear persistence context
       UserEntity reloaded = userRepository.findById(updated.getId()).orElseThrow();
 
       // Then
@@ -172,7 +168,7 @@ class UserRepositoryTest extends AbstractRepositoryTest {
           userRepository.save(UserEntityBuilder.aUser().withRole(Role.PLAYER).build());
 
       // When
-      user.setRole(Role.ADMIN.getValue());
+      user.setRole(Role.ADMIN);
       UserEntity updated = userRepository.save(user);
 
       // Then
@@ -283,7 +279,9 @@ class UserRepositoryTest extends AbstractRepositoryTest {
       // Given
       UserEntity saved =
           userRepository.save(UserEntityBuilder.aUser().withUsername("find_me").build());
-
+          // entityManager.refresh(saved);
+      System.out.println("$$$ saved.username: " + saved.getUsername());
+System.out.println("$$$ saved.createdOn: " + saved.getCreatedOn());
       // When
       Optional<UserEntity> found = userRepository.findByUsername("find_me");
 

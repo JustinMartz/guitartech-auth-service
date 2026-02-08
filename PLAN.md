@@ -5,20 +5,32 @@
 - ✅ JWT token generation and validation
 - ✅ User registration and login endpoints
 - ✅ User profile update endpoint
+- ✅ **Integration test framework (Testcontainers + PostgreSQL)**
+- ✅ **Repository integration tests (UserRepositoryTest - all tests passing)**
 - ⏳ **Next: Password endpoint for reset: requires email and password reset service**
+- [ ] Implement salting for password hashes
 - ⏳ **Next: Update passwordUpdatedOn to match updatedOn**
-- ⏳ **Next: Unit tests**
+- ⏳ **Next: Service layer unit tests**
+- ⏳ **Next: Controller integration tests**
 - ⏳ **Then: CI/CD & deployment**
 
 ---
 
-## Phase 2: Unit Tests
-When ready to implement:
-1. Write tests for `TokenService` (JWT generation, parsing, expiration)
-2. Write tests for `UserServiceImpl` (registration, login, updates)
-3. Write tests for `AuthController` and `UserController` endpoints
-4. Write tests for validation pipeline
-5. Configure test database (H2 or TestContainers with PostgreSQL)
+## Phase 2: Integration & Unit Tests
+
+### ✅ Completed: Integration Test Framework
+- Configured Testcontainers with PostgreSQL 16
+- Set up `AbstractIntegrationTest` base class for all integration tests
+- Implemented database cleanup strategy for test isolation
+- Fixed timezone handling (UTC) across JVM, database, and Hibernate
+- All 39 UserRepository integration tests passing
+
+### Next Steps:
+1. Write tests for `UserServiceImpl` (registration, login, updates, edge cases)
+2. Write tests for `AuthController` and `UserController` endpoints
+3. Write tests for validation pipeline edge cases
+4. Add service layer unit tests with mocked repositories
+5. Add controller layer tests with MockMvc
 
 ---
 
@@ -166,6 +178,44 @@ deploy_production:
 - [ ] Set up monitoring/logging on production
 - [ ] Document rollback procedures
 - [ ] Test JWT secret rotation strategy
+
+---
+
+## Testing Infrastructure (Implemented)
+
+### Test Framework Setup
+- **Test Containers**: PostgreSQL 16 Alpine image with automatic lifecycle management
+- **Base Class**: `AbstractIntegrationTest` provides shared test configuration
+- **Automatic Database Cleanup**: Raw JDBC-based cleanup between tests to handle PostgreSQL transaction states
+- **UTC Timezone Handling**: JVM-level timezone override + Hibernate configuration
+
+### Key Implementation Details
+1. **Testcontainers Configuration** (`AbstractIntegrationTest.java`):
+   - Static initializer sets JVM default timezone to UTC
+   - PostgreSQL container started with `-c timezone=UTC` flag
+   - @ServiceConnection auto-configures Spring DataSource
+
+2. **Database Cleanup Strategy** (`AbstractRepositoryTest.java`):
+   - Clear Hibernate EntityManager before cleanup
+   - Use raw JDBC connection (bypass Spring transaction management)
+   - Auto-commit executes DELETE query cleanly
+   - Avoids "current transaction is aborted" PostgreSQL errors from constraint violations
+
+3. **Hibernate Timezone** (`application.properties` - test profile):
+   - `spring.jpa.properties.hibernate.jdbc.time_zone=UTC` ensures timestamp consistency
+   - Database stores all timestamps in UTC with proper formatting
+
+### Test Isolation
+- Each test class extends `AbstractRepositoryTest` which extends `AbstractIntegrationTest`
+- @AfterEach cleanup removes all data after each test
+- Tests can safely use constraint violation assertions without affecting subsequent tests
+- Transactional state is fully reset between test methods
+
+### Lessons Learned
+1. **Timezone Complexity**: Required configuration at three levels (JVM, database, ORM) to ensure consistency
+2. **PostgreSQL Transaction Handling**: Constraint violations leave transactions in "aborted" state; Spring's transaction management can't recover
+3. **Raw JDBC in Tests**: Sometimes necessary to bypass Spring abstractions when testing exception scenarios
+4. **Connection Pool Reset**: Using fresh connections directly from DataSource ensures clean state between tests
 
 ---
 

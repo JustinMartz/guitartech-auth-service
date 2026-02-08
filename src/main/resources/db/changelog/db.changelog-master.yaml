@@ -2,6 +2,10 @@ databaseChangeLog:
   - include:
       file: db/changelog/migrations/0.0.1-create-user-table.sql
   - include:
-      file: db/changelog/migrations/0.0.1-create-password-updated.sql
+      file: db/changelog/migrations/0.0.1-create-password-table.sql
   - include:
-      file: db/changelog/migrations/0.0.1-add-is-paid-user.sql
+      file: db/changelog/migrations/0.0.3-make-email-optional.sql
+  - include:
+      file: db/changelog/migrations/0.0.4-fix-updated-on-column.sql
+  - include:
+      file: db/changelog/migrations/0.0.5-add-updated-on-trigger.sql
