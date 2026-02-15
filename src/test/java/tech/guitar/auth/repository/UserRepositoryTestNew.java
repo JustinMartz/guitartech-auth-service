@@ -167,11 +167,10 @@ public class UserRepositoryTestNew {
     assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedOn());
   }
 
-  @Test
   @DisplayName("should update passwordUpdatedOn when password is updated")
    void shouldUpdatePasswordUpdatedOnWhenPasswordUpdated() {
     // Arrange
-    UserEntity gary = UserEntityBuilder.aUser().withPasswordHash("password").build();
+    UserEntity gary = UserEntityBuilder.aUser().build();
    }
 
 

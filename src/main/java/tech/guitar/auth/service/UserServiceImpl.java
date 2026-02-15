@@ -59,7 +59,8 @@ public class UserServiceImpl implements UserService {
 
     if (Objects.nonNull(dto.password())) {
       String passwordHash = passwordEncoder.encode(dto.password());
-      PasswordEntity passwordEntity = new PasswordEntity().setPasswordHash(passwordHash);
+      PasswordEntity passwordEntity =
+          new PasswordEntity().setPasswordHash(passwordHash).setUser(savedUser);
       passwordRepository.save(passwordEntity);
     }
 

@@ -8,7 +8,6 @@ public class UserEntityBuilder {
   private Long id;
   private UUID externalId;
   private String username;
-  private String passwordHash = "$2a$12$test.hash.only.for.testing";
   private String email;
   private Role role = Role.PLAYER;
   private boolean isPaidUser = false;
@@ -36,11 +35,6 @@ public class UserEntityBuilder {
 
   public UserEntityBuilder withUsername(String username) {
     this.username = username;
-    return this;
-  }
-
-  public UserEntityBuilder withPasswordHash(String passwordHash) {
-    this.passwordHash = passwordHash;
     return this;
   }
 

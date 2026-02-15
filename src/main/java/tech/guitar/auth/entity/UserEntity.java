@@ -32,9 +32,6 @@ public class UserEntity {
   @Column(unique = true, nullable = false)
   private String username;
 
-  // @NotBlank @Column(name = "password_hash", nullable = false)
-  // private String passwordHash;
-
   @Email
   @Column(unique = true, nullable = true)
   private String email;
