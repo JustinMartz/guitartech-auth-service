@@ -121,6 +121,8 @@ Migrations are in `src/main/resources/db/changelog/migrations/`:
 
 Master changelog is `db/changelog/db.changelog-master.yaml`. Migrations run automatically on application startup.
 
+Migration filenames should include the current version of the service. If the service is 0.0.1 then any migration file should start with that version, for example: 0.0.1-combined-initial-schema.sql. There should only be one migration file per service version.
+
 ## API Endpoints & Security
 
 ### Public Endpoints
