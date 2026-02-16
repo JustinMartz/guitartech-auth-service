@@ -1,6 +1,8 @@
 --liquibase formatted sql
 
 --changeset guitartech:0.0.1-combined-initial-schema
+
+
 CREATE TABLE auth_user (
     id BIGSERIAL PRIMARY KEY,
     external_id UUID NOT NULL UNIQUE,
@@ -12,6 +14,10 @@ CREATE TABLE auth_user (
     updated_on TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC'),
     deleted_on TIMESTAMP WITH TIME ZONE
 );
+
+ALTER TABLE auth_user
+    ADD CONSTRAINT check_types 
+    CHECK (role = 'PLAYER' OR role = 'ADMIN');
 
 CREATE INDEX idx_auth_user_username ON auth_user(username);
 CREATE INDEX idx_auth_user_email ON auth_user(email);
