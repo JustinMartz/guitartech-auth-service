@@ -14,6 +14,7 @@ import jakarta.validation.constraints.NotBlank;
 import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import tech.guitar.auth.enums.Role;
 
@@ -53,7 +54,14 @@ public class UserEntity {
           "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
   private Instant createdOn;
 
-  @Column(name = "updated_on", nullable = false)
+  @UpdateTimestamp
+  @Column(
+      name = "updated_on",
+      nullable = false,
+      insertable = false,
+      updatable = true,
+      columnDefinition =
+          "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
   private Instant updatedOn;
 
   @Column(name = "deleted_on")
