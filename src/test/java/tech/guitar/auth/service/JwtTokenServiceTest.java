@@ -49,5 +49,7 @@ public class JwtTokenServiceTest extends AbstractIntegrationTest {
     assertThat(Instant.ofEpochSecond((Integer) claims.get(CLAIM_KEY_EXPIRES_AT)))
         .isAfter(Instant.now());
     assertThat(expirationInstant).isAfter(Instant.now());
+
+    // TODO: Add verify() to all tests
   }
 }

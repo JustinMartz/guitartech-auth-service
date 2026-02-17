@@ -24,5 +24,8 @@ public record RegistrationDto(
                     + " special character (!@#$%^&*), and cannot have consecutive"
                     + " spaces.")
         String password,
-    @JsonProperty(required = false) @Email(message = "Email address must be valid.")
-        String email) {}
+    @JsonProperty(required = false) @Email(message = "Email address must be valid.") String email) {
+  public RegistrationDto(String username, String email) {
+    this(username, null, email);
+  }
+}
