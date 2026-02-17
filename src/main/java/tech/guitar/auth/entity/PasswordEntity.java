@@ -11,7 +11,7 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import java.time.Instant;
-import org.springframework.data.annotation.LastModifiedDate;
+import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity(name = "Password")
 @Table(name = "password")
@@ -28,8 +28,14 @@ public class PasswordEntity {
   @Column(name = "password_hash", nullable = false)
   private String passwordHash;
 
-  @LastModifiedDate
-  @Column(name = "updated_on", insertable = false, nullable = false)
+  @UpdateTimestamp
+  @Column(
+      name = "updated_on",
+      nullable = false,
+      insertable = false,
+      updatable = true,
+      columnDefinition =
+          "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
   private Instant updatedOn;
 
   public PasswordEntity() {}
@@ -69,6 +75,4 @@ public class PasswordEntity {
     this.updatedOn = updatedOn;
     return this;
   }
-
-  
 }

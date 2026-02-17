@@ -161,21 +161,12 @@ public class UserRepositoryTestNew {
     savedGary.setEmail("brandNewGary@google.com");
     UserEntity savedBrandNewGary = userRepository.save(savedGary);
 
-    System.out.println("originalCreatedOn: " + originalCreatedOn.toString());
-    System.out.println("savedBrandNewGary.getUpdatedOn(): " + savedBrandNewGary.getUpdatedOn().toString());
-
     // Assert
     assertThat(savedBrandNewGary.getEmail()).isEqualTo("brandNewGary@google.com");
     assertThat(originalCreatedOn).isEqualTo(savedBrandNewGary.getCreatedOn());
     assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedOn());
   }
 
-  // TODO: Move to PasswordRepositoryTest
-  @DisplayName("should update passwordUpdatedOn when password is updated")
-   void shouldUpdatePasswordUpdatedOnWhenPasswordUpdated() {
-    // Arrange
-    UserEntity gary = UserEntityBuilder.aUser().build();
-   }
 
 
 }
