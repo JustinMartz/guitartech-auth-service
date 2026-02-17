@@ -32,7 +32,6 @@ public class JwtTokenService implements TokenService {
   public String generateToken(User user) {
     return Jwts.builder()
         .setSubject(user.getExternalId().toString())
-        .claim("username", user.getUsername())
         .claim("role", user.getRole())
         .claim("isPaidUser", user.isPaidUser())
         .setIssuedAt(new Date())
