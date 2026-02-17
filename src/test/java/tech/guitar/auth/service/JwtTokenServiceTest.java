@@ -37,6 +37,7 @@ public class JwtTokenServiceTest extends AbstractIntegrationTest {
     // Act
     String token = jwtTokenService.generateToken(user);
     Claims claims = jwtTokenService.parseToken(token);
+    Instant expirationInstant = jwtTokenService.getTokenExpirationInstant();
 
     // Assert
     assertThat(token).isNotNull();
@@ -47,5 +48,6 @@ public class JwtTokenServiceTest extends AbstractIntegrationTest {
         .isBefore(Instant.now());
     assertThat(Instant.ofEpochSecond((Integer) claims.get(CLAIM_KEY_EXPIRES_AT)))
         .isAfter(Instant.now());
+    assertThat(expirationInstant).isAfter(Instant.now());
   }
 }
