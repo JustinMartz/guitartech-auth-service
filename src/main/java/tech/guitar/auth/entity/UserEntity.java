@@ -73,71 +73,80 @@ public class UserEntity {
     return id;
   }
 
-  public void setId(Long id) {
+  public UserEntity setId(Long id) {
     this.id = id;
+    return this;
   }
 
   public UUID getExternalId() {
     return externalId;
   }
 
-  public void setExternalId(UUID externalId) {
+  public UserEntity setExternalId(UUID externalId) {
     this.externalId = externalId;
+    return this;
   }
 
   public String getUsername() {
     return username;
   }
 
-  public void setUsername(String username) {
+  public UserEntity setUsername(String username) {
     this.username = username;
+    return this;
   }
 
   public String getEmail() {
     return email;
   }
 
-  public void setEmail(String email) {
+  public UserEntity setEmail(String email) {
     this.email = email;
+    return this;
   }
 
   public String getRole() {
     return role.getValue();
   }
 
-  public void setRole(Role role) {
+  public UserEntity setRole(Role role) {
     this.role = role;
+    return this;
   }
 
   public boolean isPaidUser() {
     return isPaidUser;
   }
 
-  public void setPaidUser(boolean isPaidUser) {
+  public UserEntity setPaidUser(boolean isPaidUser) {
     this.isPaidUser = isPaidUser;
+    return this;
   }
 
   public Instant getCreatedOn() {
     return createdOn;
   }
 
-  public void setCreatedOn(Instant createdOn) {
+  public UserEntity setCreatedOn(Instant createdOn) {
     this.createdOn = createdOn;
+    return this;
   }
 
   public Instant getUpdatedOn() {
     return updatedOn;
   }
 
-  public void setUpdatedOn(Instant updatedOn) {
+  public UserEntity setUpdatedOn(Instant updatedOn) {
     this.updatedOn = updatedOn;
+    return this;
   }
 
   public Instant getDeletedOn() {
     return deletedOn;
   }
 
-  public void setDeletedOn(Instant deletedOn) {
+  public UserEntity setDeletedOn(Instant deletedOn) {
     this.deletedOn = deletedOn;
+    return this;
   }
 }

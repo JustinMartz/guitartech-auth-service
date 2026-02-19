@@ -79,7 +79,6 @@ public class UserServiceImpl implements UserService {
     }
 
     PasswordEntity passwordEntity = passwordRepository.findByUserId(user.getId());
-    // if password exists for user then compare it
     if (!passwordEncoder.matches(dto.password(), passwordEntity.getPasswordHash())) {
       throw new InvalidLoginException();
     }
