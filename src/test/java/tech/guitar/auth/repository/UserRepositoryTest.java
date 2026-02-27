@@ -167,6 +167,14 @@ public class UserRepositoryTest {
     assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedOn());
   }
 
+  @Test
+  @DisplayName("should throw exception when passed null username")
+  void shouldThrowWhenSearchingNullUsername() {
 
+  }
+
+  void shouldThrowWhenSearchingNullEmail() {
+
+  }
 
 }

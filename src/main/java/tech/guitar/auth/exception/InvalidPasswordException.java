@@ -1,8 +1,8 @@
 package tech.guitar.auth.exception;
 
-public class InvalidPasswordException extends Exception {
+public class InvalidPasswordException extends RuntimeException {
   private static final String EXCEPTION_MESSAGE =
-      "Invalid password. Password must be at least 8 characters.";
+      "Invalid password.";
 
   public InvalidPasswordException() {
     super(EXCEPTION_MESSAGE);

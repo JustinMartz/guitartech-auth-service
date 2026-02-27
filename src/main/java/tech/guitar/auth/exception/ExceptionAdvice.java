@@ -66,6 +66,13 @@ public class ExceptionAdvice {
         .body(new GuitarTechApiMessage("Invalid request body format.", HttpStatus.BAD_REQUEST));
   }
 
+  @ExceptionHandler(InvalidRoleException.class)
+  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  ResponseEntity<GuitarTechApiMessage> handleInvalidRole(InvalidRoleException e) {
+    return ResponseEntity.badRequest()
+        .body(new GuitarTechApiMessage(e.getMessage(), HttpStatus.BAD_REQUEST));
+  }
+
   private String extractPropertyName(Throwable exception) {
     try {
       java.lang.reflect.Method method = exception.getClass().getMethod("getPropertyName");

@@ -16,5 +16,5 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
 
   UserEntity findByEmail(String email);
 
-  UserEntity findByExternalId(UUID externalId);
+  Optional<UserEntity> findByExternalId(UUID externalId);
 }
