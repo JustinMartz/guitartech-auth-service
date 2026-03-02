@@ -5,5 +5,5 @@ import jakarta.validation.constraints.Pattern;
 
 public record UpdateRoleDto(
     @NotEmpty(message = "'role' property cannot be empty.")
-        @Pattern(regexp = "/^PLAYER$|^ADMIN$/gm", message = "Please provide a valid role.")
+        @Pattern(regexp = "PLAYER|ADMIN", message = "Please provide a valid role.")
         String role) {}

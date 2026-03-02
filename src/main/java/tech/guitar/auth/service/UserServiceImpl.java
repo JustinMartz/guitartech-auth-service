@@ -84,7 +84,7 @@ public class UserServiceImpl implements UserService {
 
     if (passwordOptional.isPresent()) {
       PasswordEntity passwordEntity = passwordOptional.get();
-      String existingPasswordHash = passwordEncoder.encode(passwordEntity.getPasswordHash());
+      String existingPasswordHash = passwordEntity.getPasswordHash();
       boolean isNotMatch = !passwordEncoder.matches(dto.password(), existingPasswordHash);
       if (isNotMatch) {
         throw new InvalidLoginException();
