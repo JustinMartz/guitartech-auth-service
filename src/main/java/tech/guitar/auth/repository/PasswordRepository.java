@@ -1,13 +1,11 @@
 package tech.guitar.auth.repository;
 
 import java.util.Optional;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-
 import tech.guitar.auth.entity.PasswordEntity;
 
 @Repository
 public interface PasswordRepository extends JpaRepository<PasswordEntity, Long> {
-    Optional<PasswordEntity> findByUserId(Long id);
+  Optional<PasswordEntity> findByUserId(Long id);
 }

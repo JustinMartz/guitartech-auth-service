@@ -34,7 +34,7 @@ public class AuthController {
     String token = tokenService.generateToken(user);
     Instant expiresAt = tokenService.getTokenExpirationInstant();
     UserJwtDto response = UserMapper.toUserJwt(user, token, expiresAt);
-    
+
     return ResponseEntity.status(HttpStatus.CREATED).body(response);
   }
 

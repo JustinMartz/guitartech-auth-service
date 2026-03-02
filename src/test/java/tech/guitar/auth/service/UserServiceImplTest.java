@@ -63,7 +63,6 @@ public class UserServiceImplTest extends AbstractIntegrationTest {
 
   private static final Long USER_ID = 2L;
   private static final String DTO_PASSWORD = "asdf";
-  private static final String WRONG_PASSWORD = "wwww";
   private static final String PASSWORD_HASH = "jkl;";
   private static final String USERNAME = "gary";
   private static final String NEW_USERNAME = "arcturus_mengsk";
