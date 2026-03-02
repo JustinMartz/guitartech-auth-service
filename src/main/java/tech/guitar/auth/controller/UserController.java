@@ -64,7 +64,6 @@ public class UserController {
       @Valid @RequestBody UpdateRoleDto dto,
       Authentication authentication,
       @PathVariable UUID userId) {
-        System.out.println("***: role: " + dto.role());
     boolean isAdmin =
         authentication.getAuthorities().stream()
             .anyMatch(auth -> GRANTED_AUTHORITY_ROLE_ADMIN.equals(auth.getAuthority()));

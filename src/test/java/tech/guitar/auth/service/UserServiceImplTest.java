@@ -186,8 +186,6 @@ public class UserServiceImplTest extends AbstractIntegrationTest {
 
     when(mockUserRepository.findByUsername(eq(dto.username()))).thenReturn(userOptional);
     when(mockPasswordRepository.findByUserId(eq(userEntity.getId()))).thenReturn(passwordOptional);
-    when(mockPasswordEncoder.encode(eq(passwordEntity.getPasswordHash())))
-        .thenReturn(PASSWORD_HASH);
     when(mockPasswordEncoder.matches(eq(dto.password()), eq(passwordEntity.getPasswordHash())))
         .thenReturn(true);
 
@@ -238,8 +236,6 @@ public class UserServiceImplTest extends AbstractIntegrationTest {
 
     when(mockUserRepository.findByUsername(eq(dto.username()))).thenReturn(userOptional);
     when(mockPasswordRepository.findByUserId(eq(userEntity.getId()))).thenReturn(passwordOptional);
-    when(mockPasswordEncoder.encode(eq(passwordOptional.get().getPasswordHash())))
-        .thenReturn(PASSWORD_HASH);
     when(mockPasswordEncoder.matches(
             eq(dto.password()), eq(passwordOptional.get().getPasswordHash())))
         .thenReturn(false);
