@@ -1,0 +1,225 @@
+# guitartech-auth-service
+
+A Spring Boot 4.0.1 REST API for user authentication and management. Implements JWT-based authentication with user registration, login, and profile management endpoints.
+
+## Quick Start
+
+### Prerequisites
+
+- **JDK 21+**
+- **PostgreSQL 16** (running locally or via Docker)
+- **Gradle** (included via wrapper: `./gradlew`)
+
+### Local Development
+
+1. **Set up environment variables:**
+   ```bash
+   source .env.local
+   ```
+   This loads `JWT_SECRET` and `DB_PASSWORD` for local development.
+
+2. **Start PostgreSQL:**
+   ```bash
+   docker run -d \
+     --name guitartech-postgres \
+     -e POSTGRES_DB=guitartech_auth_service \
+     -e POSTGRES_PASSWORD=postgres \
+     -p 5432:5432 \
+     postgres:16-alpine
+   ```
+
+3. **Run the application:**
+   Using the **Spring Boot Dashboard extension** in VS Code:
+   - Source `.env.local` in your terminal: `source .env.local`
+   - Click the run button in the Dashboard
+
+   Or via CLI:
+   ```bash
+   source .env.local
+   ./gradlew bootRun
+   ```
+
+4. **Verify it's running:**
+   ```bash
+   curl http://localhost:8080/actuator/health
+   ```
+
+The application will automatically apply Liquibase database migrations on startup.
+
+## API Endpoints
+
+### Public Endpoints
+
+- **POST /api/auth/register** — Register a new user
+  ```json
+  {
+    "username": "john_doe",
+    "password": "SecurePass123!",
+    "email": "john@example.com"
+  }
+  ```
+
+- **POST /api/auth/login** — Authenticate and get JWT token
+  ```json
+  {
+    "usernameOrEmail": "john_doe",
+    "password": "SecurePass123!"
+  }
+  ```
+
+### Protected Endpoints (Require JWT Bearer Token)
+
+- **PUT /api/users/{id}** — Update your profile
+  ```
+  Authorization: Bearer <jwt-token>
+  ```
+
+## Building & Testing
+
+```bash
+./gradlew clean build          # Full clean build
+./gradlew build -x test        # Build without tests
+./gradlew test                 # Run all tests
+./gradlew test --tests SomeTest # Run a specific test
+```
+
+Tests use **Testcontainers** with a real PostgreSQL database (containerized), not an in-memory DB.
+
+**macOS Note:** For best performance with Testcontainers, use [Orbstack](https://orbstack.dev/) instead of Docker Desktop. Orbstack is lightweight, faster, and handles container networking better on macOS.
+
+## Environment Variables
+
+Create a `.env.local` file (git-ignored) with:
+
+```bash
+export JWT_SECRET="your-secret-min-64-chars"
+export DB_PASSWORD="postgres"
+```
+
+Or set them directly:
+```bash
+JWT_SECRET=my-secret DB_PASSWORD=postgres ./gradlew bootRun
+```
+
+### For Deployed Environments
+
+The app reads these environment variables at runtime:
+- `JWT_SECRET` — JWT signing secret (required in production)
+- `SPRING_DATASOURCE_URL` — Database URL (defaults to localhost)
+- `SPRING_DATASOURCE_USERNAME` — Database user
+- `SPRING_DATASOURCE_PASSWORD` — Database password
+
+## Database
+
+### Local Setup
+
+The default `application.properties` connects to:
+```
+jdbc:postgresql://localhost:5432/guitartech_auth_service
+username: postgres
+password: postgres
+```
+
+Start PostgreSQL with the Docker command above, and migrations run automatically on app startup.
+
+### Resetting the Database Locally
+
+```bash
+# Connect to PostgreSQL
+psql -U postgres -d guitartech_auth_service
+
+# Drop tables to reset
+DROP TABLE auth_user CASCADE;
+DROP TABLE database_changelog CASCADE;
+DROP TABLE database_changelog_lock CASCADE;
+```
+
+Then restart the app — migrations will re-apply.
+
+## Deployment
+
+This service deploys to three environments via GitLab CI/CD:
+
+- **dev** (dev.guitartech.app) — Auto-deploys on merge to `main`
+- **stage** (stage.guitartech.app) — Manual deployment
+- **prod** (guitartech.app) — Manual deployment
+
+Each environment runs in Docker Compose with its own Postgres instance. See `.gitlab-ci.yml` and `docker-compose.*.yml` for details.
+
+## Project Structure
+
+```
+src/main/java/tech/guitar/auth/
+├── GuitartechAuthServiceApplication.java  # Entry point
+├── config/SecurityConfig.java             # Spring Security + JWT config
+├── controller/                            # REST endpoints
+├── service/                               # Business logic
+├── repository/                            # Data access (JPA)
+├── entity/                                # JPA entities
+├── dto/                                   # Request/response DTOs
+├── filter/                                # JWT validation filter
+├── mapper/                                # Entity converters
+└── exception/                             # Error handling
+
+src/main/resources/
+├── application.properties                 # Configuration
+└── db/changelog/                          # Liquibase migrations
+
+src/test/
+├── AbstractIntegrationTest.java          # Base test class
+├── repository/                           # Repository tests
+└── testutil/                             # Test utilities
+```
+
+## Key Features
+
+- **JWT Authentication** — HS512 algorithm, 24-hour expiration
+- **Password Security** — BCrypt hashing (strength factor 12)
+- **Input Validation** — DTO-level with Jakarta validation annotations
+- **Database Migrations** — Liquibase with UTC timestamps
+- **Global Exception Handling** — Consistent error responses
+- **Comprehensive Tests** — Integration tests with real DB
+
+## Development Workflow
+
+1. Create a feature branch off `main`
+2. Write tests first (repository, service, controller layers)
+3. Implement the feature
+4. Run all tests: `./gradlew test`
+5. Open a merge request
+6. On merge to `main`, GitLab CI automatically builds, tests, publishes to registry, and deploys to dev
+7. Manually trigger stage/prod deploys from the GitLab pipeline UI
+
+## Useful Commands
+
+```bash
+# Format and check code
+./gradlew spotlessApply      # Auto-format code
+
+# View test coverage
+./gradlew jacocoTestReport
+
+# Clean up everything
+./gradlew clean
+
+# Run integration tests only
+./gradlew test -i integration
+```
+
+## Troubleshooting
+
+**"Could not connect to PostgreSQL"**
+- Ensure PostgreSQL is running: `docker ps | grep postgres`
+- Check credentials match `.env.local` or `application.properties`
+
+**"JWT_SECRET is not set"**
+- Run `source .env.local` before starting the app
+- Or set: `export JWT_SECRET=<value>`
+
+**"Liquibase migration failed"**
+- Check database permissions and connectivity
+- Review migration files in `src/main/resources/db/changelog/migrations/`
+
+## Support
+
+For issues or questions, refer to [CLAUDE.md](./CLAUDE.md) for detailed architecture and testing guidelines.
