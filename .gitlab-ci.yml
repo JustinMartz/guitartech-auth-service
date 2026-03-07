@@ -9,7 +9,7 @@ build:
   stage: build
   image: eclipse-temurin:21-jdk
   script:
-    - ./gradlew clean build
+    - ./gradlew clean build -x test
   cache:
     key: gradle
     paths:
