@@ -3,6 +3,7 @@ stages:
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  GIT_DEPTH: 0
 
 build:
   stage: build
@@ -22,4 +23,3 @@ build:
     - merge_requests
     - main
     - branches
-  fetch_depth: 0
