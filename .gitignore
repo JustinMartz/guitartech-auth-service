@@ -1,3 +1,4 @@
+guitartech-auth-service.code-workspace
 HELP.md
 .gradle
 build/
@@ -35,3 +36,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Local environment ###
+.env.local

@@ -6,6 +6,8 @@ workflow:
 stages:
   - build
   - containerize
+  - publish
+  - deploy
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -74,5 +76,97 @@ containerize:
       artifacts: true
   only:
     - merge_requests
+    - main
+
+publish:
+  stage: publish
+  image: docker:26
+  services:
+    - name: docker:26-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_CERT_PATH: "/certs/client"
+    DOCKER_TLS_VERIFY: 1
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA .
+    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE:latest
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE:latest
+  only:
+    - main
+
+deploy:dev:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client
+  script:
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+    - chmod 600 ~/.ssh/deploy_key
+    - ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts 2>/dev/null
+    - |
+      cat > /tmp/.env.dev <<EOF
+      DB_PASSWORD=$DB_PASSWORD_DEV
+      JWT_SECRET=$JWT_SECRET_DEV
+      CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE
+      IMAGE_TAG=$CI_COMMIT_SHORT_SHA
+      EOF
+    - scp -i ~/.ssh/deploy_key -r docker-compose.dev.yml deploy/ /tmp/.env.dev deploy@$VPS_HOST:/opt/guitartech/dev/
+    - ssh -i ~/.ssh/deploy_key deploy@$VPS_HOST 'cd /opt/guitartech/dev && mv /tmp/.env.dev .env && bash deploy/deploy.sh dev'
+  when: on_success
+  only:
+    - main
+
+deploy:stage:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client
+  script:
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+    - chmod 600 ~/.ssh/deploy_key
+    - ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts 2>/dev/null
+    - |
+      cat > /tmp/.env.stage <<EOF
+      DB_PASSWORD=$DB_PASSWORD_STAGE
+      JWT_SECRET=$JWT_SECRET_STAGE
+      CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE
+      IMAGE_TAG=$CI_COMMIT_SHORT_SHA
+      EOF
+    - scp -i ~/.ssh/deploy_key -r docker-compose.stage.yml deploy/ /tmp/.env.stage deploy@$VPS_HOST:/opt/guitartech/stage/
+    - ssh -i ~/.ssh/deploy_key deploy@$VPS_HOST 'cd /opt/guitartech/stage && mv /tmp/.env.stage .env && bash deploy/deploy.sh stage'
+  when: manual
+  only:
+    - main
+
+deploy:prod:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client
+  script:
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+    - chmod 600 ~/.ssh/deploy_key
+    - ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts 2>/dev/null
+    - |
+      cat > /tmp/.env.prod <<EOF
+      DB_PASSWORD=$DB_PASSWORD_PROD
+      JWT_SECRET=$JWT_SECRET_PROD
+      CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE
+      IMAGE_TAG=$CI_COMMIT_SHORT_SHA
+      EOF
+    - scp -i ~/.ssh/deploy_key -r docker-compose.prod.yml deploy/ /tmp/.env.prod deploy@$VPS_HOST:/opt/guitartech/prod/
+    - ssh -i ~/.ssh/deploy_key deploy@$VPS_HOST 'cd /opt/guitartech/prod && mv /tmp/.env.prod .env && bash deploy/deploy.sh prod'
+  when: manual
+  only:
     - main
 
