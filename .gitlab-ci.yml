@@ -53,5 +53,4 @@ containerize:
   only:
     - merge_requests
     - main
-    - branches
 

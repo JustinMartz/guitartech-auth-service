@@ -2,7 +2,7 @@ FROM eclipse-temurin:21-jre-jammy
 
 WORKDIR /app
 
-COPY build/libs/guitartech-auth-service-[0-9]*.jar app.jar
+COPY build/libs/guitartech-auth-service-*.jar app.jar
 
 EXPOSE 8080
 
