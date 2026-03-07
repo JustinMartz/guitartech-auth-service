@@ -106,7 +106,7 @@ deploy:dev:
   script:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - echo "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+    - cat "$VPS_SSH_KEY" > ~/.ssh/deploy_key
     - chmod 600 ~/.ssh/deploy_key
     - ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts 2>/dev/null
     - |
@@ -130,7 +130,7 @@ deploy:stage:
   script:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - echo "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+    - cat "$VPS_SSH_KEY" > ~/.ssh/deploy_key
     - chmod 600 ~/.ssh/deploy_key
     - ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts 2>/dev/null
     - |
@@ -154,7 +154,7 @@ deploy:prod:
   script:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - echo "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+    - cat "$VPS_SSH_KEY" > ~/.ssh/deploy_key
     - chmod 600 ~/.ssh/deploy_key
     - ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts 2>/dev/null
     - |
