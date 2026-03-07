@@ -24,8 +24,7 @@ public class PasswordEntity {
   @JoinColumn(name = "id")
   private UserEntity user;
 
-  @NotBlank
-  @Column(name = "password_hash", nullable = false)
+  @NotBlank @Column(name = "password_hash", nullable = false)
   private String passwordHash;
 
   @UpdateTimestamp
