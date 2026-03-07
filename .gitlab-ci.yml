@@ -1,0 +1,78 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+stages:
+  - build
+  - containerize
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  GIT_DEPTH: 0
+
+build:
+  stage: build
+  image: eclipse-temurin:21-jdk
+  script:
+    - ./gradlew clean build -x test
+  cache:
+    key: gradle
+    paths:
+      - .gradle/wrapper
+      - .gradle/caches
+  artifacts:
+    paths:
+      - build/libs/
+    expire_in: 1 day
+  only:
+    - merge_requests
+    - main
+    - branches
+
+containerize:
+  stage: containerize
+  image: eclipse-temurin:21-jdk
+  services:
+    - name: docker:26-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_CERT_PATH: "/certs/client"
+    DOCKER_TLS_VERIFY: 1
+    TESTCONTAINERS_HOST_OVERRIDE: docker
+    TESTCONTAINERS_RYUK_DISABLED: "true"
+  script:
+    - apt-get update -qq && apt-get install -y -qq docker.io
+    - ./gradlew test
+    - |
+      COVERAGE_FILE="build/reports/jacoco/test/jacocoTestReport.xml"
+      if [ -f "$COVERAGE_FILE" ]; then
+        COVERAGE=$(grep -oP 'type="INSTRUCTION" missed="\K[^"]+' "$COVERAGE_FILE" | tail -1)
+        COVERED=$(grep -oP 'type="INSTRUCTION" missed="[^"]+" covered="\K[^"]+' "$COVERAGE_FILE" | tail -1)
+        if [ -n "$COVERAGE" ] && [ -n "$COVERED" ]; then
+          TOTAL=$((COVERAGE + COVERED))
+          PCT=$(awk "BEGIN {printf \"%.2f\", ($COVERED / $TOTAL) * 100}")
+          echo "Coverage: ${PCT}%"
+        fi
+      fi
+    - docker build -t guitartech-auth-service:latest .
+  coverage: '/Coverage: (\d+\.\d+)%/'
+  artifacts:
+    paths:
+      - build/reports/jacoco/
+    expire_in: 1 day
+    when: always
+  cache:
+    key: gradle
+    paths:
+      - .gradle/wrapper
+      - .gradle/caches
+  needs:
+    - job: build
+      artifacts: true
+  only:
+    - merge_requests
+    - main
+
