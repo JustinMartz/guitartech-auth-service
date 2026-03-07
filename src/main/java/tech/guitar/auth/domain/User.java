@@ -17,47 +17,53 @@ public class User {
     return id;
   }
 
-  public void setId(Long id) {
+  public User setId(Long id) {
     this.id = id;
+    return this;
   }
 
   public UUID getExternalId() {
     return externalId;
   }
 
-  public void setExternalId(UUID externalId) {
+  public User setExternalId(UUID externalId) {
     this.externalId = externalId;
+    return this;
   }
 
   public String getUsername() {
     return username;
   }
 
-  public void setUsername(String username) {
+  public User setUsername(String username) {
     this.username = username;
+    return this;
   }
 
   public String getEmail() {
     return email;
   }
 
-  public void setEmail(String email) {
+  public User setEmail(String email) {
     this.email = email;
+    return this;
   }
 
   public Role getRole() {
     return role;
   }
 
-  public void setRole(Role role) {
+  public User setRole(Role role) {
     this.role = role;
+    return this;
   }
 
   public boolean isPaidUser() {
     return isPaidUser;
   }
 
-  public void setPaidUser(boolean isPaidUser) {
+  public User setPaidUser(boolean isPaidUser) {
     this.isPaidUser = isPaidUser;
+    return this;
   }
 }

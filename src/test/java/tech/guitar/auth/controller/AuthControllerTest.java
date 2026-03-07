@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.client.assertj.RestTestClientResponse;
 import org.springframework.transaction.annotation.Transactional;
 import tech.guitar.auth.AbstractIntegrationTest;
+import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.RegistrationDto;
 
 @DisplayName("AuthController")
@@ -25,6 +26,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
 
   private static final String BASE_URL = "http://localhost:";
   private static final String REGISTER_PATH = "/api/auth/register";
+  private static final String LOGIN_PATH = "/api/auth/login";
 
   private static final String USERNAME = "gary";
   private static final String PASSWORD = "Password#5000";
@@ -32,6 +34,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
 
   private static final String DIFFERENT_USERNAME = "lawrence";
   private static final String INVALID_EMAIL = "lawrence!google.com";
+  private static final String DIFFERENT_PASSWORD = "Password#5150";
 
   @Test
   @DisplayName("register() should return succesfully when given valid DTO")
@@ -159,7 +162,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
         .json("{\"message\":\"Password is required.\",\"httpStatus\":400}");
   }
 
-    @Test
+  @Test
   @DisplayName("register() should return 400 when email is invalid")
   void registerShouldReturn400WhenEmailInvalid(@Autowired RestTestClient restClient) {
     // Arrange
@@ -176,5 +179,103 @@ class AuthControllerTest extends AbstractIntegrationTest {
         .isBadRequest()
         .expectBody()
         .json("{\"message\":\"Email address must be valid.\",\"httpStatus\":400}");
+  }
+
+  @Test
+  @DisplayName("login() should return 200 when login is valid")
+  void loginShouldReturn200WhenValidLogin(@Autowired RestTestClient restClient) {
+    // Arrange
+    RegistrationDto registrationDto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
+    LoginDto loginDto = new LoginDto(USERNAME, PASSWORD);
+
+    // Act
+    restClient
+        .post()
+        .uri(BASE_URL + port + REGISTER_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(registrationDto)
+        .exchange()
+        .expectStatus()
+        .isCreated();
+
+    RestTestClient.ResponseSpec spec =
+        restClient
+            .post()
+            .uri(BASE_URL + port + LOGIN_PATH)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(loginDto)
+            .exchange();
+
+    RestTestClientResponse response = RestTestClientResponse.from(spec);
+
+    // Assert
+    assertThat(response).hasStatus(HttpStatus.OK);
+    assertThat(response).hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON);
+    assertThat(response).bodyJson().extractingPath("username").isEqualTo(USERNAME);
+    assertThat(response).bodyJson().extractingPath("token").isNotEmpty();
+    assertThat(response).bodyJson().extractingPath("id").isNotEmpty();
+    assertThat(response).bodyJson().extractingPath("tokenExpiresAt").isNotEmpty();
+  }
+
+  @Test
+  @DisplayName("login() should return 401 when username is invalid")
+  void loginShouldReturn401WhenUsernameInvalid(@Autowired RestTestClient restClient) {
+    // Arrange
+    RegistrationDto registrationDto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
+    LoginDto loginDto = new LoginDto(DIFFERENT_USERNAME, PASSWORD);
+
+    // Act
+    restClient
+        .post()
+        .uri(BASE_URL + port + REGISTER_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(registrationDto)
+        .exchange()
+        .expectStatus()
+        .isCreated();
+
+    // Act & Assert
+    restClient
+        .post()
+        .uri(BASE_URL + port + LOGIN_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(loginDto)
+        .exchange()
+        .expectStatus()
+        .isUnauthorized()
+        .expectBody()
+        .json(
+            "{\"message\":\"Invalid username or password. Please try again.\",\"httpStatus\":401}");
+  }
+
+  @Test
+  @DisplayName("login() should return 401 when password is invalid")
+  void loginShouldReturn401WhenPasswordInvalid(@Autowired RestTestClient restClient) {
+    // Arrange
+    RegistrationDto registrationDto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
+    LoginDto loginDto = new LoginDto(USERNAME, DIFFERENT_PASSWORD);
+
+    // Act
+    restClient
+        .post()
+        .uri(BASE_URL + port + REGISTER_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(registrationDto)
+        .exchange()
+        .expectStatus()
+        .isCreated();
+
+    // Act & Assert
+    restClient
+        .post()
+        .uri(BASE_URL + port + LOGIN_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(loginDto)
+        .exchange()
+        .expectStatus()
+        .isUnauthorized()
+        .expectBody()
+        .json(
+            "{\"message\":\"Invalid username or password. Please try again.\",\"httpStatus\":401}");
   }
 }
