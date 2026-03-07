@@ -110,7 +110,7 @@ deploy:dev:
     - chmod 600 ~/.ssh/deploy_key
     - ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts 2>/dev/null
     - scp -i ~/.ssh/deploy_key -r docker-compose.dev.yml deploy/ deploy@$VPS_HOST:/opt/guitartech/dev/
-    - ssh -i ~/.ssh/deploy_key deploy@$VPS_HOST "printf 'DB_PASSWORD=%s\nJWT_SECRET=%s\nCI_REGISTRY_IMAGE=%s\nIMAGE_TAG=%s\n' '$DB_PASSWORD_DEV' '$JWT_SECRET_DEV' '$CI_REGISTRY_IMAGE' '$CI_COMMIT_SHORT_SHA' > /opt/guitartech/dev/.env && bash /opt/guitartech/dev/deploy/deploy.sh dev"
+    - ssh -i ~/.ssh/deploy_key deploy@$VPS_HOST "cd /opt/guitartech/dev && mv docker-compose.dev.yml docker-compose.yml && printf 'DB_PASSWORD=%s\nJWT_SECRET=%s\nCI_REGISTRY_IMAGE=%s\nIMAGE_TAG=%s\n' '$DB_PASSWORD_DEV' '$JWT_SECRET_DEV' '$CI_REGISTRY_IMAGE' '$CI_COMMIT_SHORT_SHA' > .env && bash deploy/deploy.sh dev"
   when: on_success
   only:
     - main
@@ -127,7 +127,7 @@ deploy:stage:
     - chmod 600 ~/.ssh/deploy_key
     - ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts 2>/dev/null
     - scp -i ~/.ssh/deploy_key -r docker-compose.stage.yml deploy/ deploy@$VPS_HOST:/opt/guitartech/stage/
-    - ssh -i ~/.ssh/deploy_key deploy@$VPS_HOST "printf 'DB_PASSWORD=%s\nJWT_SECRET=%s\nCI_REGISTRY_IMAGE=%s\nIMAGE_TAG=%s\n' '$DB_PASSWORD_STAGE' '$JWT_SECRET_STAGE' '$CI_REGISTRY_IMAGE' '$CI_COMMIT_SHORT_SHA' > /opt/guitartech/stage/.env && bash /opt/guitartech/stage/deploy/deploy.sh stage"
+    - ssh -i ~/.ssh/deploy_key deploy@$VPS_HOST "cd /opt/guitartech/stage && mv docker-compose.stage.yml docker-compose.yml && printf 'DB_PASSWORD=%s\nJWT_SECRET=%s\nCI_REGISTRY_IMAGE=%s\nIMAGE_TAG=%s\n' '$DB_PASSWORD_STAGE' '$JWT_SECRET_STAGE' '$CI_REGISTRY_IMAGE' '$CI_COMMIT_SHORT_SHA' > .env && bash deploy/deploy.sh stage"
   when: manual
   only:
     - main
@@ -144,7 +144,7 @@ deploy:prod:
     - chmod 600 ~/.ssh/deploy_key
     - ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts 2>/dev/null
     - scp -i ~/.ssh/deploy_key -r docker-compose.prod.yml deploy/ deploy@$VPS_HOST:/opt/guitartech/prod/
-    - ssh -i ~/.ssh/deploy_key deploy@$VPS_HOST "printf 'DB_PASSWORD=%s\nJWT_SECRET=%s\nCI_REGISTRY_IMAGE=%s\nIMAGE_TAG=%s\n' '$DB_PASSWORD_PROD' '$JWT_SECRET_PROD' '$CI_REGISTRY_IMAGE' '$CI_COMMIT_SHORT_SHA' > /opt/guitartech/prod/.env && bash /opt/guitartech/prod/deploy/deploy.sh prod"
+    - ssh -i ~/.ssh/deploy_key deploy@$VPS_HOST "cd /opt/guitartech/prod && mv docker-compose.prod.yml docker-compose.yml && printf 'DB_PASSWORD=%s\nJWT_SECRET=%s\nCI_REGISTRY_IMAGE=%s\nIMAGE_TAG=%s\n' '$DB_PASSWORD_PROD' '$JWT_SECRET_PROD' '$CI_REGISTRY_IMAGE' '$CI_COMMIT_SHORT_SHA' > .env && bash deploy/deploy.sh prod"
   when: manual
   only:
     - main
