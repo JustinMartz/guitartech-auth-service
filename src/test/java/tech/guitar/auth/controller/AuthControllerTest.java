@@ -9,13 +9,17 @@ import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTe
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.client.assertj.RestTestClientResponse;
+import org.springframework.transaction.annotation.Transactional;
 import tech.guitar.auth.AbstractIntegrationTest;
 import tech.guitar.auth.dto.RegistrationDto;
 
 @DisplayName("AuthController")
 @AutoConfigureRestTestClient
+@Transactional
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class AuthControllerTest extends AbstractIntegrationTest {
   @LocalServerPort int port;
 
@@ -25,6 +29,9 @@ class AuthControllerTest extends AbstractIntegrationTest {
   private static final String USERNAME = "gary";
   private static final String PASSWORD = "Password#5000";
   private static final String EMAIL = "gary@google.com";
+
+  private static final String DIFFERENT_USERNAME = "lawrence";
+  private static final String INVALID_EMAIL = "lawrence!google.com";
 
   @Test
   @DisplayName("register() should return succesfully when given valid DTO")
@@ -53,6 +60,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
   }
 
   @Test
+  @DisplayName("register() should return 400 when username already exists")
   void registerShouldReturn400WhenUsernameExists(@Autowired RestTestClient restClient) {
     // Arrange
     RegistrationDto firstDto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
@@ -80,5 +88,93 @@ class AuthControllerTest extends AbstractIntegrationTest {
         .json(
             "{\"message\":\"Username 'gary' already exists. Please choose a different"
                 + " username.\",\"httpStatus\":400}");
+  }
+
+  @Test
+  @DisplayName("register() should return 400 when email already exists")
+  void registerShouldReturn400WhenEmailExists(@Autowired RestTestClient restClient) {
+    // Arrange
+    RegistrationDto firstDto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
+    RegistrationDto secondDto = new RegistrationDto(DIFFERENT_USERNAME, PASSWORD, EMAIL);
+
+    // Act & Assert
+    restClient
+        .post()
+        .uri(BASE_URL + port + REGISTER_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(firstDto)
+        .exchange()
+        .expectStatus()
+        .isCreated();
+
+    restClient
+        .post()
+        .uri(BASE_URL + port + REGISTER_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(secondDto)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .json(
+            "{\"message\":\"Email address 'gary@google.com' already exists. Please choose a"
+                + " different email address.\",\"httpStatus\":400}");
+  }
+
+  @Test
+  @DisplayName("register() should return 400 when username is empty")
+  void registerShouldReturn400WhenUsernameEmpty(@Autowired RestTestClient restClient) {
+    // Arrange
+    RegistrationDto firstDto = new RegistrationDto(null, PASSWORD, EMAIL);
+
+    // Act & Assert
+    restClient
+        .post()
+        .uri(BASE_URL + port + REGISTER_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(firstDto)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .json("{\"message\":\"Username is required.\",\"httpStatus\":400}");
+  }
+
+  @Test
+  @DisplayName("register() should return 400 when password is empty")
+  void registerShouldReturn400WhenPasswordEmpty(@Autowired RestTestClient restClient) {
+    // Arrange
+    RegistrationDto firstDto = new RegistrationDto(USERNAME, null, EMAIL);
+
+    // Act & Assert
+    restClient
+        .post()
+        .uri(BASE_URL + port + REGISTER_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(firstDto)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .json("{\"message\":\"Password is required.\",\"httpStatus\":400}");
+  }
+
+    @Test
+  @DisplayName("register() should return 400 when email is invalid")
+  void registerShouldReturn400WhenEmailInvalid(@Autowired RestTestClient restClient) {
+    // Arrange
+    RegistrationDto firstDto = new RegistrationDto(USERNAME, PASSWORD, INVALID_EMAIL);
+
+    // Act & Assert
+    restClient
+        .post()
+        .uri(BASE_URL + port + REGISTER_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(firstDto)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .json("{\"message\":\"Email address must be valid.\",\"httpStatus\":400}");
   }
 }

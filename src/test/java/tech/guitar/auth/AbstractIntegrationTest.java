@@ -1,7 +1,6 @@
 package tech.guitar.auth;
 
 import java.util.TimeZone;
-import org.junit.jupiter.api.AfterEach;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -29,9 +28,4 @@ public abstract class AbstractIntegrationTest {
           .withPassword("test")
           .withReuse(false)
           .withCommand("-c", "timezone=UTC");
-
-  @AfterEach
-  protected void cleanupDatabase() {
-    // Subclasses can override to clean specific tables
-  }
 }
