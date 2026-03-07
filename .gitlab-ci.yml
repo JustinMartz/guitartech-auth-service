@@ -1,5 +1,6 @@
 stages:
   - build
+  - containerize
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -23,4 +24,34 @@ build:
     - merge_requests
     - main
     - branches
-    
+
+containerize:
+  stage: containerize
+  image: eclipse-temurin:21-jdk
+  services:
+    - name: docker:26-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_CERT_PATH: "/certs/client"
+    DOCKER_TLS_VERIFY: 1
+    TESTCONTAINERS_HOST_OVERRIDE: docker
+    TESTCONTAINERS_RYUK_DISABLED: "true"
+  script:
+    - apt-get update -qq && apt-get install -y -qq docker.io
+    - ./gradlew test
+    - docker build -t guitartech-auth-service:latest .
+  cache:
+    key: gradle
+    paths:
+      - .gradle/wrapper
+      - .gradle/caches
+  needs:
+    - job: build
+      artifacts: true
+  only:
+    - merge_requests
+    - main
+    - branches
+
