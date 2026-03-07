@@ -46,7 +46,8 @@ containerize:
   script:
     - apt-get update -qq && apt-get install -y -qq docker.io
     - ./gradlew test
-    - awk -F'"' '/counter type="INSTRUCTION"/{missed=$8; covered=$10} END{printf "Coverage: %.2f%%\n", covered/(missed+covered)*100}' build/reports/jacoco/test/jacocoTestReport.xml
+    - |
+      awk -F'"' '/counter type="INSTRUCTION"/{missed=$8; covered=$10} END{printf "Coverage: %.2f%%\n", covered/(missed+covered)*100}' build/reports/jacoco/test/jacocoTestReport.xml
     - docker build -t guitartech-auth-service:latest .
   coverage: '/Coverage: (\d+\.\d+)%/'
   artifacts:
