@@ -138,13 +138,15 @@ Then restart the app — migrations will re-apply.
 
 ## Deployment
 
-This service deploys to three environments via GitLab CI/CD:
+This service deploys to production only via GitLab CI/CD:
 
-- **dev** (dev.guitartech.app) — Auto-deploys on merge to `main`
-- **stage** (stage.guitartech.app) — Manual deployment
-- **prod** (guitartech.app) — Manual deployment
+- **Production** (guitartech.app) — Manual deployment to VPS (requires manual trigger in GitLab pipeline)
 
-Each environment runs in Docker Compose with its own Postgres instance. See `.gitlab-ci.yml` and `docker-compose.*.yml` for details.
+The pipeline automatically runs tests on all branches and merge requests. Deployment to production requires a manual trigger from the GitLab pipeline UI and only works from the `main` branch.
+
+**Local Development:** Run locally with `source .env.local && ./gradlew bootRun`
+
+**Production Setup:** Runs in Docker Compose on a 2GB VPS with Postgres. See `docker-compose.yml` for configuration.
 
 ## Project Structure
 
@@ -185,10 +187,11 @@ src/test/
 1. Create a feature branch off `main`
 2. Write tests first (repository, service, controller layers)
 3. Implement the feature
-4. Run all tests: `./gradlew test`
+4. Run all tests locally: `./gradlew test`
 5. Open a merge request
-6. On merge to `main`, GitLab CI automatically builds, tests, publishes to registry, and deploys to dev
-7. Manually trigger stage/prod deploys from the GitLab pipeline UI
+6. GitLab CI automatically runs tests (pipeline must pass)
+7. Merge to `main` once approved
+8. Manually trigger production deployment from the GitLab pipeline UI (only available for `main` branch)
 
 ## Useful Commands
 

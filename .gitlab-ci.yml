@@ -98,40 +98,6 @@ publish:
   only:
     - main
 
-deploy:dev:
-  stage: deploy
-  image: alpine:latest
-  before_script:
-    - apk add --no-cache openssh-client
-  script:
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - echo "$VPS_SSH_KEY" > ~/.ssh/deploy_key
-    - chmod 600 ~/.ssh/deploy_key
-    - ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts 2>/dev/null
-    - scp -i ~/.ssh/deploy_key -r docker-compose.dev.yml deploy/ deploy@$VPS_HOST:/opt/guitartech/dev/
-    - ssh -i ~/.ssh/deploy_key deploy@$VPS_HOST "cd /opt/guitartech/dev && mv docker-compose.dev.yml docker-compose.yml && printf 'DB_PASSWORD=%s\nJWT_SECRET=%s\nCI_REGISTRY_IMAGE=%s\nIMAGE_TAG=%s\n' '$DB_PASSWORD_DEV' '$JWT_SECRET_DEV' '$CI_REGISTRY_IMAGE' '$CI_COMMIT_SHORT_SHA' > .env && bash deploy/deploy.sh dev"
-  when: on_success
-  only:
-    - main
-
-deploy:stage:
-  stage: deploy
-  image: alpine:latest
-  before_script:
-    - apk add --no-cache openssh-client
-  script:
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - echo "$VPS_SSH_KEY" > ~/.ssh/deploy_key
-    - chmod 600 ~/.ssh/deploy_key
-    - ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts 2>/dev/null
-    - scp -i ~/.ssh/deploy_key -r docker-compose.stage.yml deploy/ deploy@$VPS_HOST:/opt/guitartech/stage/
-    - ssh -i ~/.ssh/deploy_key deploy@$VPS_HOST "cd /opt/guitartech/stage && mv docker-compose.stage.yml docker-compose.yml && printf 'DB_PASSWORD=%s\nJWT_SECRET=%s\nCI_REGISTRY_IMAGE=%s\nIMAGE_TAG=%s\n' '$DB_PASSWORD_STAGE' '$JWT_SECRET_STAGE' '$CI_REGISTRY_IMAGE' '$CI_COMMIT_SHORT_SHA' > .env && bash deploy/deploy.sh stage"
-  when: manual
-  only:
-    - main
-
 deploy:prod:
   stage: deploy
   image: alpine:latest
@@ -143,8 +109,8 @@ deploy:prod:
     - echo "$VPS_SSH_KEY" > ~/.ssh/deploy_key
     - chmod 600 ~/.ssh/deploy_key
     - ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts 2>/dev/null
-    - scp -i ~/.ssh/deploy_key -r docker-compose.prod.yml deploy/ deploy@$VPS_HOST:/opt/guitartech/prod/
-    - ssh -i ~/.ssh/deploy_key deploy@$VPS_HOST "cd /opt/guitartech/prod && mv docker-compose.prod.yml docker-compose.yml && printf 'DB_PASSWORD=%s\nJWT_SECRET=%s\nCI_REGISTRY_IMAGE=%s\nIMAGE_TAG=%s\n' '$DB_PASSWORD_PROD' '$JWT_SECRET_PROD' '$CI_REGISTRY_IMAGE' '$CI_COMMIT_SHORT_SHA' > .env && bash deploy/deploy.sh prod"
+    - scp -i ~/.ssh/deploy_key -r docker-compose.yml deploy/ deploy@$VPS_HOST:/opt/guitartech/app/
+    - ssh -i ~/.ssh/deploy_key deploy@$VPS_HOST "cd /opt/guitartech/app && printf 'DB_PASSWORD=%s\nJWT_SECRET=%s\nCI_REGISTRY_IMAGE=%s\nIMAGE_TAG=%s\n' '$DB_PASSWORD_PROD' '$JWT_SECRET_PROD' '$CI_REGISTRY_IMAGE' '$CI_COMMIT_SHORT_SHA' > .env && bash deploy/deploy.sh"
   when: manual
   only:
     - main
