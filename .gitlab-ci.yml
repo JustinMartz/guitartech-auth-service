@@ -36,6 +36,10 @@ build:
     - main
     - branches
 
+spotbugs-sast:
+  variables:
+    SAST_ANALYZER_IMAGE_TAG: "6"
+
 containerize:
   stage: containerize
   image: eclipse-temurin:21-jdk
