@@ -58,6 +58,7 @@ containerize:
     - ./gradlew test
     - |
       COVERAGE_FILE="build/reports/jacoco/test/jacocoTestReport.xml"
+      THRESHOLD=80
       if [ -f "$COVERAGE_FILE" ]; then
         COVERAGE=$(grep -oP 'type="INSTRUCTION" missed="\K[^"]+' "$COVERAGE_FILE" | tail -1)
         COVERED=$(grep -oP 'type="INSTRUCTION" missed="[^"]+" covered="\K[^"]+' "$COVERAGE_FILE" | tail -1)
@@ -65,6 +66,15 @@ containerize:
           TOTAL=$((COVERAGE + COVERED))
           PCT=$(awk "BEGIN {printf \"%.2f\", ($COVERED / $TOTAL) * 100}")
           echo "Coverage: ${PCT}%"
+          THRESHOLD_MET=$(awk -v pct="$PCT" -v threshold="$THRESHOLD" "BEGIN {print (pct >= threshold ? 1 : 0)}")
+          if [ "$THRESHOLD_MET" -eq 0 ]; then
+            if [ "$CI_COMMIT_BRANCH" == "main" ]; then
+              echo "❌ Coverage ${PCT}% is below required threshold of ${THRESHOLD}%"
+              exit 1
+            else
+              echo "⚠️ Coverage ${PCT}% is below target threshold of ${THRESHOLD}% (warning only on MR)"
+            fi
+          fi
         fi
       fi
     - docker build -t guitartech-auth-service:latest .
