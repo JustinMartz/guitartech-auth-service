@@ -136,13 +136,32 @@ DROP TABLE database_changelog_lock CASCADE;
 
 Then restart the app — migrations will re-apply.
 
+## Security
+
+This project uses **GitLab's free SAST (Static Application Security Testing)** to automatically scan for vulnerabilities:
+
+- **Semgrep** — Scans Java source code for security issues and code quality problems
+- **SpotBugs** — Detects common Java bugs
+- Runs on all merge requests and branches before code can be merged
+- Results appear in the Merge Request pipeline UI
+
+To view SAST reports:
+1. Go to your merge request in GitLab
+2. Click the **Checks** or **Pipeline** tab
+3. Look for **SAST** job details and any detected issues
+
 ## Deployment
 
 This service deploys to production only via GitLab CI/CD:
 
 - **Production** (guitartech.app) — Manual deployment to VPS (requires manual trigger in GitLab pipeline)
 
-The pipeline automatically runs tests on all branches and merge requests. Deployment to production requires a manual trigger from the GitLab pipeline UI and only works from the `main` branch.
+The pipeline automatically runs:
+1. **Build** — Compiles code
+2. **Test** — Runs tests + SAST security scanning
+3. **Containerize** — Builds Docker image
+4. **Publish** — Pushes image to registry (main branch only)
+5. **Deploy** — Manual production deployment (main branch only)
 
 **Local Development:** Run locally with `source .env.local && ./gradlew bootRun`
 
@@ -189,9 +208,14 @@ src/test/
 3. Implement the feature
 4. Run all tests locally: `./gradlew test`
 5. Open a merge request
-6. GitLab CI automatically runs tests (pipeline must pass)
+6. GitLab CI automatically runs:
+   - **Build**: Compiles code
+   - **Test**: Runs unit/integration tests + SAST security scanning
+   - **Containerize**: Builds Docker image
+   - All must pass before merge
 7. Merge to `main` once approved
-8. Manually trigger production deployment from the GitLab pipeline UI (only available for `main` branch)
+8. **Publish**: Image is pushed to GitLab Container Registry
+9. Manually trigger production deployment from the GitLab pipeline UI (only available for `main` branch)
 
 ## Useful Commands
 

@@ -1,3 +1,6 @@
+include:
+  - template: Security/SAST.gitlab-ci.yml
+
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -5,6 +8,7 @@ workflow:
 
 stages:
   - build
+  - test
   - containerize
   - publish
   - deploy
@@ -98,7 +102,7 @@ publish:
   only:
     - main
 
-deploy:prod:
+production:
   stage: deploy
   image: alpine:latest
   before_script:
