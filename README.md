@@ -217,6 +217,15 @@ src/test/
 8. **Publish**: Image is pushed to GitLab Container Registry
 9. Manually trigger production deployment from the GitLab pipeline UI (only available for `main` branch)
 
+## Test Coverage
+
+The project enforces **80% minimum code coverage** on the `main` branch:
+- **On main branch**: Pipeline fails if coverage drops below 80%
+- **On merge requests**: Coverage below 80% is flagged as a warning (doesn't block merge)
+- **View locally**: `./gradlew jacocoTestReport` to generate coverage report
+
+This ensures code quality stays consistent while allowing flexibility during feature development on branches.
+
 ## Useful Commands
 
 ```bash
