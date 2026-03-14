@@ -43,17 +43,21 @@ public class UserControllerTest extends AbstractIntegrationTest {
 
   private static final String INVALID_USERNAME = "ra";
   private static final String INVALID_EMAIL = "larry2google.com";
-  private static final String INVALID_PASSWORD = "scooby";
+  private static final String INVALID_PASSWORD = "scoobertdoobert";
 
   private static final String INVALID_USERNAME_MESSAGE =
       "Username must be between 3 and 32 characters.";
   private static final String INVALID_EMAIL_MESSAGE = "Email must be valid.";
   private static final String PASSWORD_UPDATED_MESSAGE = "Password updated successfully.";
-  private static final String INVALID_PASSWORD_MESSAGE = "Password must be at least 8 characters.";
+  private static final String INVALID_PASSWORD_MESSAGE =
+      "Password must contain at least one uppercase letter and one special character (!@#$%^&*),"
+          + " and cannot have consecutive spaces.";
   private static final String NO_AUTH_MESSAGE =
       "Authentication required. Please verify your request is made with a valid Authentication"
           + " Bearer token.";
   private static final String INVALID_ROLE_MESSAGE = "Please provide a valid role.";
+  private static final String UPDATE_ROLES_MESSAGE = "Only admins can update roles.";
+  private static final String ROLE_UPDATE_SUCCESSFUL_MESSAGE = "Role updated successfully.";
 
   @LocalServerPort int port;
 
@@ -339,7 +343,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
         .expectBody()
         .json(
             "{\"message\":\""
-                + "Role updated successfully."
+                + ROLE_UPDATE_SUCCESSFUL_MESSAGE
                 + "\", \"httpStatus\":"
                 + HttpStatus.OK.value()
                 + "}");
@@ -348,8 +352,10 @@ public class UserControllerTest extends AbstractIntegrationTest {
   @Test
   @DisplayName("updateRole() throws when calling user does not have ADMIN role")
   void updateRoleThrowsWhenCallingUserIsNotAdmin(@Autowired RestTestClient restClient) {
+    // Arrnage
     UpdateRoleDto dto = new UpdateRoleDto(Role.ADMIN.getValue());
 
+    // Act & Assert
     restClient
         .put()
         .uri(BASE_URL + port + USERS_PATH + "/" + UUID.randomUUID() + "/role")
@@ -362,7 +368,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
         .expectBody()
         .json(
             "{\"message\":\""
-                + "Only admins can update roles."
+                + UPDATE_ROLES_MESSAGE
                 + "\", \"httpStatus\":"
                 + HttpStatus.FORBIDDEN.value()
                 + "}");
@@ -371,8 +377,10 @@ public class UserControllerTest extends AbstractIntegrationTest {
   @Test
   @DisplayName("updateRole() throws when DTO is not ADMIN or PLAYER")
   void updateRoleThrowsWhenInvalidDto(@Autowired RestTestClient restClient) {
+    // Arrange
     UpdateRoleDto dto = new UpdateRoleDto("NOT_A_ROLE");
 
+    // Act & Assert
     restClient
         .put()
         .uri(BASE_URL + port + USERS_PATH + "/" + UUID.randomUUID() + "/role")
@@ -394,8 +402,10 @@ public class UserControllerTest extends AbstractIntegrationTest {
   @Test
   @DisplayName("updateRole() throws when not authenticated")
   void updateRoleThrowsWhenNotAuthenticated(@Autowired RestTestClient restClient) {
+    // Arrange
     UpdateRoleDto dto = new UpdateRoleDto(Role.ADMIN.getValue());
 
+    // Act & Assert
     restClient
         .put()
         .uri(BASE_URL + port + USERS_PATH + "/" + "fakeId" + "/role")
