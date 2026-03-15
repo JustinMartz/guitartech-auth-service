@@ -58,6 +58,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
   private static final String INVALID_ROLE_MESSAGE = "Please provide a valid role.";
   private static final String UPDATE_ROLES_MESSAGE = "Only admins can update roles.";
   private static final String ROLE_UPDATE_SUCCESSFUL_MESSAGE = "Role updated successfully.";
+  private static final String EMPTY_ROLE_MESSAGE = "'role' property cannot be empty.";
 
   @LocalServerPort int port;
 
@@ -352,7 +353,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
   @Test
   @DisplayName("updateRole() throws when calling user does not have ADMIN role")
   void updateRoleThrowsWhenCallingUserIsNotAdmin(@Autowired RestTestClient restClient) {
-    // Arrnage
+    // Arrange
     UpdateRoleDto dto = new UpdateRoleDto(Role.ADMIN.getValue());
 
     // Act & Assert
@@ -408,7 +409,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
     // Act & Assert
     restClient
         .put()
-        .uri(BASE_URL + port + USERS_PATH + "/" + "fakeId" + "/role")
+        .uri(BASE_URL + port + USERS_PATH + "/" + UUID.randomUUID() + "/role")
         .contentType(MediaType.APPLICATION_JSON)
         .header("Authorization", "Bearer " + "NO_TOKEN")
         .body(dto)
@@ -421,6 +422,31 @@ public class UserControllerTest extends AbstractIntegrationTest {
                 + NO_AUTH_MESSAGE
                 + "\", \"httpStatus\":"
                 + HttpStatus.UNAUTHORIZED.value()
+                + "}");
+  }
+
+  @Test
+  @DisplayName("updateRole() should throw when given null DTO")
+  void updateRoleShouldThrowWhenDtoIsNull(@Autowired RestTestClient restClient) {
+    // Arrange
+    UpdateRoleDto dto = new UpdateRoleDto(null);
+
+    // Act & Assert
+    restClient
+        .put()
+        .uri(BASE_URL + port + USERS_PATH + "/" + UUID.randomUUID() + "/role")
+        .contentType(MediaType.APPLICATION_JSON)
+        .header("Authorization", "Bearer " + registrationResponse.token())
+        .body(dto)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .json(
+            "{\"message\":\""
+                + EMPTY_ROLE_MESSAGE
+                + "\", \"httpStatus\":"
+                + HttpStatus.BAD_REQUEST.value()
                 + "}");
   }
 }

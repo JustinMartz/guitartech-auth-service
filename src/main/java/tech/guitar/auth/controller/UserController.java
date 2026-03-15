@@ -68,7 +68,7 @@ public class UserController {
         authentication.getAuthorities().stream()
             .anyMatch(auth -> GRANTED_AUTHORITY_ROLE_ADMIN.equals(auth.getAuthority()));
 
-    if (dto.role() != null && !isAdmin) {
+    if (!isAdmin) {
       throw new AccessDeniedException(ACCESS_DENIED_EXCEPTION_MESSAGE);
     }
 
