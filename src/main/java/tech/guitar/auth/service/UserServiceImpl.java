@@ -30,14 +30,16 @@ public class UserServiceImpl implements UserService {
   private PasswordRepository passwordRepository;
 
   private PasswordEncoder passwordEncoder;
+  private EmailService emailService;
 
   public UserServiceImpl(
       UserRepository userRepository,
       PasswordRepository passwordRepository,
-      PasswordEncoder passwordEncoder) {
+      PasswordEncoder passwordEncoder, EmailService emailService) {
     this.userRepository = userRepository;
     this.passwordRepository = passwordRepository;
     this.passwordEncoder = passwordEncoder;
+    this.emailService = emailService;
   }
 
   @Override
@@ -50,6 +52,9 @@ public class UserServiceImpl implements UserService {
     if (userRepository.existsByEmail(dto.email())) {
       throw new EmailExistsException(dto.email());
     }
+
+    // Email verification logic
+    emailService.sendVerificationCode("123456", dto.email());
 
     UserEntity user = new UserEntity();
     user.setExternalId(UUID.randomUUID());
