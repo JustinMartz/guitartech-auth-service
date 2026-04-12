@@ -31,7 +31,6 @@ public class UserControllerTest extends AbstractIntegrationTest {
   private static final String REGISTER_PATH = "/api/auth/register";
   private static final String USERS_PATH = "/api/users";
   private static final String PASSWORD_PATH = "/password";
-  private static final String LOGIN_PATH = "/api/auth/login";
 
   private static final String EXISTING_USERNAME = "gary";
   private static final String EXISTING_PASSWORD = "Password#5000";
