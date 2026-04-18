@@ -32,6 +32,7 @@ public class UserServiceImpl implements UserService {
 
   private EmailService emailService;
   private VerificationService verificationService;
+
   private PasswordEncoder passwordEncoder;
 
   public UserServiceImpl(
@@ -59,7 +60,7 @@ public class UserServiceImpl implements UserService {
 
     String verificationCode = verificationService.generateCode();
     verificationService.saveVerificationCode(verificationCode, dto.email());
-    
+
     try {
       emailService.sendVerificationCode(verificationCode, dto.email());
       return true;

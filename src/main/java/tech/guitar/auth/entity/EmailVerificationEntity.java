@@ -2,22 +2,17 @@ package tech.guitar.auth.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import java.time.Instant;
 
 @Entity(name = "EmailVerification")
 @Table(name = "email_verification")
 public class EmailVerificationEntity {
-  @Id
-  private String code;
+  @Id private String code;
 
-  @NotBlank
-  @Column(name = "user_email", nullable = false)
+  @NotBlank @Column(name = "user_email", nullable = false)
   private String userEmail;
 
   @Column(
@@ -58,5 +53,4 @@ public class EmailVerificationEntity {
     this.expiresOn = expiresOn;
     return this;
   }
-
 }

@@ -6,7 +6,7 @@ import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -16,7 +16,7 @@ import tech.guitar.auth.entity.PasswordEntity;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.testutil.UserEntityBuilder;
 
-@SpringBootTest
+@DataJpaTest
 @Testcontainers
 @DisplayName("Password repository")
 public class PasswordRepositoryTest {
@@ -57,17 +57,18 @@ public class PasswordRepositoryTest {
 
   @Test
   @DisplayName("should update updatedOn when password is updated")
-  void shouldUpdatePasswordUpdatedOnWhenPasswordUpdated() {
+  void shouldUpdatePasswordUpdatedOnWhenPasswordUpdated() throws InterruptedException {
     // Arrange
     UserEntity userEntity = UserEntityBuilder.aUser().build();
     PasswordEntity passwordEntity =
         new PasswordEntity().setPasswordHash(MOCK_PASSWORD_HASH).setUser(userEntity);
 
     // Act
-    PasswordEntity savedPasswordEntity = passwordRepository.save(passwordEntity);
+    PasswordEntity savedPasswordEntity = passwordRepository.saveAndFlush(passwordEntity);
     savedPasswordEntity.setPasswordHash(UPDATED_PASSWORD_HASH);
     Instant orginalUpdatedOn = savedPasswordEntity.getUpdatedOn();
-    PasswordEntity updatedPasswordEntity = passwordRepository.save(savedPasswordEntity);
+    Thread.sleep(1);
+    PasswordEntity updatedPasswordEntity = passwordRepository.saveAndFlush(savedPasswordEntity);
     Instant newUpdatedOn = updatedPasswordEntity.getUpdatedOn();
 
     // Assert

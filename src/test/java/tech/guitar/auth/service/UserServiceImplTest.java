@@ -47,6 +47,10 @@ public class UserServiceImplTest extends AbstractIntegrationTest {
 
   @Mock private PasswordEncoder mockPasswordEncoder;
 
+  @Mock private EmailService mockEmailService;
+
+  @Mock private VerificationService mockVerificationService;
+
   @InjectMocks private UserServiceImpl userService;
 
   private static final String USERNAME_EXISTS_EXCEPTION_MESSAGE =
