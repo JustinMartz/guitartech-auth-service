@@ -11,6 +11,8 @@ import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.UsernameExistsException;
 
 public interface UserService {
+  boolean initiateRegistration(RegistrationDto dto);
+
   User registerUser(RegistrationDto dto) throws UsernameExistsException, EmailExistsException;
 
   User login(LoginDto dto);

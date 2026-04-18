@@ -1,3 +1,5 @@
 databaseChangeLog:
   - include:
       file: db/changelog/migrations/0.0.1-combined-initial-schema.sql
+  - include:
+      file: db/changelog/migrations/0.0.2-create-verification-table.sql

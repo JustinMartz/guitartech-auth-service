@@ -3,6 +3,7 @@ package tech.guitar.auth.service;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.mail.MailException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import tech.guitar.auth.domain.User;
@@ -29,17 +30,42 @@ public class UserServiceImpl implements UserService {
   private UserRepository userRepository;
   private PasswordRepository passwordRepository;
 
-  private PasswordEncoder passwordEncoder;
   private EmailService emailService;
+  private VerificationService verificationService;
+  private PasswordEncoder passwordEncoder;
 
   public UserServiceImpl(
       UserRepository userRepository,
       PasswordRepository passwordRepository,
-      PasswordEncoder passwordEncoder, EmailService emailService) {
+      PasswordEncoder passwordEncoder,
+      EmailService emailService,
+      VerificationService verificationService) {
     this.userRepository = userRepository;
     this.passwordRepository = passwordRepository;
     this.passwordEncoder = passwordEncoder;
     this.emailService = emailService;
+    this.verificationService = verificationService;
+  }
+
+  @Override
+  public boolean initiateRegistration(RegistrationDto dto) {
+    if (userRepository.existsByUsername(dto.username())) {
+      throw new UsernameExistsException(dto.username());
+    }
+
+    if (userRepository.existsByEmail(dto.email())) {
+      throw new EmailExistsException(dto.email());
+    }
+
+    String verificationCode = verificationService.generateCode();
+    verificationService.saveVerificationCode(verificationCode, dto.email());
+    
+    try {
+      emailService.sendVerificationCode(verificationCode, dto.email());
+      return true;
+    } catch (MailException e) {
+      return false;
+    }
   }
 
   @Override

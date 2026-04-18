@@ -26,7 +26,6 @@ public class EmailServiceImpl implements EmailService {
     email.setSubject(EMAIL_SUBJECT);
     email.setText("Verifcation code: " + verificationCode);
  
-
     emailSender.send(email);
   }
 }
