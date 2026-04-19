@@ -4,7 +4,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
-import org.springframework.mail.MailException;
 import org.springframework.stereotype.Component;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.RegistrationDto;
@@ -13,15 +12,13 @@ import tech.guitar.auth.dto.VerificationCodeDto;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.GuitarTechApiMessage;
+import tech.guitar.auth.exception.InvalidCodeException;
 import tech.guitar.auth.exception.UsernameExistsException;
 import tech.guitar.auth.mapper.UserMapper;
 
 @Component
 public class RegistrationFacade {
-  private static final String VERIFICATION_CODE_SENT_MESSAGE = "Verification code sent via email.";
-  private static final String VERIFICATION_CODE_ERROR_MESSAGE =
-      "Something went wrong when trying to send the verificaiton code via email. Please try again"
-          + " later.";
+
   private static final String VERIFICATION_CODE_TOO_MANY_ATTEMPTS =
       "Too many attempts. Please try again in an hour.";
   private static final int MAX_CODES_SENT = 5;
@@ -88,32 +85,26 @@ public class RegistrationFacade {
 
     verificationService.invalidateUnexpiredCodes(user.getEmail());
     String verificationCode = verificationService.generateCode();
-    // TODO: try-catch here
     verificationService.saveVerificationCode(verificationCode, user.getEmail());
-    try {
-      emailService.sendVerificationCode(verificationCode, user.getEmail());
-      apiMessage.setMessage(VERIFICATION_CODE_SENT_MESSAGE).setHttpStatus(HttpStatus.OK);
+    apiMessage = emailService.sendVerificationCode(verificationCode, user.getEmail());
 
-      return apiMessage;
-    } catch (MailException e) {
-      apiMessage
-          .setMessage(VERIFICATION_CODE_ERROR_MESSAGE)
-          .setHttpStatus(HttpStatus.INTERNAL_SERVER_ERROR);
-
-      return apiMessage;
-    }
+    return apiMessage;
   }
 
   public UserJwtDto completeRegistration(VerificationCodeDto dto) {
     boolean isCodeValid = verificationService.validateCode(dto.verificationCode());
+
     if (isCodeValid) {
       String userEmailAddress = verificationService.getEmailAddressByCode(dto.verificationCode());
       Optional<UserEntity> userEntityOptional = userService.getUserByEmailAddress(userEmailAddress);
+
       if (userEntityOptional.isEmpty()) {
-        // invalid code message
         verificationService.invalidateUnexpiredCodes(userEmailAddress);
+        throw new InvalidCodeException();
       }
+
       UserEntity userEntity = userEntityOptional.get();
+      
       if (userEntity.isRegistered() == false) {
         userService.saveRegisteredUser(userEntity);
         verificationService.invalidateUnexpiredCodes(userEmailAddress);
@@ -125,13 +116,13 @@ public class RegistrationFacade {
 
         return response;
       } else {
-        // user is already registered somehow...don't know
-        // how we got here but we'll quietly dismiss it
-        // invalid code message
+        // User is already registered somehow...don't know
+        // how we got here but we'll dismiss it
+        throw new InvalidCodeException();
       }
+    } else {
+      throw new InvalidCodeException();
     }
-
-    return null;
   }
 
   private boolean checkUserForRegistrationLock(User user) {

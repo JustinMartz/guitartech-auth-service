@@ -18,6 +18,7 @@ public class EmailVerificationCodeEntity {
   @Column(name = "is_invalid")
   private boolean isInvalid;
 
+  // TODO: every instance of on -> at for timestamps
   @Column(
       name = "expires_on",
       nullable = false,

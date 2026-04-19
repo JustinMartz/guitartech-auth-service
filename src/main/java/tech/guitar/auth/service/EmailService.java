@@ -1,5 +1,7 @@
 package tech.guitar.auth.service;
 
+import tech.guitar.auth.exception.GuitarTechApiMessage;
+
 public interface EmailService {
-  void sendVerificationCode(String verificationCode, String recipient);
+  GuitarTechApiMessage sendVerificationCode(String verificationCode, String recipient);
 }
