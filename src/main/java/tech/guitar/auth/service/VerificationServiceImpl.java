@@ -4,6 +4,7 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import tech.guitar.auth.entity.EmailVerificationCodeEntity;
 import tech.guitar.auth.repository.VerificationRepository;
@@ -83,5 +84,32 @@ public class VerificationServiceImpl implements VerificationService {
     verificationRepository.saveAll(invalidatedCodes).size();
 
     return;
+  }
+
+  @Override
+  public boolean validateCode(String verificationCode) {
+    Optional<EmailVerificationCodeEntity> codeOptional =
+        verificationRepository.findByCode(verificationCode);
+    if (codeOptional.isPresent()) {
+      EmailVerificationCodeEntity codeEntity = codeOptional.get();
+      if (codeEntity.isInvalid() == false && codeEntity.getExpiresOn().isAfter(Instant.now())) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  @Override
+  public String getEmailAddressByCode(String verificationCode) {
+    Optional<EmailVerificationCodeEntity> codeOptional =
+        verificationRepository.findByCode(verificationCode);
+    if (codeOptional.isPresent()) {
+      EmailVerificationCodeEntity codeEntity = codeOptional.get();
+
+      return codeEntity.getUserEmail();
+    }
+
+    return null;
   }
 }

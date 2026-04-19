@@ -10,4 +10,8 @@ public interface VerificationService {
   int getCountOfRecentCodes(String emailAddress);
 
   void invalidateUnexpiredCodes(String emailAddress);
+
+  boolean validateCode(String verificationCode);
+
+  String getEmailAddressByCode(String verificationCode);
 }

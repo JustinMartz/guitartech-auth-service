@@ -8,6 +8,8 @@ import org.springframework.mail.MailException;
 import org.springframework.stereotype.Component;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.RegistrationDto;
+import tech.guitar.auth.dto.UserJwtDto;
+import tech.guitar.auth.dto.VerificationCodeDto;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.GuitarTechApiMessage;
@@ -28,12 +30,17 @@ public class RegistrationFacade {
   private final EmailService emailService;
   private final VerificationService verificationService;
   private final UserService userService;
+  private final JwtTokenService jwtService;
 
   public RegistrationFacade(
-      EmailService emailService, VerificationService verificationService, UserService userService) {
+      EmailService emailService,
+      VerificationService verificationService,
+      UserService userService,
+      JwtTokenService jwtService) {
     this.emailService = emailService;
     this.verificationService = verificationService;
     this.userService = userService;
+    this.jwtService = jwtService;
   }
 
   public GuitarTechApiMessage initiateRegistration(RegistrationDto dto) {
@@ -97,8 +104,38 @@ public class RegistrationFacade {
     }
   }
 
+  public UserJwtDto completeRegistration(VerificationCodeDto dto) {
+    boolean isCodeValid = verificationService.validateCode(dto.verificationCode());
+    if (isCodeValid) {
+      String userEmailAddress = verificationService.getEmailAddressByCode(dto.verificationCode());
+      Optional<UserEntity> userEntityOptional = userService.getUserByEmailAddress(userEmailAddress);
+      if (userEntityOptional.isEmpty()) {
+        // invalid code message
+        verificationService.invalidateUnexpiredCodes(userEmailAddress);
+      }
+      UserEntity userEntity = userEntityOptional.get();
+      if (userEntity.isRegistered() == false) {
+        userService.saveRegisteredUser(userEntity);
+        verificationService.invalidateUnexpiredCodes(userEmailAddress);
+
+        User user = UserMapper.toDomain(userEntity);
+        String token = jwtService.generateToken(user);
+        Instant expiresAt = jwtService.getTokenExpirationInstant();
+        UserJwtDto response = UserMapper.toUserJwt(user, token, expiresAt);
+
+        return response;
+      } else {
+        // user is already registered somehow...don't know
+        // how we got here but we'll quietly dismiss it
+        // invalid code message
+      }
+    }
+
+    return null;
+  }
+
   private boolean checkUserForRegistrationLock(User user) {
-    if (user.getRegistrationLockedOn().isAfter(Instant.now().minus(REGISTRATION_LOCK_DURATION))) {
+    if (user.getRegistrationLockedOn().isBefore(Instant.now().minus(REGISTRATION_LOCK_DURATION))) {
       return false;
     }
 

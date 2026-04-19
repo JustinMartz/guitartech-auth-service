@@ -217,4 +217,13 @@ public class UserServiceImpl implements UserService {
 
     userRepository.delete(userEntity);
   }
+
+  @Override
+  public User saveRegisteredUser(UserEntity userEntity) {
+    userEntity.setRegistered(true);
+    userEntity.setRegistrationLockedOn(null);
+    UserEntity savedUserEntity = userRepository.save(userEntity);
+
+    return UserMapper.toDomain(savedUserEntity);
+  }
 }

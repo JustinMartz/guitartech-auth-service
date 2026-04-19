@@ -31,4 +31,6 @@ public interface UserService {
   Optional<UserEntity> getUserByEmailAddress(String emailAddress);
 
   void deleteUser(User user);
+
+  User saveRegisteredUser(UserEntity userEntity);
 }

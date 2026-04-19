@@ -25,11 +25,6 @@ public class AuthController {
     this.tokenService = tokenService;
   }
 
-  // TODO: verification endpoints
-  // /initiate-registration
-  // /validate-verification-code
-  // /resend-verification-code
-
   @PostMapping("/login")
   public ResponseEntity<UserJwtDto> login(@Valid @RequestBody LoginDto dto) {
     User user = userService.login(dto);

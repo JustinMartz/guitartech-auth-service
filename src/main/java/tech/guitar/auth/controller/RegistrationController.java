@@ -1,12 +1,15 @@
 package tech.guitar.auth.controller;
 
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tech.guitar.auth.dto.RegistrationDto;
+import tech.guitar.auth.dto.UserJwtDto;
+import tech.guitar.auth.dto.VerificationCodeDto;
 import tech.guitar.auth.exception.GuitarTechApiMessage;
 import tech.guitar.auth.service.RegistrationFacade;
 
@@ -27,7 +30,11 @@ public class RegistrationController {
     return ResponseEntity.status(registrationStatus.getHttpStatus()).body(registrationStatus);
   }
 
-  // /resend-code
-  // 1. invalidate existing code
-  // 2. registrationFacade.resendCode(dto.email()) ->
+  @PostMapping("/complete")
+  public ResponseEntity<UserJwtDto> completeRegistration(
+      @Valid @RequestBody VerificationCodeDto dto) {
+    UserJwtDto userJwtDto = registrationFacade.completeRegistration(dto);
+
+    return ResponseEntity.status(HttpStatus.CREATED).body(userJwtDto);
+  }
 }
