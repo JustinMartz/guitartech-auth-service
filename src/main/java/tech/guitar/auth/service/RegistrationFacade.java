@@ -27,13 +27,13 @@ public class RegistrationFacade {
   private final EmailService emailService;
   private final VerificationService verificationService;
   private final UserService userService;
-  private final JwtTokenService jwtService;
+  private final TokenService jwtService;
 
   public RegistrationFacade(
       EmailService emailService,
       VerificationService verificationService,
       UserService userService,
-      JwtTokenService jwtService) {
+      TokenService jwtService) {
     this.emailService = emailService;
     this.verificationService = verificationService;
     this.userService = userService;
@@ -74,6 +74,7 @@ public class RegistrationFacade {
       // so we treat as new user
       if (codesCount == 0) {
         userService.deleteUser(existingUser);
+        // delete password
         user = userService.saveUnregisteredUser(dto);
       } else {
         user = existingUser;
@@ -104,7 +105,7 @@ public class RegistrationFacade {
       }
 
       UserEntity userEntity = userEntityOptional.get();
-      
+
       if (userEntity.isRegistered() == false) {
         userService.saveRegisteredUser(userEntity);
         verificationService.invalidateUnexpiredCodes(userEmailAddress);

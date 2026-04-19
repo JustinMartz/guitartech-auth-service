@@ -14,10 +14,10 @@ import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.testutil.UserEntityBuilder;
 
-@DisplayName("JwtTokenService")
-public class JwtTokenServiceTest extends AbstractIntegrationTest {
+@DisplayName("TokenService")
+public class TokenServiceTest extends AbstractIntegrationTest {
 
-  @Autowired private JwtTokenService jwtTokenService;
+  @Autowired private TokenService jwtTokenService;
 
   private static final String CLAIM_KEY_ROLE = "role";
   private static final String CLAIM_VALUE_PLAYER = Role.PLAYER.getValue();

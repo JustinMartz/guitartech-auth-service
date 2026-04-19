@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import tech.guitar.auth.domain.User;
 
 @Service
-public class JwtTokenService implements TokenService {
+public class TokenServiceImpl implements TokenService {
 
   @Value("${jwt.secret}")
   private String jwtSecret;
