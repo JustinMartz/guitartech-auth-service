@@ -16,8 +16,25 @@ public class UserMapper {
     domainUser.setEmail(user.getEmail());
     domainUser.setRole(Role.fromString(user.getRole()));
     domainUser.setPaidUser(user.isPaidUser());
+    domainUser.setRegistered(user.isRegistered());
+    domainUser.setRegistrationLockedOn(user.getRegistrationLockedOn());
 
     return domainUser;
+  }
+
+  public static UserEntity toEntity(User user) {
+    UserEntity userEntity = new UserEntity();
+    userEntity
+        .setEmail(user.getEmail())
+        .setExternalId(user.getExternalId())
+        .setId(user.getId())
+        .setUsername(user.getUsername())
+        .setRole(user.getRole())
+        .setRegistered(user.isRegistered())
+        .setRegistrationLockedOn(user.getRegistrationLockedOn())
+        .setPaidUser(user.isPaidUser());
+
+    return userEntity;
   }
 
   public static UpdatedUserResponseDto toUpdatedUserResponse(User user) {

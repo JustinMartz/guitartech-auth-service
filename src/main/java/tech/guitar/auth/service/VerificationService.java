@@ -1,9 +1,13 @@
 package tech.guitar.auth.service;
 
-import tech.guitar.auth.entity.EmailVerificationEntity;
+import tech.guitar.auth.entity.EmailVerificationCodeEntity;
 
 public interface VerificationService {
   String generateCode();
 
-  EmailVerificationEntity saveVerificationCode(String code, String email);
+  EmailVerificationCodeEntity saveVerificationCode(String code, String emailAddress);
+
+  int getCountOfRecentCodes(String emailAddress);
+
+  void invalidateUnexpiredCodes(String emailAddress);
 }

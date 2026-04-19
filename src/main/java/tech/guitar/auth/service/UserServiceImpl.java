@@ -1,5 +1,6 @@
 package tech.guitar.auth.service;
 
+import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,7 +27,6 @@ import tech.guitar.auth.repository.UserRepository;
 
 @Service
 public class UserServiceImpl implements UserService {
-
   private UserRepository userRepository;
   private PasswordRepository passwordRepository;
 
@@ -70,24 +70,13 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
-  public User registerUser(RegistrationDto dto) {
-
-    if (userRepository.existsByUsername(dto.username())) {
-      throw new UsernameExistsException(dto.username());
-    }
-
-    if (userRepository.existsByEmail(dto.email())) {
-      throw new EmailExistsException(dto.email());
-    }
-
-    // Email verification logic
-    emailService.sendVerificationCode("123456", dto.email());
-
+  public User saveUnregisteredUser(RegistrationDto dto) {
     UserEntity user = new UserEntity();
     user.setExternalId(UUID.randomUUID());
     user.setUsername(dto.username());
     user.setEmail(dto.email());
     user.setRole(Role.PLAYER);
+    user.setRegistered(false);
 
     UserEntity savedUser = userRepository.save(user);
 
@@ -202,5 +191,30 @@ public class UserServiceImpl implements UserService {
         passwordRepository.save(passwordEntity);
       }
     }
+  }
+
+  public Optional<UserEntity> getUserByEmailAddress(String emailAddress) {
+    Optional<UserEntity> userOptional = userRepository.findByEmail(emailAddress);
+
+    return userOptional;
+  }
+
+  @Override
+  public User lockRegistrationForUser(User user) {
+    user.setRegistrationLockedOn(Instant.now());
+    UserEntity userEntity = UserMapper.toEntity(user);
+    UserEntity savedUser = userRepository.save(userEntity);
+
+    return UserMapper.toDomain(savedUser);
+  }
+
+  @Override
+  public void deleteUser(User user) {
+    UserEntity userEntity = UserMapper.toEntity(user);
+    if (userEntity == null) {
+      return;
+    }
+
+    userRepository.delete(userEntity);
   }
 }

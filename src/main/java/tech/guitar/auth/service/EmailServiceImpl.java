@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class EmailServiceImpl implements EmailService {
   private static final String EMAIL_SUBJECT = "GuitarTech Verification Code";
+  private static final String EMAIL_TEXT = "Verification code: ";
 
   @Value("${SMTP_ADDRESS}")
   private String GUITARTECH_EMAIL_ADDRESS;
@@ -24,7 +25,7 @@ public class EmailServiceImpl implements EmailService {
     email.setFrom(GUITARTECH_EMAIL_ADDRESS);
     email.setTo(recipient);
     email.setSubject(EMAIL_SUBJECT);
-    email.setText("Verifcation code: " + verificationCode);
+    email.setText(EMAIL_TEXT + verificationCode);
 
     emailSender.send(email);
   }

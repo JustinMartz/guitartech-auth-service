@@ -1,14 +1,18 @@
 package tech.guitar.auth.service;
 
 import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
 import org.springframework.stereotype.Service;
-import tech.guitar.auth.entity.EmailVerificationEntity;
+import tech.guitar.auth.entity.EmailVerificationCodeEntity;
 import tech.guitar.auth.repository.VerificationRepository;
 
 @Service
 public class VerificationServiceImpl implements VerificationService {
   private static final int ASCII_0 = 48;
   private static final int ASCII_A = 65;
+  private static final int EXPIRATION_MINUTES = 10;
 
   private static final char[] ALLOWABLE_VALUES = new char[36];
 
@@ -49,12 +53,35 @@ public class VerificationServiceImpl implements VerificationService {
   }
 
   @Override
-  public EmailVerificationEntity saveVerificationCode(String code, String email) {
-    EmailVerificationEntity emailVerificationEntity =
-        new EmailVerificationEntity().setCode(code).setUserEmail(email);
-    EmailVerificationEntity savedEmailVerificationEntity =
+  public EmailVerificationCodeEntity saveVerificationCode(String code, String email) {
+    EmailVerificationCodeEntity emailVerificationEntity =
+        new EmailVerificationCodeEntity().setCode(code).setUserEmail(email).setInvalid(false);
+    EmailVerificationCodeEntity savedEmailVerificationEntity =
         verificationRepository.save(emailVerificationEntity);
 
     return savedEmailVerificationEntity;
+  }
+
+  @Override
+  public int getCountOfRecentCodes(String emailAddress) {
+    List<EmailVerificationCodeEntity> codes =
+        verificationRepository.findByExpiresOnGreaterThanEqual(
+            Instant.now().minus(Duration.ofMinutes(EXPIRATION_MINUTES)));
+
+    return codes.size();
+  }
+
+  @Override
+  public void invalidateUnexpiredCodes(String emailAddress) {
+    List<EmailVerificationCodeEntity> codes =
+        verificationRepository.findByExpiresOnGreaterThanEqual(
+            Instant.now().minus(Duration.ofMinutes(EXPIRATION_MINUTES)));
+
+    List<EmailVerificationCodeEntity> invalidatedCodes =
+        codes.stream().map(code -> code.setInvalid(true)).toList();
+
+    verificationRepository.saveAll(invalidatedCodes).size();
+
+    return;
   }
 }

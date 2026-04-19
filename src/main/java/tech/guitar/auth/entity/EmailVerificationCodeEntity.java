@@ -7,13 +7,16 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import java.time.Instant;
 
-@Entity(name = "EmailVerification")
-@Table(name = "email_verification")
-public class EmailVerificationEntity {
+@Entity(name = "EmailVerificationCode")
+@Table(name = "email_verification_code")
+public class EmailVerificationCodeEntity {
   @Id private String code;
 
   @NotBlank @Column(name = "user_email", nullable = false)
   private String userEmail;
+
+  @Column(name = "is_invalid")
+  private boolean isInvalid;
 
   @Column(
       name = "expires_on",
@@ -25,13 +28,13 @@ public class EmailVerificationEntity {
               + " minutes') NOT NULL")
   private Instant expiresOn;
 
-  public EmailVerificationEntity() {}
+  public EmailVerificationCodeEntity() {}
 
   public String getCode() {
     return code;
   }
 
-  public EmailVerificationEntity setCode(String code) {
+  public EmailVerificationCodeEntity setCode(String code) {
     this.code = code;
     return this;
   }
@@ -40,7 +43,7 @@ public class EmailVerificationEntity {
     return userEmail;
   }
 
-  public EmailVerificationEntity setUserEmail(String userEmail) {
+  public EmailVerificationCodeEntity setUserEmail(String userEmail) {
     this.userEmail = userEmail;
     return this;
   }
@@ -49,8 +52,17 @@ public class EmailVerificationEntity {
     return expiresOn;
   }
 
-  public EmailVerificationEntity setExpiresOn(Instant expiresOn) {
+  public EmailVerificationCodeEntity setExpiresOn(Instant expiresOn) {
     this.expiresOn = expiresOn;
+    return this;
+  }
+
+  public boolean isInvalid() {
+    return isInvalid;
+  }
+
+  public EmailVerificationCodeEntity setInvalid(boolean isInvalid) {
+    this.isInvalid = isInvalid;
     return this;
   }
 }
