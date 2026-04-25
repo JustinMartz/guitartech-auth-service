@@ -37,17 +37,19 @@ public class UserMapper {
     return userEntity;
   }
 
-  public static UpdatedUserResponseDto toUpdatedUserResponse(User user) {
+  public static UpdatedUserResponseDto toUpdatedUserResponse(UserEntity userEntity) {
     UpdatedUserResponseDto updatedUserResponseDto =
         new UpdatedUserResponseDto(
-            user.getExternalId(), user.getUsername(), user.getEmail(), user.getRole().getValue());
+            userEntity.getExternalId(),
+            userEntity.getUsername(),
+            userEntity.getEmail(),
+            userEntity.getRole());
 
     return updatedUserResponseDto;
   }
 
   public static UserJwtDto toUserJwt(User user, String token, Instant tokenExpiresAt) {
-    UserJwtDto userJwt =
-        new UserJwtDto(user.getExternalId(), user.getUsername(), token, tokenExpiresAt);
+    UserJwtDto userJwt = new UserJwtDto(user.getId(), user.getUsername(), token, tokenExpiresAt);
 
     return userJwt;
   }

@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import tech.guitar.auth.domain.Password;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.UserJwtDto;
@@ -28,16 +29,19 @@ public class RegistrationFacade {
   private final VerificationService verificationService;
   private final UserService userService;
   private final TokenService jwtService;
+  private final PasswordService passwordService;
 
   public RegistrationFacade(
       EmailService emailService,
       VerificationService verificationService,
       UserService userService,
-      TokenService jwtService) {
+      TokenService jwtService,
+      PasswordService passwordService) {
     this.emailService = emailService;
     this.verificationService = verificationService;
     this.userService = userService;
     this.jwtService = jwtService;
+    this.passwordService = passwordService;
   }
 
   public GuitarTechApiMessage initiateRegistration(RegistrationDto dto) {
@@ -74,8 +78,10 @@ public class RegistrationFacade {
       // so we treat as new user
       if (codesCount == 0) {
         userService.deleteUser(existingUser);
-        // delete password
+        passwordService.deletePasswordByUser(existingUser);
         user = userService.saveUnregisteredUser(dto);
+        Password password = new Password().setPassword(dto.password()).setUser(user);
+        passwordService.savePassword(password);
       } else {
         user = existingUser;
       }

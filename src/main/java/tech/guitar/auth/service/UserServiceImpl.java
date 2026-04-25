@@ -1,72 +1,37 @@
 package tech.guitar.auth.service;
 
 import java.time.Instant;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.mail.MailException;
-import org.springframework.security.crypto.password.PasswordEncoder;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import tech.guitar.auth.domain.User;
-import tech.guitar.auth.dto.LoginDto;
-import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.UpdateRoleDto;
 import tech.guitar.auth.dto.UpdateUserDto;
-import tech.guitar.auth.entity.PasswordEntity;
+import tech.guitar.auth.dto.UpdatedUserResponseDto;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.exception.EmailExistsException;
-import tech.guitar.auth.exception.InvalidLoginException;
-import tech.guitar.auth.exception.InvalidPasswordException;
+import tech.guitar.auth.exception.GuitarTechApiMessage;
 import tech.guitar.auth.exception.UserNotFoundException;
 import tech.guitar.auth.exception.UsernameExistsException;
 import tech.guitar.auth.mapper.UserMapper;
-import tech.guitar.auth.repository.PasswordRepository;
 import tech.guitar.auth.repository.UserRepository;
 
 @Service
 public class UserServiceImpl implements UserService {
+  private static final String GRANTED_AUTHORITY_ROLE_ADMIN = "ROLE_ADMIN";
+  private static final String ACCESS_DENIED_EXCEPTION_MESSAGE = "Only admins can update roles.";
+  private static final String ROLE_UPDATED_SUCCESS_MESSAGE = "Role updated successfully.";
+
   private UserRepository userRepository;
-  private PasswordRepository passwordRepository;
 
-  private EmailService emailService;
-  private VerificationService verificationService;
-
-  private PasswordEncoder passwordEncoder;
-
-  public UserServiceImpl(
-      UserRepository userRepository,
-      PasswordRepository passwordRepository,
-      PasswordEncoder passwordEncoder,
-      EmailService emailService,
-      VerificationService verificationService) {
+  public UserServiceImpl(UserRepository userRepository) {
     this.userRepository = userRepository;
-    this.passwordRepository = passwordRepository;
-    this.passwordEncoder = passwordEncoder;
-    this.emailService = emailService;
-    this.verificationService = verificationService;
-  }
-
-  @Override
-  public boolean initiateRegistration(RegistrationDto dto) {
-    if (userRepository.existsByUsername(dto.username())) {
-      throw new UsernameExistsException(dto.username());
-    }
-
-    if (userRepository.existsByEmail(dto.email())) {
-      throw new EmailExistsException(dto.email());
-    }
-
-    String verificationCode = verificationService.generateCode();
-    verificationService.saveVerificationCode(verificationCode, dto.email());
-
-    try {
-      emailService.sendVerificationCode(verificationCode, dto.email());
-      return true;
-    } catch (MailException e) {
-      return false;
-    }
   }
 
   @Override
@@ -80,44 +45,13 @@ public class UserServiceImpl implements UserService {
 
     UserEntity savedUser = userRepository.save(user);
 
-    if (Objects.nonNull(dto.password())) {
-      String passwordHash = passwordEncoder.encode(dto.password());
-      PasswordEntity passwordEntity =
-          new PasswordEntity().setPasswordHash(passwordHash).setUser(savedUser);
-      passwordRepository.save(passwordEntity);
-    }
-
     return UserMapper.toDomain(savedUser);
   }
 
   @Override
-  public User login(LoginDto dto) {
-    UserEntity user;
-    Optional<UserEntity> userOptional = userRepository.findByUsername(dto.username());
-
-    if (userOptional.isEmpty()) {
-      throw new InvalidLoginException();
-    } else {
-      user = userOptional.get();
-    }
-
-    Optional<PasswordEntity> passwordOptional = passwordRepository.findByUserId(user.getId());
-
-    if (passwordOptional.isPresent()) {
-      PasswordEntity passwordEntity = passwordOptional.get();
-      String existingPasswordHash = passwordEntity.getPasswordHash();
-      boolean isNotMatch = !passwordEncoder.matches(dto.password(), existingPasswordHash);
-      if (isNotMatch) {
-        throw new InvalidLoginException();
-      }
-    }
-
-    return UserMapper.toDomain(user);
-  }
-
-  @Override
-  public User updateUser(UUID externalId, UpdateUserDto dto) {
-    Optional<UserEntity> userOptional = userRepository.findByExternalId(externalId);
+  public UpdatedUserResponseDto updateUser(Authentication authentication, UpdateUserDto dto) {
+    Long authenticatedUserId = Long.parseLong(authentication.getName());
+    Optional<UserEntity> userOptional = userRepository.findById(authenticatedUserId);
     UserEntity userEntity;
 
     if (userOptional.isEmpty()) {
@@ -141,16 +75,25 @@ public class UserServiceImpl implements UserService {
     }
 
     UserEntity updatedUser = userRepository.save(userEntity);
-    return UserMapper.toDomain(updatedUser);
+
+    return UserMapper.toUpdatedUserResponse(updatedUser);
   }
 
   @Override
-  public User updateRole(UUID externalId, UpdateRoleDto dto) {
-    Optional<UserEntity> userOptional = userRepository.findByExternalId(externalId);
+  public GuitarTechApiMessage updateRole(String username, UpdateRoleDto dto, Authentication authentication) {
+    boolean isAdmin =
+        authentication.getAuthorities().stream()
+            .anyMatch(auth -> GRANTED_AUTHORITY_ROLE_ADMIN.equals(auth.getAuthority()));
+
+    if (!isAdmin) {
+      throw new AccessDeniedException(ACCESS_DENIED_EXCEPTION_MESSAGE);
+    }
+
+    Optional<UserEntity> userEntityOptional = userRepository.findByUsername(username);
     UserEntity existingUser;
 
-    if (userOptional.isPresent()) {
-      existingUser = userOptional.get();
+    if (userEntityOptional.isPresent()) {
+      existingUser = userEntityOptional.get();
     } else {
       throw new UserNotFoundException();
     }
@@ -163,34 +106,7 @@ public class UserServiceImpl implements UserService {
       userRepository.save(existingUser);
     }
 
-    return UserMapper.toDomain(existingUser);
-  }
-
-  @Override
-  public void updatePassword(UUID externalUserId, PasswordDto password) {
-    Optional<UserEntity> userOptional = userRepository.findByExternalId(externalUserId);
-    UserEntity userEntity;
-
-    if (userOptional.isEmpty()) {
-      throw new UserNotFoundException();
-    } else {
-      userEntity = userOptional.get();
-    }
-
-    Optional<PasswordEntity> passwordOptional = passwordRepository.findByUserId(userEntity.getId());
-
-    if (passwordOptional.isPresent()) {
-      PasswordEntity passwordEntity = passwordOptional.get();
-      boolean isMatch =
-          passwordEncoder.matches(password.password(), passwordEntity.getPasswordHash());
-      if (isMatch) {
-        throw new InvalidPasswordException();
-      } else {
-        String dtoPasswordHash = passwordEncoder.encode(password.password());
-        passwordEntity.setPasswordHash(dtoPasswordHash);
-        passwordRepository.save(passwordEntity);
-      }
-    }
+    return new GuitarTechApiMessage(ROLE_UPDATED_SUCCESS_MESSAGE, HttpStatus.OK);
   }
 
   public Optional<UserEntity> getUserByEmailAddress(String emailAddress) {
@@ -225,5 +141,16 @@ public class UserServiceImpl implements UserService {
     UserEntity savedUserEntity = userRepository.save(userEntity);
 
     return UserMapper.toDomain(savedUserEntity);
+  }
+
+  @Override
+  public User getUserByUsername(String username) {
+    Optional<UserEntity> userOptional = userRepository.findByUsername(username);
+
+    if (userOptional.isPresent()) {
+      return UserMapper.toDomain(userOptional.get());
+    }
+
+    return null;
   }
 }
