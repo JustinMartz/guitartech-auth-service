@@ -52,7 +52,7 @@ public class PasswordRepositoryTest {
     assertThat(savedPasswordEntity.getPasswordHash()).isEqualTo(MOCK_PASSWORD_HASH);
     assertThat(savedPasswordEntity.getId()).isNotNull();
     assertThat(savedPasswordEntity.getUser().getId()).isEqualTo(userEntity.getId());
-    assertThat(savedPasswordEntity.getUpdatedOn()).isNotNull();
+    assertThat(savedPasswordEntity.getUpdatedAt()).isNotNull();
   }
 
   @Test
@@ -66,10 +66,10 @@ public class PasswordRepositoryTest {
     // Act
     PasswordEntity savedPasswordEntity = passwordRepository.saveAndFlush(passwordEntity);
     savedPasswordEntity.setPasswordHash(UPDATED_PASSWORD_HASH);
-    Instant orginalUpdatedOn = savedPasswordEntity.getUpdatedOn();
+    Instant orginalUpdatedOn = savedPasswordEntity.getUpdatedAt();
     Thread.sleep(1);
     PasswordEntity updatedPasswordEntity = passwordRepository.saveAndFlush(savedPasswordEntity);
-    Instant newUpdatedOn = updatedPasswordEntity.getUpdatedOn();
+    Instant newUpdatedOn = updatedPasswordEntity.getUpdatedAt();
 
     // Assert
     assertThat(orginalUpdatedOn).isBefore(newUpdatedOn);
