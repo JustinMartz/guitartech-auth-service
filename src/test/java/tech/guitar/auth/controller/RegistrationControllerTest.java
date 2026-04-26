@@ -28,8 +28,11 @@ public class RegistrationControllerTest extends AbstractIntegrationTest {
   private static final String PASSWORD = "Password#5000";
   private static final String EMAIL = "gary@google.com";
 
-  private static final String DIFFERENT_USERNAME = "lawrence";
+  private static final String INVALID_LENGTH_USERNAME = "a";
+  private static final String INVALID_CHARACTERS_USERNAME = "/garytheslash/";
   private static final String INVALID_EMAIL = "lawrence!google.com";
+  private static final String INVALID_LENGTH_PASSWORD = "A$";
+  private static final String INVALID_CHARACTERS_PASSWORD = "aabbcc11";
 
   private static final String VERIFICATION_CODE_SENT_MESSAGE = "Verification code sent via email.";
 
@@ -64,79 +67,46 @@ public class RegistrationControllerTest extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("register() should return 400 when username already exists")
-  void registerShouldReturn400WhenUsernameExists(@Autowired RestTestClient restClient) {
+  @DisplayName("initiateRegistration() should return 400 when invalid username")
+  void initiateRegistrationShouldReturn400WhenInvalidUsername(
+      @Autowired RestTestClient restClient) {
     // Arrange
-    RegistrationDto firstDto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
-    RegistrationDto secondDto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
+    RegistrationDto invalidLengthDto =
+        new RegistrationDto(INVALID_LENGTH_USERNAME, PASSWORD, EMAIL);
+    RegistrationDto invalidCharsDto =
+        new RegistrationDto(INVALID_CHARACTERS_USERNAME, PASSWORD, EMAIL);
+    RegistrationDto emptyUsernameDto = new RegistrationDto(null, PASSWORD, EMAIL);
 
     // Act & Assert
     restClient
         .post()
         .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
         .contentType(MediaType.APPLICATION_JSON)
-        .body(firstDto)
+        .body(invalidLengthDto)
         .exchange()
         .expectStatus()
-        .isCreated();
+        .isBadRequest()
+        .expectBody()
+        .json("{\"message\":\"Username must be between 3 and 32 characters.\",\"httpStatus\":400}");
 
     restClient
         .post()
         .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
         .contentType(MediaType.APPLICATION_JSON)
-        .body(secondDto)
+        .body(invalidCharsDto)
         .exchange()
         .expectStatus()
         .isBadRequest()
         .expectBody()
         .json(
-            "{\"message\":\"Username 'gary' already exists. Please choose a different"
-                + " username.\",\"httpStatus\":400}");
-  }
-
-  @Test
-  @DisplayName("register() should return 400 when email already exists")
-  void registerShouldReturn400WhenEmailExists(@Autowired RestTestClient restClient) {
-    // Arrange
-    RegistrationDto firstDto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
-    RegistrationDto secondDto = new RegistrationDto(DIFFERENT_USERNAME, PASSWORD, EMAIL);
-
-    // Act & Assert
-    restClient
-        .post()
-        .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
-        .contentType(MediaType.APPLICATION_JSON)
-        .body(firstDto)
-        .exchange()
-        .expectStatus()
-        .isCreated();
+            "{\"message\":\"Username can only contain letters, numbers, dots, underscores, and"
+                + " hyphens.\",\"httpStatus\":400}");
 
     restClient
         .post()
         .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
         .contentType(MediaType.APPLICATION_JSON)
-        .body(secondDto)
-        .exchange()
-        .expectStatus()
-        .isBadRequest()
-        .expectBody()
-        .json(
-            "{\"message\":\"Email address 'gary@google.com' already exists. Please choose a"
-                + " different email address.\",\"httpStatus\":400}");
-  }
-
-  @Test
-  @DisplayName("register() should return 400 when username is empty")
-  void registerShouldReturn400WhenUsernameEmpty(@Autowired RestTestClient restClient) {
-    // Arrange
-    RegistrationDto firstDto = new RegistrationDto(null, PASSWORD, EMAIL);
-
-    // Act & Assert
-    restClient
-        .post()
-        .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
-        .contentType(MediaType.APPLICATION_JSON)
-        .body(firstDto)
+        .body(emptyUsernameDto)
         .exchange()
         .expectStatus()
         .isBadRequest()
@@ -145,40 +115,82 @@ public class RegistrationControllerTest extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("register() should return 400 when password is empty")
-  void registerShouldReturn400WhenPasswordEmpty(@Autowired RestTestClient restClient) {
+  @DisplayName("initiateRegistration() should return 400 when invalid email")
+  void initiateRegistrationShouldReturn400WhenInvalidEmail(@Autowired RestTestClient restClient) {
     // Arrange
-    RegistrationDto firstDto = new RegistrationDto(USERNAME, null, EMAIL);
+    RegistrationDto invalidEmailDto = new RegistrationDto(USERNAME, PASSWORD, INVALID_EMAIL);
+    RegistrationDto emptyEmailDto = new RegistrationDto(USERNAME, PASSWORD, null);
 
     // Act & Assert
     restClient
         .post()
         .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
         .contentType(MediaType.APPLICATION_JSON)
-        .body(firstDto)
-        .exchange()
-        .expectStatus()
-        .isBadRequest()
-        .expectBody()
-        .json("{\"message\":\"Password is required.\",\"httpStatus\":400}");
-  }
-
-  @Test
-  @DisplayName("register() should return 400 when email is invalid")
-  void registerShouldReturn400WhenEmailInvalid(@Autowired RestTestClient restClient) {
-    // Arrange
-    RegistrationDto firstDto = new RegistrationDto(USERNAME, PASSWORD, INVALID_EMAIL);
-
-    // Act & Assert
-    restClient
-        .post()
-        .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
-        .contentType(MediaType.APPLICATION_JSON)
-        .body(firstDto)
+        .body(invalidEmailDto)
         .exchange()
         .expectStatus()
         .isBadRequest()
         .expectBody()
         .json("{\"message\":\"Email address must be valid.\",\"httpStatus\":400}");
+
+    restClient
+        .post()
+        .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(emptyEmailDto)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .json("{\"message\":\"Email address is required.\",\"httpStatus\":400}");
+  }
+
+  @Test
+  @DisplayName("initiateRegistration() should return 400 when invalid password")
+  void initiateRegistrationShouldReturn400WhenInvalidPassword(
+      @Autowired RestTestClient restClient) {
+    // Arrange
+    RegistrationDto invalidLengthDto =
+        new RegistrationDto(USERNAME, INVALID_LENGTH_PASSWORD, EMAIL);
+    RegistrationDto invalidCharsDto =
+        new RegistrationDto(USERNAME, INVALID_CHARACTERS_PASSWORD, EMAIL);
+    RegistrationDto emptyPasswordDto = new RegistrationDto(USERNAME, null, EMAIL);
+
+    // Act & Assert
+    restClient
+        .post()
+        .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(invalidLengthDto)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .json("{\"message\":\"Password must be at least 8 characters.\",\"httpStatus\":400}");
+
+    restClient
+        .post()
+        .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(invalidCharsDto)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .json(
+            "{\"message\":\"Password must contain at least one uppercase letter and one special"
+                + " character (!@#$%^&*), and cannot have consecutive"
+                + " spaces.\",\"httpStatus\":400}");
+
+    restClient
+        .post()
+        .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(emptyPasswordDto)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .json("{\"message\":\"Password is required.\",\"httpStatus\":400}");
   }
 }
