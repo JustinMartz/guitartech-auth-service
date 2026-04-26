@@ -1,20 +1,26 @@
 package tech.guitar.auth.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verify;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.mail.SimpleMailMessage;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.client.assertj.RestTestClientResponse;
 import org.springframework.transaction.annotation.Transactional;
 import tech.guitar.auth.AbstractIntegrationTest;
 import tech.guitar.auth.dto.RegistrationDto;
+import tech.guitar.auth.dto.VerificationCodeDto;
 
 @DisplayName("RegistrationController")
 @AutoConfigureRestTestClient
@@ -23,6 +29,7 @@ import tech.guitar.auth.dto.RegistrationDto;
 public class RegistrationControllerTest extends AbstractIntegrationTest {
   private static final String BASE_URL = "http://localhost:";
   private static final String INITIATE_REGISTRATION_PATH = "/api/registration/initiate";
+  private static final String COMPLETE_REGISTRATION_PATH = "/api/registration/complete";
 
   private static final String USERNAME = "gary";
   private static final String PASSWORD = "Password#5000";
@@ -33,8 +40,10 @@ public class RegistrationControllerTest extends AbstractIntegrationTest {
   private static final String INVALID_EMAIL = "lawrence!google.com";
   private static final String INVALID_LENGTH_PASSWORD = "A$";
   private static final String INVALID_CHARACTERS_PASSWORD = "aabbcc11";
+  private static final String INVALID_VERIFICATION_CODE = "31337S";
 
   private static final String VERIFICATION_CODE_SENT_MESSAGE = "Verification code sent via email.";
+  private static final String INVALID_CODE_MESSAGE = "That verification code is invalid. Please try again.";
 
   @LocalServerPort int port;
 
@@ -192,5 +201,91 @@ public class RegistrationControllerTest extends AbstractIntegrationTest {
         .isBadRequest()
         .expectBody()
         .json("{\"message\":\"Password is required.\",\"httpStatus\":400}");
+  }
+
+  @Test
+  @DisplayName("completeRegistration() should return JWT when given valid DTO")
+  void completeRegistrationWithValidDtoShouldReturnSuccessfully(
+      @Autowired RestTestClient restClient) {
+    // Arrange
+    RegistrationDto dto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
+
+    restClient
+        .post()
+        .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(dto)
+        .exchange();
+
+    ArgumentCaptor<SimpleMailMessage> messageCaptor =
+        ArgumentCaptor.forClass(SimpleMailMessage.class);
+    verify(mailSender).send(messageCaptor.capture());
+
+    String emailBody = messageCaptor.getValue().getText();
+    String extractedCode = extractCode(emailBody);
+
+    VerificationCodeDto verificationCodeDto = new VerificationCodeDto(extractedCode);
+
+    // Act
+    RestTestClient.ResponseSpec completeRegSpec =
+        restClient
+            .post()
+            .uri(BASE_URL + port + COMPLETE_REGISTRATION_PATH)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(verificationCodeDto)
+            .exchange();
+
+    RestTestClientResponse response = RestTestClientResponse.from(completeRegSpec);
+
+    // Assert
+    assertThat(response).hasStatus(HttpStatus.CREATED);
+    assertThat(response).hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON);
+    assertThat(response).bodyJson().extractingPath("id").isEqualTo(1);
+    assertThat(response).bodyJson().extractingPath("username").isEqualTo(dto.username());
+  }
+
+  @Test
+  @DisplayName("completeRegistration() should return message when code invalid")
+  void completeRegistrationWithInvalidDtoShouldReturnMessage(
+      @Autowired RestTestClient restClient) {
+    // Arrange
+    RegistrationDto dto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
+
+    restClient
+        .post()
+        .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(dto)
+        .exchange();
+
+    VerificationCodeDto verificationCodeDto = new VerificationCodeDto(INVALID_VERIFICATION_CODE);
+
+    // Act
+    RestTestClient.ResponseSpec completeRegSpec =
+        restClient
+            .post()
+            .uri(BASE_URL + port + COMPLETE_REGISTRATION_PATH)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(verificationCodeDto)
+            .exchange();
+
+    RestTestClientResponse response = RestTestClientResponse.from(completeRegSpec);
+
+    // Assert
+    assertThat(response).hasStatus(HttpStatus.UNAUTHORIZED);
+    assertThat(response).hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON);
+    assertThat(response).bodyJson().extractingPath("message").isEqualTo(INVALID_CODE_MESSAGE);
+    assertThat(response).bodyJson().extractingPath("httpStatus").isEqualTo(HttpStatus.UNAUTHORIZED.value());
+  }
+
+  private String extractCode(String body) {
+    Pattern pattern = Pattern.compile("Verification code:\\s*([A-Z0-9]+)");
+    Matcher matcher = pattern.matcher(body);
+
+    if (matcher.find()) {
+      return matcher.group(1);
+    }
+
+    throw new IllegalStateException("Verification code not found in email body!");
   }
 }

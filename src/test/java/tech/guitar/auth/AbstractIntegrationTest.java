@@ -15,7 +15,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers
 @ActiveProfiles("test")
 public abstract class AbstractIntegrationTest {
-  @MockitoBean private JavaMailSender mailSender;
+  @MockitoBean protected JavaMailSender mailSender;
 
   static {
     TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
