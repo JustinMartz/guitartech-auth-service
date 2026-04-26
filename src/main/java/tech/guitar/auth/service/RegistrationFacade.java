@@ -22,6 +22,7 @@ public class RegistrationFacade {
 
   private static final String VERIFICATION_CODE_TOO_MANY_ATTEMPTS =
       "Too many attempts. Please try again in an hour.";
+  private static final String REGISTRATION_LOCKED = "Registration locked.";
   private static final int MAX_CODES_SENT = 5;
   private static Duration REGISTRATION_LOCK_DURATION = Duration.ofHours(1);
 
@@ -59,7 +60,7 @@ public class RegistrationFacade {
       }
 
       if (isUserLocked) {
-        apiMessage.setMessage("Registration locked.").setHttpStatus(HttpStatus.LOCKED);
+        apiMessage.setMessage(REGISTRATION_LOCKED).setHttpStatus(HttpStatus.LOCKED);
 
         return apiMessage;
       }
@@ -88,6 +89,8 @@ public class RegistrationFacade {
 
     } else {
       user = userService.saveUnregisteredUser(dto);
+      Password password = new Password().setPassword(dto.password()).setUser(user);
+      passwordService.savePassword(password);
     }
 
     verificationService.invalidateUnexpiredCodes(user.getEmail());

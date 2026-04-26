@@ -11,6 +11,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.transaction.annotation.Transactional;
+
+import tech.guitar.auth.AbstractIntegrationTest;
 import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.UserJwtDto;
@@ -19,7 +21,7 @@ import tech.guitar.auth.dto.UserJwtDto;
 @AutoConfigureRestTestClient
 @Transactional
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-public class PasswordControllerTest {
+public class PasswordControllerTest extends AbstractIntegrationTest {
   private static final String BASE_URL = "http://localhost:";
   private static final String PASSWORD_PATH = "api/password";
   private static final String USERS_PATH = "/api/users";

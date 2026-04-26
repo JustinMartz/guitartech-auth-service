@@ -13,13 +13,15 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.client.assertj.RestTestClientResponse;
 import org.springframework.transaction.annotation.Transactional;
+
+import tech.guitar.auth.AbstractIntegrationTest;
 import tech.guitar.auth.dto.RegistrationDto;
 
 @DisplayName("RegistrationController")
 @AutoConfigureRestTestClient
 @Transactional
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-public class RegistrationControllerTest {
+public class RegistrationControllerTest extends AbstractIntegrationTest {
   private static final String BASE_URL = "http://localhost:";
   private static final String REGISTRATION_PATH = "/api/registration";
 
