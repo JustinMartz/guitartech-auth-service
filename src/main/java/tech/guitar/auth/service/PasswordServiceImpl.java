@@ -34,9 +34,15 @@ public class PasswordServiceImpl implements PasswordService {
     PasswordEntity passwordEntity = PasswordMapper.toEntity(password);
     passwordEntity.setPasswordHash(passwordHash);
 
-    PasswordEntity savedPasswordEntity = passwordRepository.save(passwordEntity);
-
-    return PasswordMapper.toDomain(savedPasswordEntity);
+    try {
+      PasswordEntity savedPasswordEntity = passwordRepository.save(passwordEntity);
+      return PasswordMapper.toDomain(savedPasswordEntity);
+    } catch (Exception e) {
+      // TODO: Actual DB exception -> DatabaseException
+      // throw new DatabaseException(e)
+      System.out.println(e);
+      return null;
+    }
   }
 
   @Override

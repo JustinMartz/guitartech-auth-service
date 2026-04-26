@@ -22,6 +22,7 @@ import tech.guitar.auth.testutil.UserEntityBuilder;
 public class PasswordRepositoryTest {
 
   @Autowired private PasswordRepository passwordRepository;
+  @Autowired private UserRepository userRepository;
 
   private static final String MOCK_PASSWORD_HASH = "asdf";
   private static final String UPDATED_PASSWORD_HASH = "jkl;";
@@ -62,6 +63,7 @@ public class PasswordRepositoryTest {
     UserEntity userEntity = UserEntityBuilder.aUser().build();
     PasswordEntity passwordEntity =
         new PasswordEntity().setPasswordHash(MOCK_PASSWORD_HASH).setUser(userEntity);
+    userRepository.save(userEntity);
 
     // Act
     PasswordEntity savedPasswordEntity = passwordRepository.saveAndFlush(passwordEntity);

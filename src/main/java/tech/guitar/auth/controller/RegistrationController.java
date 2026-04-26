@@ -2,6 +2,7 @@ package tech.guitar.auth.controller;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,8 +15,9 @@ import tech.guitar.auth.exception.GuitarTechApiMessage;
 import tech.guitar.auth.service.RegistrationFacade;
 
 @RestController
-@RequestMapping("/api/registration")
+@RequestMapping(value = "/api/registration", produces = MediaType.APPLICATION_JSON_VALUE)
 public class RegistrationController {
+  
   private RegistrationFacade registrationFacade;
 
   public RegistrationController(RegistrationFacade registrationFacade) {
