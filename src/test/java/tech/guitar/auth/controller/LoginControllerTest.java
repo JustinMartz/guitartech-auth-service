@@ -5,6 +5,7 @@ import static org.mockito.Mockito.verify;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -37,19 +38,14 @@ public class LoginControllerTest extends AbstractIntegrationTest {
   private static final String PASSWORD = "Password#5000";
   private static final String EMAIL = "gary@google.com";
 
-  private static final String DIFFERENT_USERNAME = "lawrence";
-  private static final String DIFFERENT_PASSWORD = "Password#5150";
+  private static final String INVALID_USERNAME = "lawrence";
+  private static final String INVALID_PASSWORD = "Password#5150";
 
   @LocalServerPort int port;
 
-  @Test
-  @DisplayName("login() should return 200 when login is valid")
-  void loginShouldReturn200WhenValidLogin(@Autowired RestTestClient restClient) {
-    // Arrange
+  @BeforeEach
+  void setup(@Autowired RestTestClient restClient) {
     RegistrationDto registrationDto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
-    LoginDto loginDto = new LoginDto(USERNAME, PASSWORD);
-
-    // Act
     restClient
         .post()
         .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
@@ -74,7 +70,15 @@ public class LoginControllerTest extends AbstractIntegrationTest {
         .contentType(MediaType.APPLICATION_JSON)
         .body(verificationCodeDto)
         .exchange();
+  }
 
+  @Test
+  @DisplayName("login() should return 200 when login is valid")
+  void loginShouldReturn200WhenValidLogin(@Autowired RestTestClient restClient) {
+    // Arrange
+    LoginDto loginDto = new LoginDto(USERNAME, PASSWORD);
+
+    // Act
     RestTestClient.ResponseSpec spec =
         restClient
             .post()
@@ -98,18 +102,7 @@ public class LoginControllerTest extends AbstractIntegrationTest {
   @DisplayName("login() should return 401 when password is invalid")
   void loginShouldReturn401WhenPasswordInvalid(@Autowired RestTestClient restClient) {
     // Arrange
-    RegistrationDto registrationDto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
-    LoginDto loginDto = new LoginDto(USERNAME, DIFFERENT_PASSWORD);
-
-    // Act
-    restClient
-        .post()
-        .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
-        .contentType(MediaType.APPLICATION_JSON)
-        .body(registrationDto)
-        .exchange()
-        .expectStatus()
-        .isCreated();
+    LoginDto loginDto = new LoginDto(USERNAME, INVALID_PASSWORD);
 
     // Act & Assert
     restClient
@@ -129,18 +122,7 @@ public class LoginControllerTest extends AbstractIntegrationTest {
   @DisplayName("login() should return 401 when username is invalid")
   void loginShouldReturn401WhenUsernameInvalid(@Autowired RestTestClient restClient) {
     // Arrange
-    RegistrationDto registrationDto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
-    LoginDto loginDto = new LoginDto(DIFFERENT_USERNAME, PASSWORD);
-
-    // Act
-    restClient
-        .post()
-        .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
-        .contentType(MediaType.APPLICATION_JSON)
-        .body(registrationDto)
-        .exchange()
-        .expectStatus()
-        .isCreated();
+    LoginDto loginDto = new LoginDto(INVALID_USERNAME, PASSWORD);
 
     // Act & Assert
     restClient
