@@ -25,7 +25,6 @@ public class PasswordController {
   public ResponseEntity<GuitarTechApiMessage> updatePassword(
       @Valid @RequestBody PasswordDto passwordDto, Authentication authentication) {
     Long authenticatedUserId = Long.parseLong(authentication.getName());
-
     GuitarTechApiMessage apiMessage =
         passwordService.updatePassword(authenticatedUserId, passwordDto);
 

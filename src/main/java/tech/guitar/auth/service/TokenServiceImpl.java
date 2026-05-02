@@ -31,7 +31,7 @@ public class TokenServiceImpl implements TokenService {
   @Override
   public String generateToken(User user) {
     return Jwts.builder()
-        .setSubject(user.getExternalId().toString())
+        .setSubject(user.getId().toString())
         .claim("role", user.getRole())
         .claim("isPaidUser", user.isPaidUser())
         .setIssuedAt(new Date())

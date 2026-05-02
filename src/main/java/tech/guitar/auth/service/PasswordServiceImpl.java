@@ -69,15 +69,15 @@ public class PasswordServiceImpl implements PasswordService {
   }
 
   @Override
-  public GuitarTechApiMessage updatePassword(Long userId, PasswordDto password) {
+  public GuitarTechApiMessage updatePassword(Long userId, PasswordDto newPassword) {
     Optional<PasswordEntity> passwordEntityOptional = passwordRepository.findByUserId(userId);
 
     if (passwordEntityOptional.isPresent()) {
       PasswordEntity passwordEntity = passwordEntityOptional.get();
       boolean passwordMatchesDto =
-          passwordEncoder.matches(password.password(), passwordEntity.getPasswordHash());
-      if (passwordMatchesDto) {
-        String dtoPasswordHash = passwordEncoder.encode(password.password());
+          passwordEncoder.matches(newPassword.password(), passwordEntity.getPasswordHash());
+      if (passwordMatchesDto == false) {
+        String dtoPasswordHash = passwordEncoder.encode(newPassword.password());
         passwordEntity.setPasswordHash(dtoPasswordHash);
         passwordRepository.save(passwordEntity);
 
