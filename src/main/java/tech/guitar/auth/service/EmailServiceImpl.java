@@ -34,7 +34,7 @@ public class EmailServiceImpl implements EmailService {
 
     GuitarTechApiMessage apiMessage =
         new GuitarTechApiMessage(VERIFICATION_CODE_SENT_MESSAGE, HttpStatus.OK);
-        
+
     try {
       emailSender.send(email);
 

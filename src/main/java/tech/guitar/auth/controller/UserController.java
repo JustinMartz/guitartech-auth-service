@@ -38,8 +38,8 @@ public class UserController {
   public ResponseEntity<GuitarTechApiMessage> updateRole(
       @Valid @RequestBody UpdateRoleDto dto,
       Authentication authentication,
-      @PathVariable String username) {
-    GuitarTechApiMessage apiMessage = userService.updateRole(username, dto, authentication);
+      @PathVariable Long userId) {
+    GuitarTechApiMessage apiMessage = userService.updateRole(userId, dto, authentication);
 
     return ResponseEntity.status(apiMessage.getHttpStatus()).body(apiMessage);
   }

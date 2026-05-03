@@ -20,8 +20,7 @@ public interface UserService {
 
   UpdatedUserResponseDto updateUser(Authentication authentication, UpdateUserDto dto);
 
-  GuitarTechApiMessage updateRole(
-      String username, UpdateRoleDto dto, Authentication authentication);
+  GuitarTechApiMessage updateRole(Long userId, UpdateRoleDto dto, Authentication authentication);
 
   Optional<UserEntity> getUserByEmailAddress(String emailAddress);
 

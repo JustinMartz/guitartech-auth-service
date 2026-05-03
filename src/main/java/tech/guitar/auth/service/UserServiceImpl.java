@@ -3,7 +3,6 @@ package tech.guitar.auth.service;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
@@ -80,7 +79,8 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
-  public GuitarTechApiMessage updateRole(String username, UpdateRoleDto dto, Authentication authentication) {
+  public GuitarTechApiMessage updateRole(
+      Long userId, UpdateRoleDto dto, Authentication authentication) {
     boolean isAdmin =
         authentication.getAuthorities().stream()
             .anyMatch(auth -> GRANTED_AUTHORITY_ROLE_ADMIN.equals(auth.getAuthority()));
@@ -89,7 +89,7 @@ public class UserServiceImpl implements UserService {
       throw new AccessDeniedException(ACCESS_DENIED_EXCEPTION_MESSAGE);
     }
 
-    Optional<UserEntity> userEntityOptional = userRepository.findByUsername(username);
+    Optional<UserEntity> userEntityOptional = userRepository.findById(userId);
     UserEntity existingUser;
 
     if (userEntityOptional.isPresent()) {

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.jsonwebtoken.Claims;
 import java.time.Instant;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +13,6 @@ import tech.guitar.auth.domain.User;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.mapper.UserMapper;
-import tech.guitar.auth.testutil.UserEntityBuilder;
 
 @DisplayName("TokenService")
 public class TokenServiceTest extends AbstractIntegrationTest {
@@ -31,7 +31,14 @@ public class TokenServiceTest extends AbstractIntegrationTest {
   @DisplayName("should generate valid token for user")
   void shouldGenerateValidToken() {
     // Arrange
-    UserEntity userEntity = UserEntityBuilder.aUser().build();
+    UserEntity userEntity =
+        new UserEntity()
+            .setId(1L)
+            .setExternalId(UUID.randomUUID())
+            .setUsername("gary")
+            .setEmail("gary@google.com")
+            .setRole(Role.PLAYER)
+            .setRegistered(true);
     User user = UserMapper.toDomain(userEntity);
 
     // Act
@@ -43,7 +50,7 @@ public class TokenServiceTest extends AbstractIntegrationTest {
     assertThat(token).isNotNull();
     assertThat(claims.get(CLAIM_KEY_ROLE)).isEqualTo(CLAIM_VALUE_PLAYER);
     assertThat(claims.get(CLAIM_KEY_ISPAIDUSER)).isEqualTo(CLAIM_VALUE_FALSE);
-    assertThat(claims.get(CLAIM_KEY_SUB)).isEqualTo(user.getExternalId().toString());
+    assertThat(claims.get(CLAIM_KEY_SUB)).isEqualTo(user.getId().toString());
     assertThat(Instant.ofEpochSecond((Integer) claims.get(CLAIM_KEY_ISSUED_AT)))
         .isBefore(Instant.now());
     assertThat(Instant.ofEpochSecond((Integer) claims.get(CLAIM_KEY_EXPIRES_AT)))

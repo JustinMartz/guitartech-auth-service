@@ -8,11 +8,8 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
-@Testcontainers
 @ActiveProfiles("test")
 public abstract class AbstractIntegrationTest {
   @MockitoBean protected JavaMailSender mailSender;
@@ -21,7 +18,6 @@ public abstract class AbstractIntegrationTest {
     TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
   }
 
-  @Container
   @ServiceConnection
   @SuppressWarnings("resource")
   static PostgreSQLContainer<?> postgres =
@@ -29,6 +25,10 @@ public abstract class AbstractIntegrationTest {
           .withDatabaseName("guitartech_auth_service_test")
           .withUsername("test")
           .withPassword("test")
-          .withReuse(false)
+          .withReuse(true)
           .withCommand("-c", "timezone=UTC");
+
+  static {
+    postgres.start();
+  }
 }

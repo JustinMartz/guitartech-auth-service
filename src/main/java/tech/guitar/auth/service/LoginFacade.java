@@ -32,7 +32,7 @@ public class LoginFacade {
         passwordService.checkPasswordMatchesDto(user.getId(), dto.password());
 
     if (passwordMatchesDto == false) {
-        throw new InvalidLoginException();
+      throw new InvalidLoginException();
     }
 
     String token = tokenService.generateToken(user);

@@ -1,75 +1,72 @@
 package tech.guitar.auth.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.verify;
 
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.mail.SimpleMailMessage;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.client.assertj.RestTestClientResponse;
-import org.springframework.transaction.annotation.Transactional;
 import tech.guitar.auth.AbstractIntegrationTest;
 import tech.guitar.auth.dto.LoginDto;
-import tech.guitar.auth.dto.RegistrationDto;
-import tech.guitar.auth.dto.VerificationCodeDto;
+import tech.guitar.auth.entity.PasswordEntity;
+import tech.guitar.auth.entity.UserEntity;
+import tech.guitar.auth.enums.Role;
+import tech.guitar.auth.repository.PasswordRepository;
+import tech.guitar.auth.repository.UserRepository;
 
 @DisplayName("LoginController")
 @AutoConfigureRestTestClient
-@Transactional
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 public class LoginControllerTest extends AbstractIntegrationTest {
   private static final String BASE_URL = "http://localhost:";
   private static final String LOGIN_PATH = "/api/login";
-  private static final String INITIATE_REGISTRATION_PATH = "/api/registration/initiate";
-  private static final String COMPLETE_REGISTRATION_PATH = "/api/registration/complete";
 
-  private static final String USERNAME = "gary";
+  private static final String USERNAME = "logingary";
   private static final String PASSWORD = "Password#5000";
-  private static final String EMAIL = "gary@google.com";
+  private static final String EMAIL = "logingary@google.com";
 
   private static final String INVALID_USERNAME = "lawrence";
   private static final String INVALID_PASSWORD = "Password#5150";
 
+  @Autowired private UserRepository userRepository;
+  @Autowired private PasswordRepository passwordRepository;
+  @Autowired private PasswordEncoder passwordEncoder;
+
   @LocalServerPort int port;
 
   @BeforeEach
-  void setup(@Autowired RestTestClient restClient) {
-    RegistrationDto registrationDto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
-    restClient
-        .post()
-        .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
-        .contentType(MediaType.APPLICATION_JSON)
-        .body(registrationDto)
-        .exchange()
-        .expectStatus()
-        .isOk();
+  void setup() {
+    UserEntity existingUserEntity =
+        new UserEntity()
+            .setUsername(USERNAME)
+            .setEmail(EMAIL)
+            .setExternalId(UUID.randomUUID())
+            .setRole(Role.PLAYER)
+            .setRegistered(true);
+    UserEntity savedUserEntity = userRepository.save(existingUserEntity);
 
-    ArgumentCaptor<SimpleMailMessage> messageCaptor =
-        ArgumentCaptor.forClass(SimpleMailMessage.class);
-    verify(mailSender).send(messageCaptor.capture());
+    String passwordHash = passwordEncoder.encode(PASSWORD);
+    PasswordEntity existingPasswordEntity =
+        new PasswordEntity().setUser(savedUserEntity).setPasswordHash(passwordHash);
+    passwordRepository.save(existingPasswordEntity);
+  }
 
-    String emailBody = messageCaptor.getValue().getText();
-    String extractedCode = extractCode(emailBody);
-
-    VerificationCodeDto verificationCodeDto = new VerificationCodeDto(extractedCode);
-
-    restClient
-        .post()
-        .uri(BASE_URL + port + COMPLETE_REGISTRATION_PATH)
-        .contentType(MediaType.APPLICATION_JSON)
-        .body(verificationCodeDto)
-        .exchange();
+  @AfterEach
+  void tearDown() {
+    passwordRepository.deleteAll();
+    userRepository.deleteAll();
   }
 
   @Test

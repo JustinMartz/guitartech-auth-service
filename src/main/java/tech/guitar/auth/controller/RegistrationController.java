@@ -17,7 +17,7 @@ import tech.guitar.auth.service.RegistrationFacade;
 @RestController
 @RequestMapping(value = "/api/registration", produces = MediaType.APPLICATION_JSON_VALUE)
 public class RegistrationController {
-  
+
   private RegistrationFacade registrationFacade;
 
   public RegistrationController(RegistrationFacade registrationFacade) {

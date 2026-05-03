@@ -43,7 +43,8 @@ public class RegistrationControllerTest extends AbstractIntegrationTest {
   private static final String INVALID_VERIFICATION_CODE = "31337S";
 
   private static final String VERIFICATION_CODE_SENT_MESSAGE = "Verification code sent via email.";
-  private static final String INVALID_CODE_MESSAGE = "That verification code is invalid. Please try again.";
+  private static final String INVALID_CODE_MESSAGE =
+      "That verification code is invalid. Please try again.";
 
   @LocalServerPort int port;
 
@@ -246,8 +247,7 @@ public class RegistrationControllerTest extends AbstractIntegrationTest {
 
   @Test
   @DisplayName("completeRegistration() should return message when code invalid")
-  void completeRegistrationWithInvalidDtoShouldReturnMessage(
-      @Autowired RestTestClient restClient) {
+  void completeRegistrationWithInvalidDtoShouldReturnMessage(@Autowired RestTestClient restClient) {
     // Arrange
     RegistrationDto dto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
 
@@ -275,7 +275,10 @@ public class RegistrationControllerTest extends AbstractIntegrationTest {
     assertThat(response).hasStatus(HttpStatus.UNAUTHORIZED);
     assertThat(response).hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON);
     assertThat(response).bodyJson().extractingPath("message").isEqualTo(INVALID_CODE_MESSAGE);
-    assertThat(response).bodyJson().extractingPath("httpStatus").isEqualTo(HttpStatus.UNAUTHORIZED.value());
+    assertThat(response)
+        .bodyJson()
+        .extractingPath("httpStatus")
+        .isEqualTo(HttpStatus.UNAUTHORIZED.value());
   }
 
   private String extractCode(String body) {

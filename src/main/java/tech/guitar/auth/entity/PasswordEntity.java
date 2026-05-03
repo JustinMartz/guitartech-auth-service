@@ -21,7 +21,7 @@ public class PasswordEntity {
 
   // @OneToOne(cascade = CascadeType.ALL)
   @OneToOne
-  @JoinColumn(name = "id")
+  @JoinColumn(name = "user_id")
   private UserEntity user;
 
   @NotBlank @Column(name = "password_hash", nullable = false)

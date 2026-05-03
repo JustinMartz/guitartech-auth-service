@@ -1,6 +1,8 @@
 package tech.guitar.auth.controller;
 
+import java.time.Instant;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -9,25 +11,25 @@ import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTe
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.client.RestTestClient;
-import org.springframework.transaction.annotation.Transactional;
 import tech.guitar.auth.AbstractIntegrationTest;
 import tech.guitar.auth.domain.User;
-import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.UpdateRoleDto;
 import tech.guitar.auth.dto.UpdateUserDto;
 import tech.guitar.auth.dto.UserJwtDto;
+import tech.guitar.auth.entity.PasswordEntity;
+import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.enums.Role;
+import tech.guitar.auth.mapper.UserMapper;
+import tech.guitar.auth.repository.PasswordRepository;
+import tech.guitar.auth.repository.UserRepository;
 import tech.guitar.auth.service.TokenService;
 
 @DisplayName("UserController")
 @AutoConfigureRestTestClient
-@Transactional
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 public class UserControllerTest extends AbstractIntegrationTest {
   private static final String BASE_URL = "http://localhost:";
-  private static final String REGISTER_PATH = "/api/registration";
   private static final String USERS_PATH = "/api/users";
 
   private static final String EXISTING_USERNAME = "gary";
@@ -56,23 +58,37 @@ public class UserControllerTest extends AbstractIntegrationTest {
 
   private UserJwtDto registrationResponse;
 
+  @Autowired private UserRepository userRepository;
+  @Autowired private PasswordRepository passwordRepository;
   @Autowired private TokenService tokenService;
+  @Autowired private PasswordEncoder passwordEncoder;
 
   @BeforeEach
-  void registerUser(@Autowired RestTestClient restClient) {
-    RegistrationDto registrationDto =
-        new RegistrationDto(EXISTING_USERNAME, EXISTING_PASSWORD, EXISTING_EMAIL);
-    registrationResponse =
-        restClient
-            .post()
-            .uri(BASE_URL + port + REGISTER_PATH)
-            .contentType(MediaType.APPLICATION_JSON)
-            .body(registrationDto)
-            .exchange()
-            .expectStatus()
-            .isCreated()
-            .returnResult(UserJwtDto.class)
-            .getResponseBody();
+  void setup() {
+    UserEntity existingUserEntity =
+        new UserEntity()
+            .setUsername(EXISTING_USERNAME)
+            .setEmail(EXISTING_EMAIL)
+            .setExternalId(UUID.randomUUID())
+            .setRole(Role.PLAYER)
+            .setRegistered(true);
+    UserEntity savedUserEntity = userRepository.save(existingUserEntity);
+
+    String passwordHash = passwordEncoder.encode(EXISTING_PASSWORD);
+    PasswordEntity existingPasswordEntity =
+        new PasswordEntity().setUser(existingUserEntity).setPasswordHash(passwordHash);
+    passwordRepository.save(existingPasswordEntity);
+
+    User user = UserMapper.toDomain(savedUserEntity);
+    String token = tokenService.generateToken(user);
+    Instant expiresAt = tokenService.getTokenExpirationInstant();
+    registrationResponse = UserMapper.toUserJwt(user, token, expiresAt);
+  }
+
+  @AfterEach
+  void tearDown() {
+    passwordRepository.deleteAll();
+    userRepository.deleteAll();
   }
 
   @Test
@@ -169,22 +185,18 @@ public class UserControllerTest extends AbstractIntegrationTest {
   @DisplayName("updateUser() should throw when username exists")
   void updateUserShouldThrowWhenUsernameExists(@Autowired RestTestClient restClient) {
     // Arrange
-    RegistrationDto secondRegistrationDto =
-        new RegistrationDto(NEW_USERNAME, EXISTING_PASSWORD, NEW_EMAIL);
     UpdateUserDto updateUserDto = new UpdateUserDto(NEW_USERNAME, EXISTING_EMAIL);
 
-    // Act & Assert
-    restClient
-        .post()
-        .uri(BASE_URL + port + REGISTER_PATH)
-        .contentType(MediaType.APPLICATION_JSON)
-        .body(secondRegistrationDto)
-        .exchange()
-        .expectStatus()
-        .isCreated()
-        .returnResult(UserJwtDto.class)
-        .getResponseBody();
+    UserEntity existingUserEntity =
+        new UserEntity()
+            .setUsername(NEW_USERNAME)
+            .setEmail(NEW_EMAIL)
+            .setExternalId(UUID.randomUUID())
+            .setRole(Role.PLAYER)
+            .setRegistered(true);
+    userRepository.save(existingUserEntity);
 
+    // Act & Assert
     restClient
         .put()
         .uri(BASE_URL + port + USERS_PATH)
@@ -209,22 +221,17 @@ public class UserControllerTest extends AbstractIntegrationTest {
   @DisplayName("updateUser() should throw when email exists")
   void updateUserShouldThrowWhenEmailExists(@Autowired RestTestClient restClient) {
     // Arrange
-    RegistrationDto secondRegistrationDto =
-        new RegistrationDto(NEW_USERNAME, EXISTING_PASSWORD, NEW_EMAIL);
+    UserEntity existingUserEntity =
+        new UserEntity()
+            .setUsername(NEW_USERNAME)
+            .setEmail(NEW_EMAIL)
+            .setExternalId(UUID.randomUUID())
+            .setRole(Role.PLAYER)
+            .setRegistered(true);
+    userRepository.save(existingUserEntity);
     UpdateUserDto updateUserDto = new UpdateUserDto(EXISTING_USERNAME, NEW_EMAIL);
 
     // Act & Assert
-    restClient
-        .post()
-        .uri(BASE_URL + port + REGISTER_PATH)
-        .contentType(MediaType.APPLICATION_JSON)
-        .body(secondRegistrationDto)
-        .exchange()
-        .expectStatus()
-        .isCreated()
-        .returnResult(UserJwtDto.class)
-        .getResponseBody();
-
     restClient
         .put()
         .uri(BASE_URL + port + USERS_PATH)
@@ -250,33 +257,25 @@ public class UserControllerTest extends AbstractIntegrationTest {
   void updateRoleSuccessfulWhenCallingUserIsAdmin(@Autowired RestTestClient restClient) {
     // Arrange
     UpdateRoleDto dto = new UpdateRoleDto(Role.ADMIN.getValue());
-    RegistrationDto secondRegistrationDto =
-        new RegistrationDto(NEW_USERNAME, EXISTING_PASSWORD, NEW_EMAIL);
-    User adminUser =
-        new User()
+    UserEntity adminUserEntity =
+        new UserEntity()
             .setExternalId(UUID.randomUUID())
-            .setUsername(EXISTING_USERNAME)
-            .setEmail(EXISTING_EMAIL)
-            .setRole(Role.ADMIN);
+            .setUsername(NEW_USERNAME)
+            .setEmail(NEW_EMAIL)
+            .setRole(Role.ADMIN)
+            .setRegistered(true);
+    UserEntity savedAdminEntity = userRepository.save(adminUserEntity);
+    User adminUser = UserMapper.toDomain(savedAdminEntity);
+
+    Long userId = userRepository.findByUsername(EXISTING_USERNAME).get().getId();
 
     String adminToken = tokenService.generateToken(adminUser);
 
     // Act & Assert
-    UserJwtDto userToUpdate =
-        restClient
-            .post()
-            .uri(BASE_URL + port + REGISTER_PATH)
-            .contentType(MediaType.APPLICATION_JSON)
-            .body(secondRegistrationDto)
-            .exchange()
-            .expectStatus()
-            .isCreated()
-            .returnResult(UserJwtDto.class)
-            .getResponseBody();
 
     restClient
         .put()
-        .uri(BASE_URL + port + USERS_PATH + "/" + userToUpdate.id().toString() + "/role")
+        .uri(BASE_URL + port + USERS_PATH + "/" + userId + "/role")
         .contentType(MediaType.APPLICATION_JSON)
         .header("Authorization", "Bearer " + adminToken)
         .body(dto)
@@ -297,11 +296,12 @@ public class UserControllerTest extends AbstractIntegrationTest {
   void updateRoleThrowsWhenCallingUserIsNotAdmin(@Autowired RestTestClient restClient) {
     // Arrange
     UpdateRoleDto dto = new UpdateRoleDto(Role.ADMIN.getValue());
+    Long userId = userRepository.findByUsername(EXISTING_USERNAME).get().getId();
 
     // Act & Assert
     restClient
         .put()
-        .uri(BASE_URL + port + USERS_PATH + "/" + UUID.randomUUID() + "/role")
+        .uri(BASE_URL + port + USERS_PATH + "/" + userId + "/role")
         .contentType(MediaType.APPLICATION_JSON)
         .header("Authorization", "Bearer " + registrationResponse.token())
         .body(dto)
@@ -326,7 +326,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
     // Act & Assert
     restClient
         .put()
-        .uri(BASE_URL + port + USERS_PATH + "/" + UUID.randomUUID() + "/role")
+        .uri(BASE_URL + port + USERS_PATH + "/" + 1 + "/role")
         .contentType(MediaType.APPLICATION_JSON)
         .header("Authorization", "Bearer " + registrationResponse.token())
         .body(dto)
@@ -351,7 +351,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
     // Act & Assert
     restClient
         .put()
-        .uri(BASE_URL + port + USERS_PATH + "/" + UUID.randomUUID() + "/role")
+        .uri(BASE_URL + port + USERS_PATH + "/" + 1 + "/role")
         .contentType(MediaType.APPLICATION_JSON)
         .header("Authorization", "Bearer " + "NO_TOKEN")
         .body(dto)
