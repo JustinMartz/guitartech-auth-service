@@ -121,6 +121,7 @@ public class LoginFacadeTest {
     when(mockUserService.getUserByUsername(eq(dto.username()))).thenReturn(user);
     when(mockPasswordService.checkPasswordMatchesDto(eq(user.getId()), eq(dto.password())))
         .thenReturn(false);
+        
     // Act
     InvalidLoginException thrown =
         assertThrows(InvalidLoginException.class, () -> loginFacade.login(dto));
