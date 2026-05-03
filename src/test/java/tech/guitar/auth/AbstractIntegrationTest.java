@@ -14,10 +14,6 @@ import org.testcontainers.containers.PostgreSQLContainer;
 public abstract class AbstractIntegrationTest {
   @MockitoBean protected JavaMailSender mailSender;
 
-  static {
-    TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
-  }
-
   @ServiceConnection
   @SuppressWarnings("resource")
   static PostgreSQLContainer<?> postgres =
