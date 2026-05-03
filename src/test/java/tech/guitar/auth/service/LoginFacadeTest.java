@@ -1,0 +1,137 @@
+package tech.guitar.auth.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.Instant;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import tech.guitar.auth.domain.User;
+import tech.guitar.auth.dto.LoginDto;
+import tech.guitar.auth.dto.UserJwtDto;
+import tech.guitar.auth.entity.UserEntity;
+import tech.guitar.auth.enums.Role;
+import tech.guitar.auth.exception.InvalidLoginException;
+import tech.guitar.auth.mapper.UserMapper;
+
+@DisplayName("LoginFacade")
+@ExtendWith(MockitoExtension.class)
+public class LoginFacadeTest {
+  private static Long USER_ID = 1L;
+  private static String USERNAME = "reginaldo";
+  private static String EMAIL = "reggie@microsoft.com";
+  private static String PASSWORD = "Thisisatestpassword123!@#";
+  private static String MOCK_TOKEN = "eyMOCKTOKEN";
+  private static String INVALID_USERNAME = "notauser";
+  private static String INVALID_PASSWORD = "nottherightpassword123!@#";
+  private static final String EXCEPTION_MESSAGE = "Invalid username or password. Please try again.";
+
+  @Mock private UserService mockUserService;
+  @Mock private TokenService mockTokenService;
+  @Mock private PasswordService mockPasswordService;
+
+  @InjectMocks private LoginFacade loginFacade;
+
+  @Test
+  @DisplayName("login() should return UserJwtDto when given valid DTO")
+  void loginShouldReturnUserJwtDtoWhenSuccessful() {
+    // Arrange
+    LoginDto dto = new LoginDto(USERNAME, PASSWORD);
+    UserEntity userEntity =
+        new UserEntity()
+            .setId(USER_ID)
+            .setUsername(USERNAME)
+            .setEmail(EMAIL)
+            .setRole(Role.PLAYER)
+            .setExternalId(UUID.randomUUID())
+            .setRegistered(true);
+    User user = UserMapper.toDomain(userEntity);
+
+    when(mockUserService.getUserByUsername(eq(dto.username()))).thenReturn(user);
+    when(mockPasswordService.checkPasswordMatchesDto(eq(user.getId()), eq(dto.password())))
+        .thenReturn(true);
+    when(mockTokenService.generateToken(eq(user))).thenReturn(MOCK_TOKEN);
+    when(mockTokenService.getTokenExpirationInstant()).thenReturn(Instant.now());
+
+    // Act
+    UserJwtDto returnedUserJwtDto = loginFacade.login(dto);
+
+    // Assert
+    assertNotNull(returnedUserJwtDto);
+    assertEquals(USER_ID, returnedUserJwtDto.id());
+    assertEquals(USERNAME, returnedUserJwtDto.username());
+    assertEquals(MOCK_TOKEN, returnedUserJwtDto.token());
+    assertTrue(returnedUserJwtDto.tokenExpiresAt().isBefore(Instant.now()));
+
+    verify(mockUserService).getUserByUsername(eq(dto.username()));
+    verify(mockPasswordService).checkPasswordMatchesDto(eq(user.getId()), eq(dto.password()));
+    verify(mockTokenService).generateToken(eq(user));
+    verify(mockTokenService).getTokenExpirationInstant();
+  }
+
+  @Test
+  @DisplayName("login() should throw exception when user not found")
+  void loginShouldThrowWhenUserNotFound() {
+    // Arrange
+    LoginDto dto = new LoginDto(INVALID_USERNAME, PASSWORD);
+
+    when(mockUserService.getUserByUsername(eq(dto.username()))).thenReturn(null);
+
+    // Act
+    InvalidLoginException thrown =
+        assertThrows(InvalidLoginException.class, () -> loginFacade.login(dto));
+
+    // Assert
+    assertNotNull(thrown);
+    assertEquals(EXCEPTION_MESSAGE, thrown.getMessage());
+
+    verify(mockUserService).getUserByUsername((eq(dto.username())));
+    verify(mockPasswordService, times(0)).checkPasswordMatchesDto(any(), eq(dto.password()));
+    verify(mockTokenService, times(0)).generateToken(any());
+    verify(mockTokenService, times(0)).getTokenExpirationInstant();
+  }
+
+  @Test
+  @DisplayName("login() should throw exception when passed invalid password")
+  void loginShouldThrowWhenInvalidPassword() {
+    // Arrange
+    LoginDto dto = new LoginDto(USERNAME, INVALID_PASSWORD);
+    UserEntity userEntity =
+        new UserEntity()
+            .setId(USER_ID)
+            .setUsername(USERNAME)
+            .setEmail(EMAIL)
+            .setRole(Role.PLAYER)
+            .setExternalId(UUID.randomUUID())
+            .setRegistered(true);
+    User user = UserMapper.toDomain(userEntity);
+
+    when(mockUserService.getUserByUsername(eq(dto.username()))).thenReturn(user);
+    when(mockPasswordService.checkPasswordMatchesDto(eq(user.getId()), eq(dto.password())))
+        .thenReturn(false);
+    // Act
+    InvalidLoginException thrown =
+        assertThrows(InvalidLoginException.class, () -> loginFacade.login(dto));
+
+    // Assert
+    assertNotNull(thrown);
+    assertEquals(EXCEPTION_MESSAGE, thrown.getMessage());
+
+    verify(mockUserService).getUserByUsername((eq(dto.username())));
+    verify(mockPasswordService).checkPasswordMatchesDto(any(), eq(dto.password()));
+    verify(mockTokenService, times(0)).generateToken(any());
+    verify(mockTokenService, times(0)).getTokenExpirationInstant();
+  }
+}
