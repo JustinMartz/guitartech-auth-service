@@ -1,8 +1,11 @@
 package tech.guitar.auth.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.time.Instant;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +17,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import tech.guitar.auth.entity.PasswordEntity;
 import tech.guitar.auth.entity.UserEntity;
+import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.testutil.UserEntityBuilder;
 
 @DataJpaTest
@@ -26,6 +30,8 @@ public class PasswordRepositoryTest {
 
   private static final String MOCK_PASSWORD_HASH = "asdf";
   private static final String UPDATED_PASSWORD_HASH = "jkl;";
+  private static final String EMAIL = "bob@gmail.com";
+  private static final String USERNAME = "bob1";
 
   @SuppressWarnings("resource")
   @Container
@@ -77,14 +83,28 @@ public class PasswordRepositoryTest {
     assertThat(orginalUpdatedOn).isBefore(newUpdatedOn);
   }
 
-  void shouldNotSaveExistingPasswordHash() {
+  @Test
+  void findByUserIdShouldReturnPassword() {
     // Arrange
-    UserEntity userEntity = UserEntityBuilder.aUser().build();
+    UserEntity userEntity =
+        new UserEntity()
+            .setEmail(EMAIL)
+            .setUsername(USERNAME)
+            .setExternalId(UUID.randomUUID())
+            .setRole(Role.PLAYER);
+    UserEntity savedUserEntity = userRepository.save(userEntity);
+    Long userId = savedUserEntity.getId();
+
     PasswordEntity passwordEntity =
-        new PasswordEntity().setPasswordHash(MOCK_PASSWORD_HASH).setUser(userEntity);
+        new PasswordEntity().setPasswordHash(MOCK_PASSWORD_HASH).setUser(savedUserEntity);
+    passwordRepository.save(passwordEntity);
 
     // Act
-    PasswordEntity savedPasswordEntity = passwordRepository.save(passwordEntity);
-    savedPasswordEntity.setPasswordHash(MOCK_PASSWORD_HASH);
+    PasswordEntity foundPasswordEntity = passwordRepository.findByUserId(userId).get();
+
+    // Assert
+    assertNotNull(foundPasswordEntity);
+    assertEquals(savedUserEntity.getUsername(), foundPasswordEntity.getUser().getUsername());
+    assertEquals(passwordEntity.getPasswordHash(), foundPasswordEntity.getPasswordHash());
   }
 }
