@@ -12,8 +12,7 @@ import java.time.Instant;
 public class EmailVerificationCodeEntity {
   @Id private String code;
 
-  @NotBlank
-  @Column(name = "user_email", nullable = false)
+  @NotBlank @Column(name = "user_email", nullable = false)
   private String userEmail;
 
   @Column(name = "is_invalid")
