@@ -13,26 +13,11 @@ import tech.guitar.auth.repository.VerificationRepository;
 public class VerificationServiceImpl implements VerificationService {
   private static final int ASCII_0 = 48;
   private static final int ASCII_A = 65;
+  private static final int ALLOWABLE_VALUES_ARRAY_LENGTH = 36;
   private static final int EXPIRATION_MINUTES = 10;
-
-  private static final char[] ALLOWABLE_VALUES = new char[36];
+  private static final char[] ALLOWABLE_VALUES = generateAllowableValues();
 
   private VerificationRepository verificationRepository;
-
-  static {
-    int asciiNumeralIndex = ASCII_0;
-    int asciiAlphabetIndex = ASCII_A;
-    for (int i = 0; i < ALLOWABLE_VALUES.length; i++) {
-      // ASCII 0 - 9
-      if (i < 10) {
-        ALLOWABLE_VALUES[i] = (char) asciiNumeralIndex++;
-        continue;
-      }
-
-      // ASCII A - Z
-      ALLOWABLE_VALUES[i] = (char) asciiAlphabetIndex++;
-    }
-  }
 
   public VerificationServiceImpl(VerificationRepository verificationRepository) {
     this.verificationRepository = verificationRepository;
@@ -41,7 +26,7 @@ public class VerificationServiceImpl implements VerificationService {
   @Override
   public String generateCode() {
     SecureRandom secureRandom = new SecureRandom();
-    int upperBound = ALLOWABLE_VALUES.length - 1;
+    int upperBound = ALLOWABLE_VALUES_ARRAY_LENGTH - 1;
     int lowerBound = 0;
     char[] randomCharacters = new char[6];
 
@@ -66,8 +51,8 @@ public class VerificationServiceImpl implements VerificationService {
   @Override
   public int getCountOfRecentCodes(String emailAddress) {
     List<EmailVerificationCodeEntity> codes =
-        verificationRepository.findByExpiresOnGreaterThanEqual(
-            Instant.now().minus(Duration.ofMinutes(EXPIRATION_MINUTES)));
+        verificationRepository.findByExpiresAtGreaterThanEqualAndUserEmailEquals(
+            Instant.now().minus(Duration.ofMinutes(EXPIRATION_MINUTES)), emailAddress);
 
     return codes.size();
   }
@@ -75,13 +60,13 @@ public class VerificationServiceImpl implements VerificationService {
   @Override
   public void invalidateUnexpiredCodes(String emailAddress) {
     List<EmailVerificationCodeEntity> codes =
-        verificationRepository.findByExpiresOnGreaterThanEqual(
-            Instant.now().minus(Duration.ofMinutes(EXPIRATION_MINUTES)));
+        verificationRepository.findByExpiresAtGreaterThanEqualAndUserEmailEquals(
+            Instant.now().minus(Duration.ofMinutes(EXPIRATION_MINUTES)), emailAddress);
 
     List<EmailVerificationCodeEntity> invalidatedCodes =
         codes.stream().map(code -> code.setInvalid(true)).toList();
 
-    verificationRepository.saveAll(invalidatedCodes).size();
+    verificationRepository.saveAll(invalidatedCodes);
 
     return;
   }
@@ -92,7 +77,7 @@ public class VerificationServiceImpl implements VerificationService {
         verificationRepository.findByCode(verificationCode);
     if (codeOptional.isPresent()) {
       EmailVerificationCodeEntity codeEntity = codeOptional.get();
-      if (codeEntity.isInvalid() == false && codeEntity.getExpiresOn().isAfter(Instant.now())) {
+      if (codeEntity.isInvalid() == false && codeEntity.getExpiresAt().isAfter(Instant.now())) {
         return true;
       }
     }
@@ -111,5 +96,24 @@ public class VerificationServiceImpl implements VerificationService {
     }
 
     return null;
+  }
+
+  private static char[] generateAllowableValues() {
+    int asciiNumeralIndex = ASCII_0;
+    int asciiAlphabetIndex = ASCII_A;
+    char[] allowableValues = new char[ALLOWABLE_VALUES_ARRAY_LENGTH];
+
+    for (int i = 0; i < ALLOWABLE_VALUES_ARRAY_LENGTH; i++) {
+      // ASCII 0 - 9
+      if (i < 10) {
+        allowableValues[i] = (char) asciiNumeralIndex++;
+        continue;
+      }
+
+      // ASCII A - Z
+      allowableValues[i] = (char) asciiAlphabetIndex++;
+    }
+
+    return allowableValues;
   }
 }

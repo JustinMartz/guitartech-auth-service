@@ -3,8 +3,6 @@ package tech.guitar.auth.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -133,16 +131,5 @@ public class LoginControllerTest extends AbstractIntegrationTest {
         .expectBody()
         .json(
             "{\"message\":\"Invalid username or password. Please try again.\",\"httpStatus\":401}");
-  }
-
-  private String extractCode(String body) {
-    Pattern pattern = Pattern.compile("Verification code:\\s*([A-Z0-9]+)");
-    Matcher matcher = pattern.matcher(body);
-
-    if (matcher.find()) {
-      return matcher.group(1);
-    }
-
-    throw new IllegalStateException("Verification code not found in email body!");
   }
 }

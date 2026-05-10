@@ -9,7 +9,8 @@ import tech.guitar.auth.entity.EmailVerificationCodeEntity;
 
 @Repository
 public interface VerificationRepository extends JpaRepository<EmailVerificationCodeEntity, String> {
-  List<EmailVerificationCodeEntity> findByExpiresOnGreaterThanEqual(Instant nowMinusInterval);
+  List<EmailVerificationCodeEntity> findByExpiresAtGreaterThanEqualAndUserEmailEquals(
+      Instant nowMinusInterval, String email);
 
   Optional<EmailVerificationCodeEntity> findByCode(String verificationCode);
 }

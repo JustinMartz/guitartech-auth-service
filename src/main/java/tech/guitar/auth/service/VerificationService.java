@@ -14,4 +14,5 @@ public interface VerificationService {
   boolean validateCode(String verificationCode);
 
   String getEmailAddressByCode(String verificationCode);
+
 }

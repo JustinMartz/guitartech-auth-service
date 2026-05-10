@@ -12,22 +12,22 @@ import java.time.Instant;
 public class EmailVerificationCodeEntity {
   @Id private String code;
 
-  @NotBlank @Column(name = "user_email", nullable = false)
+  @NotBlank
+  @Column(name = "user_email", nullable = false)
   private String userEmail;
 
   @Column(name = "is_invalid")
   private boolean isInvalid;
 
-  // TODO: every instance of on -> at for timestamps
   @Column(
-      name = "expires_on",
+      name = "expires_at",
       nullable = false,
       insertable = false,
       updatable = false,
       columnDefinition =
           "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC'  + INTERVAL '10"
               + " minutes') NOT NULL")
-  private Instant expiresOn;
+  private Instant expiresAt;
 
   public EmailVerificationCodeEntity() {}
 
@@ -49,12 +49,12 @@ public class EmailVerificationCodeEntity {
     return this;
   }
 
-  public Instant getExpiresOn() {
-    return expiresOn;
+  public Instant getExpiresAt() {
+    return expiresAt;
   }
 
-  public EmailVerificationCodeEntity setExpiresOn(Instant expiresOn) {
-    this.expiresOn = expiresOn;
+  public EmailVerificationCodeEntity setExpiresAt(Instant expiresAt) {
+    this.expiresAt = expiresAt;
     return this;
   }
 
