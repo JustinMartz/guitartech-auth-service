@@ -16,21 +16,40 @@ public class UserMapper {
     domainUser.setEmail(user.getEmail());
     domainUser.setRole(Role.fromString(user.getRole()));
     domainUser.setPaidUser(user.isPaidUser());
+    domainUser.setRegistered(user.isRegistered());
+    domainUser.setRegistrationLockedOn(user.getRegistrationLockedOn());
 
     return domainUser;
   }
 
-  public static UpdatedUserResponseDto toUpdatedUserResponse(User user) {
+  public static UserEntity toEntity(User user) {
+    UserEntity userEntity = new UserEntity();
+    userEntity
+        .setEmail(user.getEmail())
+        .setExternalId(user.getExternalId())
+        .setId(user.getId())
+        .setUsername(user.getUsername())
+        .setRole(user.getRole())
+        .setRegistered(user.isRegistered())
+        .setRegistrationLockedOn(user.getRegistrationLockedOn())
+        .setPaidUser(user.isPaidUser());
+
+    return userEntity;
+  }
+
+  public static UpdatedUserResponseDto toUpdatedUserResponse(UserEntity userEntity) {
     UpdatedUserResponseDto updatedUserResponseDto =
         new UpdatedUserResponseDto(
-            user.getExternalId(), user.getUsername(), user.getEmail(), user.getRole().getValue());
+            userEntity.getExternalId(),
+            userEntity.getUsername(),
+            userEntity.getEmail(),
+            userEntity.getRole());
 
     return updatedUserResponseDto;
   }
 
   public static UserJwtDto toUserJwt(User user, String token, Instant tokenExpiresAt) {
-    UserJwtDto userJwt =
-        new UserJwtDto(user.getExternalId(), user.getUsername(), token, tokenExpiresAt);
+    UserJwtDto userJwt = new UserJwtDto(user.getId(), user.getUsername(), token, tokenExpiresAt);
 
     return userJwt;
   }

@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import tech.guitar.auth.domain.User;
 
 @Service
-public class JwtTokenService implements TokenService {
+public class TokenServiceImpl implements TokenService {
 
   @Value("${jwt.secret}")
   private String jwtSecret;
@@ -31,7 +31,7 @@ public class JwtTokenService implements TokenService {
   @Override
   public String generateToken(User user) {
     return Jwts.builder()
-        .setSubject(user.getExternalId().toString())
+        .setSubject(user.getId().toString())
         .claim("role", user.getRole())
         .claim("isPaidUser", user.isPaidUser())
         .setIssuedAt(new Date())
