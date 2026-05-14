@@ -29,7 +29,7 @@ public class UserController {
   @PutMapping
   public ResponseEntity<UpdatedUserResponseDto> updateUser(
       @Valid @RequestBody UpdateUserDto dto, Authentication authentication) {
-    UpdatedUserResponseDto updatedUser = userService.updateUser(authentication, dto);
+    UpdatedUserResponseDto updatedUser = userService.updateUsername(authentication, dto);
 
     return ResponseEntity.status(HttpStatus.OK).body(updatedUser);
   }

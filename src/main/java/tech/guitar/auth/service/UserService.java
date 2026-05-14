@@ -18,7 +18,7 @@ public interface UserService {
   User saveUnregisteredUser(RegistrationDto dto)
       throws UsernameExistsException, EmailExistsException;
 
-  UpdatedUserResponseDto updateUser(Authentication authentication, UpdateUserDto dto);
+  UpdatedUserResponseDto updateUsername(Authentication authentication, UpdateUserDto dto);
 
   GuitarTechApiMessage updateRole(Long userId, UpdateRoleDto dto, Authentication authentication);
 

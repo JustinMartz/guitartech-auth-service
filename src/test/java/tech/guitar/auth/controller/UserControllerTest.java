@@ -92,10 +92,10 @@ public class UserControllerTest extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("updateUser() should update user when given valid username")
-  void updateUserShouldUpdateUsernameWhenValidUsername(@Autowired RestTestClient restClient) {
+  @DisplayName("updateUsername() should update user when given valid username")
+  void updateUsernameShouldUpdateUsernameWhenValidUsername(@Autowired RestTestClient restClient) {
     // Arrange
-    UpdateUserDto updateUserDto = new UpdateUserDto(NEW_USERNAME, EXISTING_EMAIL);
+    UpdateUserDto updateUserDto = new UpdateUserDto(NEW_USERNAME);
 
     // Act & Assert
     restClient
@@ -112,30 +112,10 @@ public class UserControllerTest extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("updateUser() should update email when given valid email")
-  void updateUserShouldUpdateEmailWhenValidEmail(@Autowired RestTestClient restClient) {
+  @DisplayName("updateUsername() should throw when username is invalid")
+  void updateUsernameShouldThrowWhenInvalidUsername(@Autowired RestTestClient restClient) {
     // Arrange
-    UpdateUserDto updateUserDto = new UpdateUserDto(EXISTING_USERNAME, NEW_EMAIL);
-
-    // Act & Assert
-    restClient
-        .put()
-        .uri(BASE_URL + port + USERS_PATH)
-        .contentType(MediaType.APPLICATION_JSON)
-        .header("Authorization", "Bearer " + registrationResponse.token())
-        .body(updateUserDto)
-        .exchange()
-        .expectStatus()
-        .isOk()
-        .expectBody()
-        .json("{\"email\":\"" + NEW_EMAIL + "\"}");
-  }
-
-  @Test
-  @DisplayName("updateUser() should throw when username is invalid")
-  void updateUserShouldThrowWhenInvalidUsername(@Autowired RestTestClient restClient) {
-    // Arrange
-    UpdateUserDto updateUserDto = new UpdateUserDto(INVALID_USERNAME, EXISTING_EMAIL);
+    UpdateUserDto updateUserDto = new UpdateUserDto(INVALID_USERNAME);
 
     // Act & Assert
     restClient
@@ -157,35 +137,10 @@ public class UserControllerTest extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("updateUser() should throw when email is invalid")
-  void updateUserShouldThrowWhenInvalidEmail(@Autowired RestTestClient restClient) {
+  @DisplayName("updateUsername() should throw when username exists")
+  void updateUsernameShouldThrowWhenUsernameExists(@Autowired RestTestClient restClient) {
     // Arrange
-    UpdateUserDto updateUserDto = new UpdateUserDto(EXISTING_USERNAME, INVALID_EMAIL);
-
-    // Act & Assert
-    restClient
-        .put()
-        .uri(BASE_URL + port + USERS_PATH)
-        .contentType(MediaType.APPLICATION_JSON)
-        .header("Authorization", "Bearer " + registrationResponse.token())
-        .body(updateUserDto)
-        .exchange()
-        .expectStatus()
-        .isBadRequest()
-        .expectBody()
-        .json(
-            "{\"message\":\""
-                + INVALID_EMAIL_MESSAGE
-                + "\", \"httpStatus\": "
-                + HttpStatus.BAD_REQUEST.value()
-                + "}");
-  }
-
-  @Test
-  @DisplayName("updateUser() should throw when username exists")
-  void updateUserShouldThrowWhenUsernameExists(@Autowired RestTestClient restClient) {
-    // Arrange
-    UpdateUserDto updateUserDto = new UpdateUserDto(NEW_USERNAME, EXISTING_EMAIL);
+    UpdateUserDto updateUserDto = new UpdateUserDto(NEW_USERNAME);
 
     UserEntity existingUserEntity =
         new UserEntity()
@@ -212,41 +167,6 @@ public class UserControllerTest extends AbstractIntegrationTest {
                 + "Username '"
                 + NEW_USERNAME
                 + "' already exists. Please choose a different username."
-                + "\", \"httpStatus\": "
-                + HttpStatus.BAD_REQUEST.value()
-                + "}");
-  }
-
-  @Test
-  @DisplayName("updateUser() should throw when email exists")
-  void updateUserShouldThrowWhenEmailExists(@Autowired RestTestClient restClient) {
-    // Arrange
-    UserEntity existingUserEntity =
-        new UserEntity()
-            .setUsername(NEW_USERNAME)
-            .setEmail(NEW_EMAIL)
-            .setExternalId(UUID.randomUUID())
-            .setRole(Role.PLAYER)
-            .setRegistered(true);
-    userRepository.save(existingUserEntity);
-    UpdateUserDto updateUserDto = new UpdateUserDto(EXISTING_USERNAME, NEW_EMAIL);
-
-    // Act & Assert
-    restClient
-        .put()
-        .uri(BASE_URL + port + USERS_PATH)
-        .contentType(MediaType.APPLICATION_JSON)
-        .header("Authorization", "Bearer " + registrationResponse.token())
-        .body(updateUserDto)
-        .exchange()
-        .expectStatus()
-        .isBadRequest()
-        .expectBody()
-        .json(
-            "{\"message\":\""
-                + "Email address '"
-                + NEW_EMAIL
-                + "' already exists. Please choose a different email address."
                 + "\", \"httpStatus\": "
                 + HttpStatus.BAD_REQUEST.value()
                 + "}");

@@ -14,7 +14,6 @@ import tech.guitar.auth.dto.UpdateUserDto;
 import tech.guitar.auth.dto.UpdatedUserResponseDto;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.enums.Role;
-import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.GuitarTechApiMessage;
 import tech.guitar.auth.exception.UserNotFoundException;
 import tech.guitar.auth.exception.UsernameExistsException;
@@ -48,29 +47,18 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
-  public UpdatedUserResponseDto updateUser(Authentication authentication, UpdateUserDto dto) {
+  public UpdatedUserResponseDto updateUsername(Authentication authentication, UpdateUserDto dto) {
     Long authenticatedUserId = Long.parseLong(authentication.getName());
-    Optional<UserEntity> userOptional = userRepository.findById(authenticatedUserId);
-    UserEntity userEntity;
+    UserEntity userEntity =
+        userRepository.findById(authenticatedUserId).orElseThrow(UserNotFoundException::new);
 
-    if (userOptional.isEmpty()) {
-      throw new UserNotFoundException();
-    } else {
-      userEntity = userOptional.get();
-    }
-
-    if (dto.username() != null && !dto.username().equals(userEntity.getUsername())) {
+    if (!dto.username().equals(userEntity.getUsername())) {
       if (userRepository.existsByUsername(dto.username())) {
         throw new UsernameExistsException(dto.username());
       }
       userEntity.setUsername(dto.username());
-    }
-
-    if (dto.email() != null && !dto.email().equals(userEntity.getEmail())) {
-      if (userRepository.existsByEmail(dto.email())) {
-        throw new EmailExistsException(dto.email());
-      }
-      userEntity.setEmail(dto.email());
+    } else {
+      return UserMapper.toUpdatedUserResponse(userEntity);
     }
 
     UserEntity updatedUser = userRepository.save(userEntity);
@@ -89,14 +77,8 @@ public class UserServiceImpl implements UserService {
       throw new AccessDeniedException(ACCESS_DENIED_EXCEPTION_MESSAGE);
     }
 
-    Optional<UserEntity> userEntityOptional = userRepository.findById(userId);
-    UserEntity existingUser;
-
-    if (userEntityOptional.isPresent()) {
-      existingUser = userEntityOptional.get();
-    } else {
-      throw new UserNotFoundException();
-    }
+    UserEntity existingUser =
+        userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
 
     boolean isDifferentRole =
         Role.fromString(dto.role()) != Role.fromString(existingUser.getRole());
