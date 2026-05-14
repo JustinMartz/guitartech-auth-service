@@ -1,6 +1,5 @@
 package tech.guitar.auth.entity;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -20,8 +19,8 @@ public class PasswordEntity {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @OneToOne(cascade = CascadeType.ALL)
-  @JoinColumn(name = "id")
+  @OneToOne
+  @JoinColumn(name = "user_id")
   private UserEntity user;
 
   @NotBlank @Column(name = "password_hash", nullable = false)
@@ -29,13 +28,13 @@ public class PasswordEntity {
 
   @UpdateTimestamp
   @Column(
-      name = "updated_on",
+      name = "updated_at",
       nullable = false,
       insertable = false,
       updatable = true,
       columnDefinition =
           "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
-  private Instant updatedOn;
+  private Instant updatedAt;
 
   public PasswordEntity() {}
 
@@ -66,12 +65,12 @@ public class PasswordEntity {
     return this;
   }
 
-  public Instant getUpdatedOn() {
-    return updatedOn;
+  public Instant getUpdatedAt() {
+    return updatedAt;
   }
 
-  public PasswordEntity setUpdatedOn(Instant updatedOn) {
-    this.updatedOn = updatedOn;
+  public PasswordEntity setUpdatedAt(Instant updatedAt) {
+    this.updatedAt = updatedAt;
     return this;
   }
 }

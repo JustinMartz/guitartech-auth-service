@@ -16,16 +16,18 @@ public class GuitarTechApiMessage {
     return message;
   }
 
-  public void setMessage(String message) {
+  public GuitarTechApiMessage setMessage(String message) {
     this.message = message;
+    return this;
   }
 
   public int getHttpStatus() {
     return httpStatus.value();
   }
 
-  public void setHttpStatus(HttpStatus httpStatus) {
+  public GuitarTechApiMessage setHttpStatus(HttpStatus httpStatus) {
     this.httpStatus = httpStatus;
+    return this;
   }
 
   @Override
