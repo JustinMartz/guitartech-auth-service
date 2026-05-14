@@ -1,6 +1,5 @@
 package tech.guitar.auth.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -20,8 +19,4 @@ public record RegistrationDto(
                     + " special character (!@#$%^&*), and cannot have consecutive"
                     + " spaces.")
         String password,
-    @JsonProperty(required = false) @Email(message = "Email address must be valid.") String email) {
-  public RegistrationDto(String username, String email) {
-    this(username, null, email);
-  }
-}
+    @NotEmpty(message = "Email address is required.") @Email(message = "Email address must be valid.") String email) {}

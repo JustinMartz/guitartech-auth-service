@@ -46,7 +46,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         Claims claims =
             Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(jwt).getBody();
 
-        String externalId = claims.getSubject();
+        String userId = claims.getSubject();
         String role = (String) claims.get("role");
 
         List<GrantedAuthority> authorities = new ArrayList<>();
@@ -55,7 +55,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         UsernamePasswordAuthenticationToken authentication =
-            new UsernamePasswordAuthenticationToken(externalId, null, authorities);
+            new UsernamePasswordAuthenticationToken(userId, null, authorities);
         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         SecurityContextHolder.getContext().setAuthentication(authentication);
       }
@@ -72,16 +72,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
       return bearerToken.substring(7);
     }
+
     return null;
   }
 
   private boolean validateToken(String authToken) {
     try {
       Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(authToken);
+
       return true;
     } catch (Exception ex) {
       logger.error("JWT validation failed");
     }
+
     return false;
   }
 }

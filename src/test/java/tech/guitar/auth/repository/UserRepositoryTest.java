@@ -9,7 +9,7 @@ import java.time.ZonedDateTime;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -20,7 +20,7 @@ import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.testutil.UserEntityBuilder;
 
-@SpringBootTest
+@DataJpaTest
 @Testcontainers
 @DisplayName("User repository")
 public class UserRepositoryTest {

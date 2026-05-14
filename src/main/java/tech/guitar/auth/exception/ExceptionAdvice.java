@@ -66,6 +66,20 @@ public class ExceptionAdvice {
         .body(new GuitarTechApiMessage("Invalid request body format.", HttpStatus.BAD_REQUEST));
   }
 
+  @ExceptionHandler(EmailSendException.class)
+  @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+  ResponseEntity<GuitarTechApiMessage> handleMailException(EmailSendException e) {
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .body(new GuitarTechApiMessage(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR));
+  }
+
+  @ExceptionHandler(InvalidCodeException.class)
+  @ResponseStatus(HttpStatus.UNAUTHORIZED)
+  ResponseEntity<GuitarTechApiMessage> handleInvalidCodeException(InvalidCodeException e) {
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        .body(new GuitarTechApiMessage(e.getMessage(), HttpStatus.UNAUTHORIZED));
+  }
+
   private String extractPropertyName(Throwable exception) {
     try {
       java.lang.reflect.Method method = exception.getClass().getMethod("getPropertyName");

@@ -1,0 +1,12 @@
+package tech.guitar.auth.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+public record VerificationCodeDto(
+    @NotBlank @Size(min = 6, max = 6, message = "Verification code must be six (6) characters.")
+        @Pattern(
+            regexp = "^[A-Z0-9]+$",
+            message = "Verification code must be all alphanumeric characters.")
+        String verificationCode) {}

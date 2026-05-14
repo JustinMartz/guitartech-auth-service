@@ -42,6 +42,9 @@ public class UserEntity {
   @Column(name = "is_paid_user", nullable = false)
   private boolean isPaidUser;
 
+  @Column(name = "is_registered", nullable = false)
+  private boolean isRegistered;
+
   @CreationTimestamp
   @Column(
       name = "created_on",
@@ -64,6 +67,9 @@ public class UserEntity {
 
   @Column(name = "deleted_on")
   private Instant deletedOn;
+
+  @Column(name = "registration_locked_on")
+  private Instant registrationLockedOn;
 
   public UserEntity() {}
 
@@ -145,6 +151,24 @@ public class UserEntity {
 
   public UserEntity setDeletedOn(Instant deletedOn) {
     this.deletedOn = deletedOn;
+    return this;
+  }
+
+  public boolean isRegistered() {
+    return isRegistered;
+  }
+
+  public UserEntity setRegistered(boolean isRegistered) {
+    this.isRegistered = isRegistered;
+    return this;
+  }
+
+  public Instant getRegistrationLockedOn() {
+    return registrationLockedOn;
+  }
+
+  public UserEntity setRegistrationLockedOn(Instant registrationLockedOn) {
+    this.registrationLockedOn = registrationLockedOn;
     return this;
   }
 }

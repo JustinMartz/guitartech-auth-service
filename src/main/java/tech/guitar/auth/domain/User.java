@@ -1,5 +1,6 @@
 package tech.guitar.auth.domain;
 
+import java.time.Instant;
 import java.util.UUID;
 import tech.guitar.auth.enums.Role;
 
@@ -10,6 +11,8 @@ public class User {
   private String email;
   private Role role;
   private boolean isPaidUser;
+  private boolean isRegistered;
+  private Instant registrationLockedOn;
 
   public User() {}
 
@@ -65,5 +68,22 @@ public class User {
   public User setPaidUser(boolean isPaidUser) {
     this.isPaidUser = isPaidUser;
     return this;
+  }
+
+  public boolean isRegistered() {
+    return isRegistered;
+  }
+
+  public User setRegistered(boolean isRegistered) {
+    this.isRegistered = isRegistered;
+    return this;
+  }
+
+  public Instant getRegistrationLockedOn() {
+    return registrationLockedOn;
+  }
+
+  public void setRegistrationLockedOn(Instant registrationLockedOn) {
+    this.registrationLockedOn = registrationLockedOn;
   }
 }
