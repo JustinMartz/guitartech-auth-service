@@ -65,8 +65,8 @@ public class UserEntity {
           "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
   private Instant updatedOn;
 
-  @Column(name = "deleted_on")
-  private Instant deletedOn;
+  @Column(name = "deleted_at")
+  private Instant deletedAt;
 
   @Column(name = "registration_locked_on")
   private Instant registrationLockedOn;
@@ -145,12 +145,12 @@ public class UserEntity {
     return this;
   }
 
-  public Instant getDeletedOn() {
-    return deletedOn;
+  public Instant getDeletedAt() {
+    return deletedAt;
   }
 
-  public UserEntity setDeletedOn(Instant deletedOn) {
-    this.deletedOn = deletedOn;
+  public UserEntity setDeletedAt(Instant deletedAt) {
+    this.deletedAt = deletedAt;
     return this;
   }
 
