@@ -2,10 +2,12 @@ package tech.guitar.auth.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -167,10 +169,23 @@ public class UserRepositoryTest {
     assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedAt());
   }
 
-  // TODO
   @Test
-  @DisplayName("should throw exception when passed null username")
-  void shouldThrowWhenSearchingNullUsername() {}
+  @DisplayName("should return empty Optional when passed null username")
+  void shouldReturnEmptyOptionalWhenSearchingNullUsername() {
+    // Act
+    Optional<UserEntity> userOptional = userRepository.findByUsername(null);
 
-  void shouldThrowWhenSearchingNullEmail() {}
+    // Assert
+    assertTrue(userOptional.isEmpty());
+  }
+
+  @Test
+  @DisplayName("should return empty Optional when passed null email")
+  void shouldReturnEmptyOptionalSearchingNullEmail() {
+    // Act
+    Optional<UserEntity> userOptional = userRepository.findByEmail(null);
+
+    // Assert
+    assertTrue(userOptional.isEmpty());
+  }
 }
