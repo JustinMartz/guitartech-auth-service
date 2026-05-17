@@ -72,10 +72,10 @@ public class UserRepositoryTest {
 
     // Act
     UserEntity saved = userRepository.save(user);
-    ZonedDateTime createdOnDateTime = saved.getCreatedOn().atZone(ZoneOffset.UTC);
+    ZonedDateTime createdOnDateTime = saved.getCreatedAt().atZone(ZoneOffset.UTC);
 
     // Assert
-    assertThat(saved.getCreatedOn()).isNotNull();
+    assertThat(saved.getCreatedAt()).isNotNull();
     assertThat(createdOnDateTime.getHour()).isEqualTo(zonedDateTime.getHour());
   }
 
@@ -88,7 +88,7 @@ public class UserRepositoryTest {
 
     // Act
     UserEntity saved = userRepository.save(user);
-    ZonedDateTime updatedOnDateTime = saved.getCreatedOn().atZone(ZoneOffset.UTC);
+    ZonedDateTime updatedOnDateTime = saved.getCreatedAt().atZone(ZoneOffset.UTC);
 
     // Assert
     assertThat(saved.getUpdatedAt()).isNotNull();
@@ -139,13 +139,13 @@ public class UserRepositoryTest {
 
     // Act
     UserEntity savedGary = userRepository.save(gary);
-    Instant originalCreatedOn = savedGary.getCreatedOn();
+    Instant originalCreatedOn = savedGary.getCreatedAt();
     savedGary.setUsername("brandNewGary");
     UserEntity savedBrandNewGary = userRepository.save(savedGary);
 
     // Assert
     assertThat(savedBrandNewGary.getUsername()).isEqualTo("brandNewGary");
-    assertThat(originalCreatedOn).isEqualTo(savedBrandNewGary.getCreatedOn());
+    assertThat(originalCreatedOn).isEqualTo(savedBrandNewGary.getCreatedAt());
     assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedAt());
   }
 
@@ -157,13 +157,13 @@ public class UserRepositoryTest {
 
     // Act
     UserEntity savedGary = userRepository.save(gary);
-    Instant originalCreatedOn = savedGary.getCreatedOn();
+    Instant originalCreatedOn = savedGary.getCreatedAt();
     savedGary.setEmail("brandNewGary@google.com");
     UserEntity savedBrandNewGary = userRepository.save(savedGary);
 
     // Assert
     assertThat(savedBrandNewGary.getEmail()).isEqualTo("brandNewGary@google.com");
-    assertThat(originalCreatedOn).isEqualTo(savedBrandNewGary.getCreatedOn());
+    assertThat(originalCreatedOn).isEqualTo(savedBrandNewGary.getCreatedAt());
     assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedAt());
   }
 

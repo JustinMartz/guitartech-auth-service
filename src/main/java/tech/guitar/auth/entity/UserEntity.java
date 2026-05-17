@@ -47,13 +47,13 @@ public class UserEntity {
 
   @CreationTimestamp
   @Column(
-      name = "created_on",
+      name = "created_at",
       insertable = false,
       updatable = false,
       nullable = false,
       columnDefinition =
           "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
-  private Instant createdOn;
+  private Instant createdAt;
 
   @UpdateTimestamp
   @Column(
@@ -127,12 +127,12 @@ public class UserEntity {
     return this;
   }
 
-  public Instant getCreatedOn() {
-    return createdOn;
+  public Instant getCreatedAt() {
+    return createdAt;
   }
 
-  public UserEntity setCreatedOn(Instant createdOn) {
-    this.createdOn = createdOn;
+  public UserEntity setCreatedAt(Instant createdAt) {
+    this.createdAt = createdAt;
     return this;
   }
 
