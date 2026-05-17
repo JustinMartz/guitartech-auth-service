@@ -57,13 +57,13 @@ public class UserEntity {
 
   @UpdateTimestamp
   @Column(
-      name = "updated_on",
+      name = "updated_at",
       nullable = false,
       insertable = false,
       updatable = true,
       columnDefinition =
           "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
-  private Instant updatedOn;
+  private Instant updatedAt;
 
   @Column(name = "deleted_at")
   private Instant deletedAt;
@@ -136,12 +136,12 @@ public class UserEntity {
     return this;
   }
 
-  public Instant getUpdatedOn() {
-    return updatedOn;
+  public Instant getUpdatedAt() {
+    return updatedAt;
   }
 
-  public UserEntity setUpdatedOn(Instant updatedOn) {
-    this.updatedOn = updatedOn;
+  public UserEntity setUpdatedAt(Instant updatedAt) {
+    this.updatedAt = updatedAt;
     return this;
   }
 

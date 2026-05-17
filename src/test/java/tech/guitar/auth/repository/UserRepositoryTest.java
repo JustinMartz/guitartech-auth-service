@@ -91,7 +91,7 @@ public class UserRepositoryTest {
     ZonedDateTime updatedOnDateTime = saved.getCreatedOn().atZone(ZoneOffset.UTC);
 
     // Assert
-    assertThat(saved.getUpdatedOn()).isNotNull();
+    assertThat(saved.getUpdatedAt()).isNotNull();
     assertThat(updatedOnDateTime.getHour()).isEqualTo(zonedDateTime.getHour());
   }
 
@@ -146,7 +146,7 @@ public class UserRepositoryTest {
     // Assert
     assertThat(savedBrandNewGary.getUsername()).isEqualTo("brandNewGary");
     assertThat(originalCreatedOn).isEqualTo(savedBrandNewGary.getCreatedOn());
-    assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedOn());
+    assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedAt());
   }
 
   @Test
@@ -164,7 +164,7 @@ public class UserRepositoryTest {
     // Assert
     assertThat(savedBrandNewGary.getEmail()).isEqualTo("brandNewGary@google.com");
     assertThat(originalCreatedOn).isEqualTo(savedBrandNewGary.getCreatedOn());
-    assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedOn());
+    assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedAt());
   }
 
   // TODO
