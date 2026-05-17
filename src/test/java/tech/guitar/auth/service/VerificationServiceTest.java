@@ -145,7 +145,8 @@ public class VerificationServiceTest {
             .setExpiresAt(Instant.now().plus(Duration.ofMinutes(1)));
     Optional<EmailVerificationCodeEntity> codeOptional = Optional.of(codeEntity);
 
-    when(mockVerificationRepository.findByCode(eq(validCode))).thenReturn(codeOptional);
+    when(mockVerificationRepository.findByCode(eq(validCode.toUpperCase())))
+        .thenReturn(codeOptional);
 
     // Act
     boolean isCodeValid = verificationService.validateCode(validCode);
@@ -153,7 +154,7 @@ public class VerificationServiceTest {
     // Assert
     assertTrue(isCodeValid);
 
-    verify(mockVerificationRepository).findByCode(eq(validCode));
+    verify(mockVerificationRepository).findByCode(eq(validCode.toUpperCase()));
   }
 
   @Test
@@ -169,7 +170,8 @@ public class VerificationServiceTest {
             .setInvalid(true);
     Optional<EmailVerificationCodeEntity> codeOptional = Optional.of(codeEntity);
 
-    when(mockVerificationRepository.findByCode(eq(invalidCode))).thenReturn(codeOptional);
+    when(mockVerificationRepository.findByCode(eq(invalidCode.toUpperCase())))
+        .thenReturn(codeOptional);
 
     // Act
     boolean isCodeValid = verificationService.validateCode(invalidCode);
@@ -177,7 +179,7 @@ public class VerificationServiceTest {
     // Assert
     assertFalse(isCodeValid);
 
-    verify(mockVerificationRepository).findByCode(eq(invalidCode));
+    verify(mockVerificationRepository).findByCode(eq(invalidCode.toUpperCase()));
   }
 
   @Test

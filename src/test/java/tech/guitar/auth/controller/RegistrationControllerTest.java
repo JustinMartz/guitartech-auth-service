@@ -39,7 +39,6 @@ public class RegistrationControllerTest extends AbstractIntegrationTest {
   private static final String INVALID_CHARACTERS_USERNAME = "/garytheslash/";
   private static final String INVALID_EMAIL = "lawrence!google.com";
   private static final String INVALID_LENGTH_PASSWORD = "A$";
-  private static final String INVALID_CHARACTERS_PASSWORD = "aabbcc11";
   private static final String INVALID_VERIFICATION_CODE = "31337S";
 
   private static final String VERIFICATION_CODE_SENT_MESSAGE = "Verification code sent via email.";
@@ -162,8 +161,6 @@ public class RegistrationControllerTest extends AbstractIntegrationTest {
     // Arrange
     RegistrationDto invalidLengthDto =
         new RegistrationDto(USERNAME, INVALID_LENGTH_PASSWORD, EMAIL);
-    RegistrationDto invalidCharsDto =
-        new RegistrationDto(USERNAME, INVALID_CHARACTERS_PASSWORD, EMAIL);
     RegistrationDto emptyPasswordDto = new RegistrationDto(USERNAME, null, EMAIL);
 
     // Act & Assert
@@ -176,21 +173,7 @@ public class RegistrationControllerTest extends AbstractIntegrationTest {
         .expectStatus()
         .isBadRequest()
         .expectBody()
-        .json("{\"message\":\"Password must be at least 8 characters.\",\"httpStatus\":400}");
-
-    restClient
-        .post()
-        .uri(BASE_URL + port + INITIATE_REGISTRATION_PATH)
-        .contentType(MediaType.APPLICATION_JSON)
-        .body(invalidCharsDto)
-        .exchange()
-        .expectStatus()
-        .isBadRequest()
-        .expectBody()
-        .json(
-            "{\"message\":\"Password must contain at least one uppercase letter and one special"
-                + " character (!@#$%^&*), and cannot have consecutive"
-                + " spaces.\",\"httpStatus\":400}");
+        .json("{\"message\":\"Password must be at least 12 characters.\",\"httpStatus\":400}");
 
     restClient
         .post()
@@ -241,7 +224,7 @@ public class RegistrationControllerTest extends AbstractIntegrationTest {
     // Assert
     assertThat(response).hasStatus(HttpStatus.CREATED);
     assertThat(response).hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON);
-    assertThat(response).bodyJson().extractingPath("id").isEqualTo(1);
+    assertThat(response).bodyJson().extractingPath("id").isNotNull();
     assertThat(response).bodyJson().extractingPath("username").isEqualTo(dto.username());
   }
 

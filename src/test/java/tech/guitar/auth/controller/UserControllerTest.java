@@ -40,11 +40,9 @@ public class UserControllerTest extends AbstractIntegrationTest {
   private static final String NEW_EMAIL = "larry@google.com";
 
   private static final String INVALID_USERNAME = "ra";
-  private static final String INVALID_EMAIL = "larry2google.com";
 
   private static final String INVALID_USERNAME_MESSAGE =
       "Username must be between 3 and 32 characters.";
-  private static final String INVALID_EMAIL_MESSAGE = "Email must be valid.";
 
   private static final String NO_AUTH_MESSAGE =
       "Authentication required. Please verify your request is made with a valid Authentication"
