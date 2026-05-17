@@ -1,6 +1,7 @@
 package tech.guitar.auth.service;
 
 import java.time.Instant;
+import java.util.Objects;
 import org.springframework.stereotype.Component;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.LoginDto;
@@ -24,7 +25,7 @@ public class LoginFacade {
   public UserJwtDto login(LoginDto dto) {
     User user = userService.getUserByUsername(dto.username());
 
-    if (user == null) {
+    if (user == null || !Objects.isNull(user.getDeletedAt())) {
       throw new InvalidLoginException();
     }
 

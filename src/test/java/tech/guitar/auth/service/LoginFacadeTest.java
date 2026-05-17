@@ -104,6 +104,35 @@ public class LoginFacadeTest {
   }
 
   @Test
+  @DisplayName("login() should throw when user is deleted")
+  void loginShouldThrowWhenDeletedUser() {
+    // Arrange
+    LoginDto dto = new LoginDto(USERNAME, PASSWORD);
+    User deletedUser =
+        new User()
+            .setId(USER_ID)
+            .setDeletedAt(Instant.now())
+            .setEmail(EMAIL)
+            .setUsername(USERNAME)
+            .setExternalId(UUID.randomUUID());
+
+    when(mockUserService.getUserByUsername(eq(dto.username()))).thenReturn(deletedUser);
+
+    // Act
+    InvalidLoginException thrown =
+        assertThrows(InvalidLoginException.class, () -> loginFacade.login(dto));
+
+    // Assert
+    assertNotNull(thrown);
+    assertEquals(EXCEPTION_MESSAGE, thrown.getMessage());
+
+    verify(mockUserService).getUserByUsername((eq(dto.username())));
+    verify(mockPasswordService, times(0)).checkPasswordMatchesDto(any(), eq(dto.password()));
+    verify(mockTokenService, times(0)).generateToken(any());
+    verify(mockTokenService, times(0)).getTokenExpirationInstant();
+  }
+
+  @Test
   @DisplayName("login() should throw exception when passed invalid password")
   void loginShouldThrowWhenInvalidPassword() {
     // Arrange
