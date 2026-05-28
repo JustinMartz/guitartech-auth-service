@@ -24,12 +24,12 @@ import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.repository.PasswordRepository;
 import tech.guitar.auth.repository.UserRepository;
 
-@DisplayName("LoginController")
+@DisplayName("TokenController")
 @AutoConfigureRestTestClient
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-public class LoginControllerTest extends AbstractIntegrationTest {
+public class TokenControllerTest extends AbstractIntegrationTest {
   private static final String BASE_URL = "http://localhost:";
-  private static final String LOGIN_PATH = "/api/login";
+  private static final String LOGIN_PATH = "/tokens";
 
   private static final String USERNAME = "logingary";
   private static final String PASSWORD = "Password#5000";

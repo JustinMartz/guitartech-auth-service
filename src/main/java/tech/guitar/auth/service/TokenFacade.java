@@ -9,12 +9,12 @@ import tech.guitar.auth.exception.InvalidLoginException;
 import tech.guitar.auth.mapper.UserMapper;
 
 @Component
-public class LoginFacade {
+public class TokenFacade {
   private UserService userService;
   private TokenService tokenService;
   private PasswordService passwordService;
 
-  public LoginFacade(
+  public TokenFacade(
       UserService userService, TokenService tokenService, PasswordService passwordService) {
     this.userService = userService;
     this.tokenService = tokenService;

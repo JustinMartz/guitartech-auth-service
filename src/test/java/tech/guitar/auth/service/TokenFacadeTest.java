@@ -26,9 +26,9 @@ import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.exception.InvalidLoginException;
 import tech.guitar.auth.mapper.UserMapper;
 
-@DisplayName("LoginFacade")
+@DisplayName("TokenFacade")
 @ExtendWith(MockitoExtension.class)
-public class LoginFacadeTest {
+public class TokenFacadeTest {
   private static Long USER_ID = 1L;
   private static String USERNAME = "reginaldo";
   private static String EMAIL = "reggie@microsoft.com";
@@ -42,7 +42,7 @@ public class LoginFacadeTest {
   @Mock private TokenService mockTokenService;
   @Mock private PasswordService mockPasswordService;
 
-  @InjectMocks private LoginFacade loginFacade;
+  @InjectMocks private TokenFacade tokenFacade;
 
   @Test
   @DisplayName("login() should return UserJwtDto when given valid DTO")
@@ -66,7 +66,7 @@ public class LoginFacadeTest {
     when(mockTokenService.getTokenExpirationInstant()).thenReturn(Instant.now());
 
     // Act
-    UserJwtDto returnedUserJwtDto = loginFacade.login(dto);
+    UserJwtDto returnedUserJwtDto = tokenFacade.login(dto);
 
     // Assert
     assertNotNull(returnedUserJwtDto);
@@ -91,7 +91,7 @@ public class LoginFacadeTest {
 
     // Act
     InvalidLoginException thrown =
-        assertThrows(InvalidLoginException.class, () -> loginFacade.login(dto));
+        assertThrows(InvalidLoginException.class, () -> tokenFacade.login(dto));
 
     // Assert
     assertNotNull(thrown);
@@ -120,7 +120,7 @@ public class LoginFacadeTest {
 
     // Act
     InvalidLoginException thrown =
-        assertThrows(InvalidLoginException.class, () -> loginFacade.login(dto));
+        assertThrows(InvalidLoginException.class, () -> tokenFacade.login(dto));
 
     // Assert
     assertNotNull(thrown);
@@ -153,7 +153,7 @@ public class LoginFacadeTest {
 
     // Act
     InvalidLoginException thrown =
-        assertThrows(InvalidLoginException.class, () -> loginFacade.login(dto));
+        assertThrows(InvalidLoginException.class, () -> tokenFacade.login(dto));
 
     // Assert
     assertNotNull(thrown);

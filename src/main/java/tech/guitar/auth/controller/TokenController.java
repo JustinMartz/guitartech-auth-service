@@ -9,20 +9,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.UserJwtDto;
-import tech.guitar.auth.service.LoginFacade;
+import tech.guitar.auth.service.TokenFacade;
 
 @RestController
-@RequestMapping("/api")
-public class LoginController {
-  private LoginFacade loginFacade;
+@RequestMapping("/tokens")
+public class TokenController {
+  private TokenFacade tokenFacade;
 
-  public LoginController(LoginFacade loginFacade) {
-    this.loginFacade = loginFacade;
+  public TokenController(TokenFacade tokenFacade) {
+    this.tokenFacade = tokenFacade;
   }
 
-  @PostMapping("/login")
+  @PostMapping()
   public ResponseEntity<UserJwtDto> login(@Valid @RequestBody LoginDto dto) {
-    UserJwtDto userJwtDto = loginFacade.login(dto);
+    UserJwtDto userJwtDto = tokenFacade.login(dto);
 
     return ResponseEntity.status(HttpStatus.OK).body(userJwtDto);
   }

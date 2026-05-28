@@ -55,7 +55,7 @@ public class SecurityConfig {
             authz ->
                 authz
                     .requestMatchers(
-                        "/api/login", "/api/registration/initiate", "/api/registration/complete")
+                        "/tokens", "/api/registration/initiate", "/api/registration/complete")
                     .permitAll()
                     .anyRequest()
                     .authenticated())

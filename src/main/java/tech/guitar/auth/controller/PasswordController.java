@@ -13,7 +13,7 @@ import tech.guitar.auth.exception.GuitarTechApiMessage;
 import tech.guitar.auth.service.PasswordService;
 
 @RestController
-@RequestMapping(value = "/api/password", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(value = "/password", produces = MediaType.APPLICATION_JSON_VALUE)
 public class PasswordController {
   private PasswordService passwordService;
 

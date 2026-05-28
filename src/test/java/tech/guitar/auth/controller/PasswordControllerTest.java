@@ -29,7 +29,7 @@ import tech.guitar.auth.dto.VerificationCodeDto;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 public class PasswordControllerTest extends AbstractIntegrationTest {
   private static final String BASE_URL = "http://localhost:";
-  private static final String PASSWORD_PATH = "/api/password";
+  private static final String PASSWORD_PATH = "/password";
   private static final String INITIATE_REGISTRATION_PATH = "/api/registration/initiate";
   private static final String COMPLETE_REGISTRATION_PATH = "/api/registration/complete";
 
