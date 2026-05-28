@@ -90,7 +90,7 @@ public class LoginControllerTest extends AbstractIntegrationTest {
     assertThat(response).bodyJson().extractingPath("username").isEqualTo(USERNAME);
     assertThat(response).bodyJson().extractingPath("token").isNotEmpty();
     assertThat(response).bodyJson().extractingPath("id").isNotEmpty();
-    assertThat(response).bodyJson().extractingPath("tokenExpiresAt").isNotEmpty();
+    assertThat(response).bodyJson().extractingPath("token_expires_at").isNotEmpty();
   }
 
   @Test
