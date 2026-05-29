@@ -59,8 +59,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
   private static final String INVALID_PASSWORD = "scoobertdoobert";
 
   private static final String NO_AUTH_MESSAGE =
-      "Authentication required. Please verify your request is made with a valid Authentication"
-          + " Bearer token.";
+      "Authentication required. Requests need a valid Authentication Bearer token.";
   private static final String INVALID_ROLE_MESSAGE = "Please provide a valid role.";
   private static final String UPDATE_ROLES_MESSAGE = "Only admins can update roles.";
   private static final String ROLE_UPDATE_SUCCESSFUL_MESSAGE = "Role updated successfully.";
