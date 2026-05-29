@@ -47,26 +47,26 @@ public class UserEntity {
 
   @CreationTimestamp
   @Column(
-      name = "created_on",
+      name = "created_at",
       insertable = false,
       updatable = false,
       nullable = false,
       columnDefinition =
           "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
-  private Instant createdOn;
+  private Instant createdAt;
 
   @UpdateTimestamp
   @Column(
-      name = "updated_on",
+      name = "updated_at",
       nullable = false,
       insertable = false,
       updatable = true,
       columnDefinition =
           "TIMESTAMP WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') NOT NULL")
-  private Instant updatedOn;
+  private Instant updatedAt;
 
-  @Column(name = "deleted_on")
-  private Instant deletedOn;
+  @Column(name = "deleted_at")
+  private Instant deletedAt;
 
   @Column(name = "registration_locked_on")
   private Instant registrationLockedOn;
@@ -127,30 +127,30 @@ public class UserEntity {
     return this;
   }
 
-  public Instant getCreatedOn() {
-    return createdOn;
+  public Instant getCreatedAt() {
+    return createdAt;
   }
 
-  public UserEntity setCreatedOn(Instant createdOn) {
-    this.createdOn = createdOn;
+  public UserEntity setCreatedAt(Instant createdAt) {
+    this.createdAt = createdAt;
     return this;
   }
 
-  public Instant getUpdatedOn() {
-    return updatedOn;
+  public Instant getUpdatedAt() {
+    return updatedAt;
   }
 
-  public UserEntity setUpdatedOn(Instant updatedOn) {
-    this.updatedOn = updatedOn;
+  public UserEntity setUpdatedAt(Instant updatedAt) {
+    this.updatedAt = updatedAt;
     return this;
   }
 
-  public Instant getDeletedOn() {
-    return deletedOn;
+  public Instant getDeletedAt() {
+    return deletedAt;
   }
 
-  public UserEntity setDeletedOn(Instant deletedOn) {
-    this.deletedOn = deletedOn;
+  public UserEntity setDeletedAt(Instant deletedAt) {
+    this.deletedAt = deletedAt;
     return this;
   }
 
