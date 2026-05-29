@@ -21,8 +21,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.client.assertj.RestTestClientResponse;
-import org.springframework.transaction.annotation.Transactional;
-
 import tech.guitar.auth.AbstractIntegrationTest;
 import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.RegistrationDto;

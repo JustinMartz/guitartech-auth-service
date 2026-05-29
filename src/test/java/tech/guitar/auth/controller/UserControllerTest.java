@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -14,10 +16,12 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.client.assertj.RestTestClientResponse;
 import tech.guitar.auth.AbstractIntegrationTest;
 import tech.guitar.auth.domain.User;
+import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.UpdateRoleDto;
 import tech.guitar.auth.dto.UpdateUserDto;
@@ -32,9 +36,12 @@ import tech.guitar.auth.service.TokenService;
 
 @DisplayName("UserController")
 @AutoConfigureRestTestClient
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 public class UserControllerTest extends AbstractIntegrationTest {
   private static final String BASE_URL = "http://localhost:";
   private static final String USERS_PATH = "/users";
+  private static final String PASSWORD_PATH = "/password";
+  private static final String VERIFICATIONS_PATH = "/verifications";
 
   private static final String EXISTING_USERNAME = "gary";
   private static final String EXISTING_PASSWORD = "Password#5000";
@@ -49,6 +56,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
   private static final String INVALID_LENGTH_USERNAME = "a";
   private static final String INVALID_CHARACTERS_USERNAME = "/garytheslash/";
   private static final String INVALID_LENGTH_PASSWORD = "A$";
+  private static final String INVALID_PASSWORD = "scoobertdoobert";
 
   private static final String NO_AUTH_MESSAGE =
       "Authentication required. Please verify your request is made with a valid Authentication"
@@ -60,6 +68,10 @@ public class UserControllerTest extends AbstractIntegrationTest {
   private static final String VERIFICATION_CODE_SENT_MESSAGE = "Verification code sent via email.";
   private static final String INVALID_USERNAME_MESSAGE =
       "Username must be between 3 and 32 characters.";
+  private static final String INVALID_PASSWORD_MESSAGE =
+      "Password must contain at least one uppercase letter and one special character (!@#$%^&*),"
+          + " and cannot have consecutive spaces.";
+  private static final String PASSWORD_UPDATED_MESSAGE = "Password updated successfully.";
 
   @LocalServerPort int port;
 
@@ -458,5 +470,67 @@ public class UserControllerTest extends AbstractIntegrationTest {
                 + "\", \"httpStatus\":"
                 + HttpStatus.BAD_REQUEST.value()
                 + "}");
+  }
+
+  @Test
+  @DisplayName("updatePassword() should return successfully when valid password given")
+  void updatePasswordShouldReturn200WhenValidPassword(@Autowired RestTestClient restClient) {
+    // Arrange
+    PasswordDto dto = new PasswordDto(NEW_PASSWORD);
+
+    // Act & Assert
+    restClient
+        .put()
+        .uri(BASE_URL + port + USERS_PATH + "/" + registrationResponse.id() + PASSWORD_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .header("Authorization", "Bearer " + registrationResponse.token())
+        .body(dto)
+        .exchange()
+        .expectStatus()
+        .isOk()
+        .expectBody()
+        .json(
+            "{\"message\":\""
+                + PASSWORD_UPDATED_MESSAGE
+                + "\", \"httpStatus\":"
+                + HttpStatus.OK.value()
+                + "}");
+  }
+
+  @Test
+  @DisplayName("updatePassword() should throw when given invalid password")
+  void updatePasswordShouldThrowWhenInvalidPassword(@Autowired RestTestClient restClient) {
+    // Arrange
+    PasswordDto dto = new PasswordDto(INVALID_PASSWORD);
+    String userId = "/" + Long.toString(registrationResponse.id());
+
+    // Act & Assert
+    restClient
+        .put()
+        .uri(BASE_URL + port + USERS_PATH + userId + PASSWORD_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .header("Authorization", "Bearer " + registrationResponse.token())
+        .body(dto)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .json(
+            "{\"message\":\""
+                + INVALID_PASSWORD_MESSAGE
+                + "\", \"httpStatus\":"
+                + HttpStatus.BAD_REQUEST.value()
+                + "}");
+  }
+
+  private String extractCode(String body) {
+    Pattern pattern = Pattern.compile("Verification code:\\s*([A-Z0-9]+)");
+    Matcher matcher = pattern.matcher(body);
+
+    if (matcher.find()) {
+      return matcher.group(1);
+    }
+
+    throw new IllegalStateException("Verification code not found in email body!");
   }
 }

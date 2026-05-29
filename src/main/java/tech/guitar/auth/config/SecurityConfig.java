@@ -58,6 +58,7 @@ public class SecurityConfig {
                         "/tokens",
                         "/tokens/verifications",
                         "/users",
+                        "/users/*/password",
                         "/registrations/initiate",
                         "/registrations/complete")
                     .permitAll()
