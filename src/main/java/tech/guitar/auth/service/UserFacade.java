@@ -4,45 +4,54 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import tech.guitar.auth.domain.Password;
 import tech.guitar.auth.domain.User;
+import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.dto.RegistrationDto;
-import tech.guitar.auth.dto.UserJwtDto;
-import tech.guitar.auth.dto.VerificationCodeDto;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.GuitarTechApiMessage;
-import tech.guitar.auth.exception.InvalidCodeException;
+import tech.guitar.auth.exception.InvalidPasswordException;
 import tech.guitar.auth.exception.UsernameExistsException;
 import tech.guitar.auth.mapper.UserMapper;
+import tech.guitar.auth.repository.PasswordRepository;
 
 @Component
-public class RegistrationFacade {
-
+public class UserFacade {
   private static final String VERIFICATION_CODE_TOO_MANY_ATTEMPTS =
       "Too many attempts. Please try again in an hour.";
   private static final String REGISTRATION_LOCKED = "Registration locked.";
   private static final int MAX_CODES_SENT = 5;
   private static Duration REGISTRATION_LOCK_DURATION = Duration.ofHours(1);
+  private static final String PASSWORD_UPDATED_SUCCESS_MESSAGE = "Password updated successfully.";
+  private static final String ACCESS_DENIED_EXCEPTION_MESSAGE =
+      "Cannot update passwords for other users.";
 
   private final EmailService emailService;
   private final VerificationService verificationService;
   private final UserService userService;
-  private final TokenService jwtService;
   private final PasswordService passwordService;
 
-  public RegistrationFacade(
+  private PasswordRepository passwordRepository;
+
+  private PasswordEncoder passwordEncoder;
+
+  public UserFacade(
       EmailService emailService,
       VerificationService verificationService,
       UserService userService,
-      TokenService jwtService,
-      PasswordService passwordService) {
+      PasswordService passwordService,
+      PasswordRepository passwordRepository,
+      PasswordEncoder passwordEncoder) {
     this.emailService = emailService;
     this.verificationService = verificationService;
     this.userService = userService;
-    this.jwtService = jwtService;
     this.passwordService = passwordService;
+    this.passwordRepository = passwordRepository;
+    this.passwordEncoder = passwordEncoder;
   }
 
   public GuitarTechApiMessage initiateRegistration(RegistrationDto dto) {
@@ -101,40 +110,6 @@ public class RegistrationFacade {
     return apiMessage;
   }
 
-  public UserJwtDto completeRegistration(VerificationCodeDto dto) {
-    boolean isCodeValid = verificationService.validateCode(dto.verificationCode());
-
-    if (isCodeValid) {
-      String userEmailAddress = verificationService.getEmailAddressByCode(dto.verificationCode());
-      Optional<UserEntity> userEntityOptional = userService.getUserByEmailAddress(userEmailAddress);
-
-      if (userEntityOptional.isEmpty()) {
-        verificationService.invalidateUnexpiredCodes(userEmailAddress);
-        throw new InvalidCodeException();
-      }
-
-      UserEntity userEntity = userEntityOptional.get();
-
-      if (userEntity.isRegistered() == false) {
-        userService.saveRegisteredUser(userEntity);
-        verificationService.invalidateUnexpiredCodes(userEmailAddress);
-
-        User user = UserMapper.toDomain(userEntity);
-        String token = jwtService.generateToken(user);
-        Instant expiresAt = jwtService.getTokenExpirationInstant();
-        UserJwtDto response = UserMapper.toUserJwt(user, token, expiresAt);
-
-        return response;
-      } else {
-        // User is already registered somehow...don't know
-        // how we got here but we'll dismiss it
-        throw new InvalidCodeException();
-      }
-    } else {
-      throw new InvalidCodeException();
-    }
-  }
-
   private boolean checkUserForRegistrationLock(User user) {
     if (user.getRegistrationLockedOn().isBefore(Instant.now().minus(REGISTRATION_LOCK_DURATION))) {
       return false;
@@ -153,5 +128,19 @@ public class RegistrationFacade {
         throw new EmailExistsException(dto.email());
       }
     }
+  }
+
+  public void updatePassword(
+      String userIdString, Authentication authentication, PasswordDto newPassword) {
+    Long toUserId = Long.parseLong(userIdString);
+    Long fromUserId = Long.parseLong(authentication.getName());
+
+    if (toUserId != fromUserId) {
+      throw new InvalidPasswordException();
+    }
+
+    passwordService.updatePassword(toUserId, newPassword);
+
+    return;
   }
 }

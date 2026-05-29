@@ -74,7 +74,7 @@ public class VerificationServiceImpl implements VerificationService {
   @Override
   public boolean validateCode(String verificationCode) {
     Optional<EmailVerificationCodeEntity> codeOptional =
-        verificationRepository.findByCode(verificationCode);
+        verificationRepository.findByCode(verificationCode.toUpperCase());
     if (codeOptional.isPresent()) {
       EmailVerificationCodeEntity codeEntity = codeOptional.get();
       if (codeEntity.isInvalid() == false && codeEntity.getExpiresAt().isAfter(Instant.now())) {

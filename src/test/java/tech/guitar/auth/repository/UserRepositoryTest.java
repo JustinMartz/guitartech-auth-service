@@ -2,10 +2,12 @@ package tech.guitar.auth.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,10 +74,10 @@ public class UserRepositoryTest {
 
     // Act
     UserEntity saved = userRepository.save(user);
-    ZonedDateTime createdOnDateTime = saved.getCreatedOn().atZone(ZoneOffset.UTC);
+    ZonedDateTime createdOnDateTime = saved.getCreatedAt().atZone(ZoneOffset.UTC);
 
     // Assert
-    assertThat(saved.getCreatedOn()).isNotNull();
+    assertThat(saved.getCreatedAt()).isNotNull();
     assertThat(createdOnDateTime.getHour()).isEqualTo(zonedDateTime.getHour());
   }
 
@@ -88,10 +90,10 @@ public class UserRepositoryTest {
 
     // Act
     UserEntity saved = userRepository.save(user);
-    ZonedDateTime updatedOnDateTime = saved.getCreatedOn().atZone(ZoneOffset.UTC);
+    ZonedDateTime updatedOnDateTime = saved.getCreatedAt().atZone(ZoneOffset.UTC);
 
     // Assert
-    assertThat(saved.getUpdatedOn()).isNotNull();
+    assertThat(saved.getUpdatedAt()).isNotNull();
     assertThat(updatedOnDateTime.getHour()).isEqualTo(zonedDateTime.getHour());
   }
 
@@ -139,14 +141,14 @@ public class UserRepositoryTest {
 
     // Act
     UserEntity savedGary = userRepository.save(gary);
-    Instant originalCreatedOn = savedGary.getCreatedOn();
+    Instant originalCreatedOn = savedGary.getCreatedAt();
     savedGary.setUsername("brandNewGary");
     UserEntity savedBrandNewGary = userRepository.save(savedGary);
 
     // Assert
     assertThat(savedBrandNewGary.getUsername()).isEqualTo("brandNewGary");
-    assertThat(originalCreatedOn).isEqualTo(savedBrandNewGary.getCreatedOn());
-    assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedOn());
+    assertThat(originalCreatedOn).isEqualTo(savedBrandNewGary.getCreatedAt());
+    assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedAt());
   }
 
   @Test
@@ -157,20 +159,33 @@ public class UserRepositoryTest {
 
     // Act
     UserEntity savedGary = userRepository.save(gary);
-    Instant originalCreatedOn = savedGary.getCreatedOn();
+    Instant originalCreatedOn = savedGary.getCreatedAt();
     savedGary.setEmail("brandNewGary@google.com");
     UserEntity savedBrandNewGary = userRepository.save(savedGary);
 
     // Assert
     assertThat(savedBrandNewGary.getEmail()).isEqualTo("brandNewGary@google.com");
-    assertThat(originalCreatedOn).isEqualTo(savedBrandNewGary.getCreatedOn());
-    assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedOn());
+    assertThat(originalCreatedOn).isEqualTo(savedBrandNewGary.getCreatedAt());
+    assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedAt());
   }
 
-  // TODO
   @Test
-  @DisplayName("should throw exception when passed null username")
-  void shouldThrowWhenSearchingNullUsername() {}
+  @DisplayName("should return empty Optional when passed null username")
+  void shouldReturnEmptyOptionalWhenSearchingNullUsername() {
+    // Act
+    Optional<UserEntity> userOptional = userRepository.findByUsername(null);
 
-  void shouldThrowWhenSearchingNullEmail() {}
+    // Assert
+    assertTrue(userOptional.isEmpty());
+  }
+
+  @Test
+  @DisplayName("should return empty Optional when passed null email")
+  void shouldReturnEmptyOptionalSearchingNullEmail() {
+    // Act
+    Optional<UserEntity> userOptional = userRepository.findByEmail(null);
+
+    // Assert
+    assertTrue(userOptional.isEmpty());
+  }
 }

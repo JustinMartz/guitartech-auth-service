@@ -58,6 +58,11 @@ jacocoTestReport {
 		xml.required = true
 		html.required = true
 	}
+	afterEvaluate {
+		classDirectories.setFrom(files(classDirectories.files.collect {
+			fileTree(dir: it, exclude: '/Users/justinmartz/src/guitartech/guitartech-auth-service/src/main/java/tech/guitar/auth/GuitartechAuthServiceApplication.java')
+		}))
+	}
 }
 
 jar {

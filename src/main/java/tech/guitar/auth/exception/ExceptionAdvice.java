@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class ExceptionAdvice {
+  private static final String GENERAL_EXCEPTION_MESSAGE = "An internal server error occurred.";
+
   @ExceptionHandler(InvalidLoginException.class)
   @ResponseStatus(HttpStatus.UNAUTHORIZED)
   ResponseEntity<GuitarTechApiMessage> handleInvalidLogin(InvalidLoginException e) {
@@ -78,6 +80,13 @@ public class ExceptionAdvice {
   ResponseEntity<GuitarTechApiMessage> handleInvalidCodeException(InvalidCodeException e) {
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
         .body(new GuitarTechApiMessage(e.getMessage(), HttpStatus.UNAUTHORIZED));
+  }
+
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity<GuitarTechApiMessage> handleGeneralException(Exception ex) {
+    GuitarTechApiMessage message =
+        new GuitarTechApiMessage(GENERAL_EXCEPTION_MESSAGE, HttpStatus.INTERNAL_SERVER_ERROR);
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(message);
   }
 
   private String extractPropertyName(Throwable exception) {

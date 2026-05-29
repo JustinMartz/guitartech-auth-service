@@ -13,6 +13,7 @@ public class User {
   private boolean isPaidUser;
   private boolean isRegistered;
   private Instant registrationLockedOn;
+  private Instant deletedAt;
 
   public User() {}
 
@@ -85,5 +86,14 @@ public class User {
 
   public void setRegistrationLockedOn(Instant registrationLockedOn) {
     this.registrationLockedOn = registrationLockedOn;
+  }
+
+  public Instant getDeletedAt() {
+    return deletedAt;
+  }
+
+  public User setDeletedAt(Instant deletedAt) {
+    this.deletedAt = deletedAt;
+    return this;
   }
 }
