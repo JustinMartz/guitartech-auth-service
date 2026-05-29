@@ -30,8 +30,8 @@ import tech.guitar.auth.dto.VerificationCodeDto;
 public class PasswordControllerTest extends AbstractIntegrationTest {
   private static final String BASE_URL = "http://localhost:";
   private static final String PASSWORD_PATH = "/password";
-  private static final String INITIATE_REGISTRATION_PATH = "/api/registration/initiate";
-  private static final String COMPLETE_REGISTRATION_PATH = "/api/registration/complete";
+  private static final String INITIATE_REGISTRATION_PATH = "/registrations/initiate";
+  private static final String COMPLETE_REGISTRATION_PATH = "/registrations/complete";
 
   private static final String EXISTING_USERNAME = "gary";
   private static final String EXISTING_PASSWORD = "Password#5000";

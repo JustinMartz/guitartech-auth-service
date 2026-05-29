@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.UserJwtDto;
+import tech.guitar.auth.dto.VerificationCodeDto;
 import tech.guitar.auth.service.TokenFacade;
 
 @RestController
@@ -20,10 +21,19 @@ public class TokenController {
     this.tokenFacade = tokenFacade;
   }
 
+  // TODO: @DeleteMapping() -> logout -> invalidateToken
+
   @PostMapping()
-  public ResponseEntity<UserJwtDto> login(@Valid @RequestBody LoginDto dto) {
+  public ResponseEntity<UserJwtDto> loginExistingUser(@Valid @RequestBody LoginDto dto) {
     UserJwtDto userJwtDto = tokenFacade.login(dto);
 
     return ResponseEntity.status(HttpStatus.OK).body(userJwtDto);
+  }
+
+  @PostMapping("/verifications")
+  public ResponseEntity<UserJwtDto> loginNewUser(@Valid @RequestBody VerificationCodeDto dto) {
+    UserJwtDto userJwtDto = tokenFacade.completeRegistration(dto);
+
+    return ResponseEntity.status(HttpStatus.CREATED).body(userJwtDto);
   }
 }
