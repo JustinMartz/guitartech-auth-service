@@ -45,61 +45,7 @@ public class RegistrationFacade {
     this.passwordService = passwordService;
   }
 
-  public GuitarTechApiMessage initiateRegistration(RegistrationDto dto) {
-    Optional<UserEntity> userOptional = userService.getUserByEmailAddress(dto.email());
-    GuitarTechApiMessage apiMessage = new GuitarTechApiMessage(null, null);
-    User user = null;
-
-    if (userOptional.isPresent()) {
-      UserEntity userEntity = userOptional.get();
-      User existingUser = UserMapper.toDomain(userEntity);
-      checkUserNotAlreadyRegistered(existingUser, dto);
-      boolean isUserLocked = false;
-      if (existingUser.getRegistrationLockedOn() != null) {
-        isUserLocked = checkUserForRegistrationLock(existingUser);
-      }
-
-      if (isUserLocked) {
-        apiMessage.setMessage(REGISTRATION_LOCKED).setHttpStatus(HttpStatus.LOCKED);
-
-        return apiMessage;
-      }
-
-      int codesCount = verificationService.getCountOfRecentCodes(existingUser.getEmail());
-      boolean isUserAtMaxAttempts = codesCount == MAX_CODES_SENT;
-      if (isUserAtMaxAttempts) {
-        userService.lockRegistrationForUser(existingUser);
-        verificationService.invalidateUnexpiredCodes(existingUser.getEmail());
-        apiMessage.setMessage(VERIFICATION_CODE_TOO_MANY_ATTEMPTS).setHttpStatus(HttpStatus.LOCKED);
-
-        return apiMessage;
-      }
-
-      // User exists but is not registered and has no recent attempts
-      // so we treat as new user
-      if (codesCount == 0) {
-        userService.deleteUser(existingUser);
-        passwordService.deletePasswordByUser(existingUser);
-        user = userService.saveUnregisteredUser(dto);
-        Password password = new Password().setPassword(dto.password()).setUser(user);
-        passwordService.savePassword(password);
-      } else {
-        user = existingUser;
-      }
-
-    } else {
-      user = userService.saveUnregisteredUser(dto);
-      Password password = new Password().setPassword(dto.password()).setUser(user);
-      passwordService.savePassword(password);
-    }
-
-    verificationService.invalidateUnexpiredCodes(user.getEmail());
-    String verificationCode = verificationService.generateCode();
-    verificationService.saveVerificationCode(verificationCode, user.getEmail());
-    apiMessage = emailService.sendVerificationCode(verificationCode, user.getEmail());
-
-    return apiMessage;
-  }
+  
 
   public UserJwtDto completeRegistration(VerificationCodeDto dto) {
     boolean isCodeValid = verificationService.validateCode(dto.verificationCode());

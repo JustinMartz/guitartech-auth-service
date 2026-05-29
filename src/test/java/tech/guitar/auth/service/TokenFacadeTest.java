@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,8 +22,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.UserJwtDto;
+import tech.guitar.auth.dto.VerificationCodeDto;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.enums.Role;
+import tech.guitar.auth.exception.InvalidCodeException;
 import tech.guitar.auth.exception.InvalidLoginException;
 import tech.guitar.auth.mapper.UserMapper;
 
@@ -37,10 +40,15 @@ public class TokenFacadeTest {
   private static String INVALID_USERNAME = "notauser";
   private static String INVALID_PASSWORD = "nottherightpassword123!@#";
   private static final String EXCEPTION_MESSAGE = "Invalid username or password. Please try again.";
+  private static final String GENERATED_CODE = "A1B2C3";
+  private static final String INVALID_CODE = "D4E5F6";
+  private static final String INVALID_CODE_MESSAGE =
+      "That verification code is invalid. Please try again.";
 
   @Mock private UserService mockUserService;
   @Mock private TokenService mockTokenService;
   @Mock private PasswordService mockPasswordService;
+  @Mock private VerificationService mockVerificationService;
 
   @InjectMocks private TokenFacade tokenFacade;
 
@@ -161,6 +169,97 @@ public class TokenFacadeTest {
 
     verify(mockUserService).getUserByUsername((eq(dto.username())));
     verify(mockPasswordService).checkPasswordMatchesDto(any(), eq(dto.password()));
+    verify(mockTokenService, times(0)).generateToken(any());
+    verify(mockTokenService, times(0)).getTokenExpirationInstant();
+  }
+
+  // completeRegistration()
+
+  @Test
+  @DisplayName("compleleteRegistration() should return JWT when successful")
+  void completeRegistrationShouldReturnJwtWhenSuccessful() {
+    // Arrange
+    VerificationCodeDto dto = new VerificationCodeDto(GENERATED_CODE);
+    Optional<UserEntity> userEntityOptional =
+        Optional.of(
+            new UserEntity()
+                .setUsername(USERNAME)
+                .setEmail(EMAIL)
+                .setRole(Role.PLAYER)
+                .setRegistered(false));
+
+    when(mockVerificationService.validateCode(dto.verificationCode())).thenReturn(true);
+    when(mockVerificationService.getEmailAddressByCode(eq(dto.verificationCode())))
+        .thenReturn(EMAIL);
+    when(mockUserService.getUserByEmailAddress(eq(EMAIL))).thenReturn(userEntityOptional);
+
+    // Act
+    UserJwtDto userJwtDto = tokenFacade.completeRegistration(dto);
+
+    // Assert
+    assertNotNull(userJwtDto);
+
+    verify(mockVerificationService).validateCode(eq(dto.verificationCode()));
+    verify(mockVerificationService).getEmailAddressByCode(eq(dto.verificationCode()));
+    verify(mockUserService).getUserByEmailAddress(eq(EMAIL));
+    verify(mockUserService).saveRegisteredUser(eq(userEntityOptional.get()));
+    verify(mockVerificationService).invalidateUnexpiredCodes(eq(EMAIL));
+    verify(mockTokenService).generateToken(any());
+    verify(mockTokenService).getTokenExpirationInstant();
+  }
+
+  @Test
+  @DisplayName("completeRegistration() should throw when code is valid but no user exists")
+  void completeRegistrationShouldThrowWhenValidCodeButNoUser() {
+    // Arrange
+    VerificationCodeDto dto = new VerificationCodeDto(GENERATED_CODE);
+    Optional<UserEntity> userEntityOptional = Optional.empty();
+
+    when(mockVerificationService.validateCode(dto.verificationCode())).thenReturn(true);
+    when(mockVerificationService.getEmailAddressByCode(eq(dto.verificationCode())))
+        .thenReturn(EMAIL);
+    when(mockUserService.getUserByEmailAddress(eq(EMAIL))).thenReturn(userEntityOptional);
+
+    // Act
+    InvalidCodeException thrown =
+        assertThrows(InvalidCodeException.class, () -> tokenFacade.completeRegistration(dto));
+
+    // Assert
+    assertNotNull(thrown);
+    assertEquals(INVALID_CODE_MESSAGE, thrown.getMessage());
+
+    verify(mockVerificationService).validateCode(eq(dto.verificationCode()));
+    verify(mockVerificationService).getEmailAddressByCode((eq(dto.verificationCode())));
+    verify(mockUserService).getUserByEmailAddress(eq(EMAIL));
+    verify(mockVerificationService).invalidateUnexpiredCodes(eq(EMAIL));
+
+    verify(mockUserService, times(0)).saveRegisteredUser(any());
+    verify(mockTokenService, times(0)).generateToken(any());
+    verify(mockTokenService, times(0)).getTokenExpirationInstant();
+  }
+
+  @Test
+  @DisplayName("completeRegistration() should throw when code is invalid")
+  void compleleteRegistrationShouldThrowWhenInvalidCode() {
+    // Arrange
+    VerificationCodeDto dto = new VerificationCodeDto(INVALID_CODE);
+
+    when(mockVerificationService.validateCode(dto.verificationCode())).thenReturn(false);
+
+    // Act
+    InvalidCodeException thrown =
+        assertThrows(InvalidCodeException.class, () -> tokenFacade.completeRegistration(dto));
+
+    // Assert
+    assertNotNull(thrown);
+    assertEquals(INVALID_CODE_MESSAGE, thrown.getMessage());
+
+    verify(mockVerificationService).validateCode(eq(dto.verificationCode()));
+
+    verify(mockVerificationService, times(0)).getEmailAddressByCode((eq(dto.verificationCode())));
+    verify(mockUserService, times(0)).getUserByEmailAddress(any());
+    verify(mockVerificationService, times(0)).invalidateUnexpiredCodes(any());
+    verify(mockUserService, times(0)).saveRegisteredUser(any());
     verify(mockTokenService, times(0)).generateToken(any());
     verify(mockTokenService, times(0)).getTokenExpirationInstant();
   }
