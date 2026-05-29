@@ -64,10 +64,9 @@ public class UserController {
       @Valid @RequestBody PasswordDto passwordDto,
       Authentication authentication,
       @PathVariable String userId) {
-    GuitarTechApiMessage apiMessage =
-        userFacade.updatePassword(userId, authentication, passwordDto);
+    userFacade.updatePassword(userId, authentication, passwordDto);
 
-    return ResponseEntity.status(apiMessage.getHttpStatus()).body(apiMessage);
+    return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
   }
 
   // get all roles, add new role, etc.

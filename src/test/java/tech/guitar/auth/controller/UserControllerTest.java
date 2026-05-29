@@ -473,7 +473,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
 
   @Test
   @DisplayName("updatePassword() should return successfully when valid password given")
-  void updatePasswordShouldReturn200WhenValidPassword(@Autowired RestTestClient restClient) {
+  void updatePasswordShouldReturn204WhenValidPassword(@Autowired RestTestClient restClient) {
     // Arrange
     PasswordDto dto = new PasswordDto(NEW_PASSWORD);
 
@@ -486,14 +486,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
         .body(dto)
         .exchange()
         .expectStatus()
-        .isOk()
-        .expectBody()
-        .json(
-            "{\"message\":\""
-                + PASSWORD_UPDATED_MESSAGE
-                + "\", \"httpStatus\":"
-                + HttpStatus.OK.value()
-                + "}");
+        .isNoContent();
   }
 
   @Test

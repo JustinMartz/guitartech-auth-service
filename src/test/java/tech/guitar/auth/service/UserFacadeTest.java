@@ -20,6 +20,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.entity.UserEntity;
@@ -27,8 +28,9 @@ import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.GuitarTechApiMessage;
 import tech.guitar.auth.exception.UsernameExistsException;
+import tech.guitar.auth.repository.PasswordRepository;
 
-@DisplayName("userFacade")
+@DisplayName("UserFacade")
 @ExtendWith(MockitoExtension.class)
 public class UserFacadeTest {
   private static final String USERNAME = "gary";
@@ -37,20 +39,19 @@ public class UserFacadeTest {
   private static final String PASSWORD = "Megadude#13";
 
   private static final String GENERATED_CODE = "A1B2C3";
-  private static final String INVALID_CODE = "D4E5F6";
   private static final String VERIFICATION_CODE_SENT_MESSAGE = "Verification code sent via email.";
   private static final String REGISTRATION_LOCKED = "Registration locked.";
   private static final String VERIFICATION_CODE_TOO_MANY_ATTEMPTS =
       "Too many attempts. Please try again in an hour.";
   private static final int MAX_CODES_SENT = 5;
-  private static final String INVALID_CODE_MESSAGE =
-      "That verification code is invalid. Please try again.";
 
   @Mock private EmailService mockEmailService;
   @Mock private VerificationService mockVerificationService;
   @Mock private UserService mockUserService;
   @Mock private TokenService mockTokenService;
   @Mock private PasswordService mockPasswordService;
+  @Mock private PasswordEncoder mockPasswordEncoder;
+  @Mock private PasswordRepository mockPasswordRepository;
 
   @InjectMocks private UserFacade userFacade;
 

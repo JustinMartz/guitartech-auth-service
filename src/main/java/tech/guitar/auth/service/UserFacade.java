@@ -4,7 +4,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -12,13 +11,11 @@ import tech.guitar.auth.domain.Password;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.dto.RegistrationDto;
-import tech.guitar.auth.entity.PasswordEntity;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.GuitarTechApiMessage;
 import tech.guitar.auth.exception.InvalidPasswordException;
 import tech.guitar.auth.exception.UsernameExistsException;
-import tech.guitar.auth.mapper.PasswordMapper;
 import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.repository.PasswordRepository;
 
@@ -133,67 +130,17 @@ public class UserFacade {
     }
   }
 
-  public Password savePassword(Password password) {
-    String passwordHash = passwordEncoder.encode(password.getPassword());
-    PasswordEntity passwordEntity = PasswordMapper.toEntity(password);
-    passwordEntity.setPasswordHash(passwordHash);
-
-    try {
-      PasswordEntity savedPasswordEntity = passwordRepository.save(passwordEntity);
-      return PasswordMapper.toDomain(savedPasswordEntity);
-    } catch (Exception e) {
-      // TODO: Actual DB exception -> DatabaseException
-      // throw new DatabaseException(e)
-      System.out.println(e);
-      return null;
-    }
-  }
-
-  public void deletePasswordByUser(User user) {
-    UserEntity userEntity = UserMapper.toEntity(user);
-    passwordRepository.deleteByUser(userEntity);
-  }
-
-  public boolean checkPasswordMatchesDto(Long userId, String password) {
-    Optional<PasswordEntity> passwordEntityOptional = passwordRepository.findByUserId(userId);
-
-    if (passwordEntityOptional.isPresent()) {
-      PasswordEntity passwordEntity = passwordEntityOptional.get();
-      String existingPasswordHash = passwordEntity.getPasswordHash();
-      boolean isPasswordMatch = passwordEncoder.matches(password, existingPasswordHash);
-
-      if (isPasswordMatch) {
-        return true;
-      }
-    }
-
-    return false;
-  }
-
-  public GuitarTechApiMessage updatePassword(
+  public void updatePassword(
       String userIdString, Authentication authentication, PasswordDto newPassword) {
-    Long authenticatedUserId = Long.parseLong(authentication.getName());
-    Long userId = Long.parseLong(userIdString);
+    Long toUserId = Long.parseLong(userIdString);
+    Long fromUserId = Long.parseLong(authentication.getName());
 
-    if (authenticatedUserId != userId) {
-      throw new AccessDeniedException(ACCESS_DENIED_EXCEPTION_MESSAGE);
+    if (toUserId != fromUserId) {
+      throw new InvalidPasswordException();
     }
 
-    Optional<PasswordEntity> passwordEntityOptional = passwordRepository.findByUserId(userId);
+    passwordService.updatePassword(toUserId, newPassword);
 
-    if (passwordEntityOptional.isPresent()) {
-      PasswordEntity passwordEntity = passwordEntityOptional.get();
-      boolean passwordMatchesDto =
-          passwordEncoder.matches(newPassword.password(), passwordEntity.getPasswordHash());
-      if (passwordMatchesDto == false) {
-        String dtoPasswordHash = passwordEncoder.encode(newPassword.password());
-        passwordEntity.setPasswordHash(dtoPasswordHash);
-        passwordRepository.save(passwordEntity);
-
-        return new GuitarTechApiMessage(PASSWORD_UPDATED_SUCCESS_MESSAGE, HttpStatus.OK);
-      }
-    }
-
-    throw new InvalidPasswordException();
+    return;
   }
 }

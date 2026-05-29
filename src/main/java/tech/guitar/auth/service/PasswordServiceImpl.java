@@ -1,7 +1,6 @@
 package tech.guitar.auth.service;
 
 import java.util.Optional;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import tech.guitar.auth.domain.Password;
@@ -9,7 +8,6 @@ import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.entity.PasswordEntity;
 import tech.guitar.auth.entity.UserEntity;
-import tech.guitar.auth.exception.GuitarTechApiMessage;
 import tech.guitar.auth.exception.InvalidPasswordException;
 import tech.guitar.auth.mapper.PasswordMapper;
 import tech.guitar.auth.mapper.UserMapper;
@@ -33,16 +31,9 @@ public class PasswordServiceImpl implements PasswordService {
     String passwordHash = passwordEncoder.encode(password.getPassword());
     PasswordEntity passwordEntity = PasswordMapper.toEntity(password);
     passwordEntity.setPasswordHash(passwordHash);
+    PasswordEntity savedPasswordEntity = passwordRepository.save(passwordEntity);
 
-    try {
-      PasswordEntity savedPasswordEntity = passwordRepository.save(passwordEntity);
-      return PasswordMapper.toDomain(savedPasswordEntity);
-    } catch (Exception e) {
-      // TODO: Actual DB exception -> DatabaseException
-      // throw new DatabaseException(e)
-      System.out.println(e);
-      return null;
-    }
+    return PasswordMapper.toDomain(savedPasswordEntity);
   }
 
   @Override
@@ -69,7 +60,7 @@ public class PasswordServiceImpl implements PasswordService {
   }
 
   @Override
-  public GuitarTechApiMessage updatePassword(Long userId, PasswordDto newPassword) {
+  public void updatePassword(Long userId, PasswordDto newPassword) {
     Optional<PasswordEntity> passwordEntityOptional = passwordRepository.findByUserId(userId);
 
     if (passwordEntityOptional.isPresent()) {
@@ -80,8 +71,8 @@ public class PasswordServiceImpl implements PasswordService {
         String dtoPasswordHash = passwordEncoder.encode(newPassword.password());
         passwordEntity.setPasswordHash(dtoPasswordHash);
         passwordRepository.save(passwordEntity);
-
-        return new GuitarTechApiMessage(PASSWORD_UPDATED_SUCCESS_MESSAGE, HttpStatus.OK);
+        
+        return;
       }
     }
 
