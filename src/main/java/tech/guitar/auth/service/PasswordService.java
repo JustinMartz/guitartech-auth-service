@@ -12,5 +12,4 @@ public interface PasswordService {
   boolean checkPasswordMatchesDto(Long userId, String password);
 
   void updatePassword(Long userId, PasswordDto passwordDto);
-
 }

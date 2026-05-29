@@ -71,7 +71,7 @@ public class PasswordServiceImpl implements PasswordService {
         String dtoPasswordHash = passwordEncoder.encode(newPassword.password());
         passwordEntity.setPasswordHash(dtoPasswordHash);
         passwordRepository.save(passwordEntity);
-        
+
         return;
       }
     }
