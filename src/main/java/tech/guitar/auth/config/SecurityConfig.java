@@ -4,6 +4,7 @@ import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -54,8 +55,9 @@ public class SecurityConfig {
         .authorizeHttpRequests(
             authz ->
                 authz
-                    .requestMatchers(
-                        "/api/login", "/api/registration/initiate", "/api/registration/complete")
+                    .requestMatchers("/tokens", "/tokens/verifications", "/error", "/error/**")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.POST, "/users")
                     .permitAll()
                     .anyRequest()
                     .authenticated())

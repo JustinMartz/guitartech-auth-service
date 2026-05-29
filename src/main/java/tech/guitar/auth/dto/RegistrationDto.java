@@ -12,11 +12,5 @@ public record RegistrationDto(
             message =
                 "Username can only contain letters, numbers, dots, underscores, and" + " hyphens.")
         String username,
-    @NotEmpty(message = "Password is required.") @Size(min = 8, max = 128, message = "Password must be at least {min} characters.") @Pattern(
-            regexp = "^(?!.*\\s{2})(?=.*[A-Z])(?=.*[!@#$%^&*]).+$",
-            message =
-                "Password must contain at least one uppercase letter and one"
-                    + " special character (!@#$%^&*), and cannot have consecutive"
-                    + " spaces.")
-        String password,
+    @NotEmpty(message = "Password is required.") @Size(min = 12, max = 128, message = "Password must be at least {min} characters.") String password,
     @NotEmpty(message = "Email address is required.") @Email(message = "Email address must be valid.") String email) {}

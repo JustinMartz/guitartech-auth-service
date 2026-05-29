@@ -18,6 +18,7 @@ public class UserMapper {
     domainUser.setPaidUser(user.isPaidUser());
     domainUser.setRegistered(user.isRegistered());
     domainUser.setRegistrationLockedOn(user.getRegistrationLockedOn());
+    domainUser.setDeletedAt(user.getDeletedAt());
 
     return domainUser;
   }
@@ -32,7 +33,8 @@ public class UserMapper {
         .setRole(user.getRole())
         .setRegistered(user.isRegistered())
         .setRegistrationLockedOn(user.getRegistrationLockedOn())
-        .setPaidUser(user.isPaidUser());
+        .setPaidUser(user.isPaidUser())
+        .setDeletedAt(user.getDeletedAt());
 
     return userEntity;
   }
