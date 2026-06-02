@@ -3,20 +3,23 @@ package tech.guitar.auth.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
-import tech.guitar.auth.enums.Role;
 
 @Entity(name = "User")
 @Table(name = "auth_user")
@@ -35,9 +38,12 @@ public class UserEntity {
   @Email @Column(unique = true, nullable = true)
   private String email;
 
-  @Column(name = "role", nullable = false)
-  @Enumerated(EnumType.STRING)
-  private Role role;
+  @ManyToMany(fetch = FetchType.LAZY)
+  @JoinTable(
+      name = "user_role",
+      joinColumns = @JoinColumn(name = "user_id"),
+      inverseJoinColumns = @JoinColumn(name = "role_id"))
+  private Set<RoleEntity> roles = new HashSet<>();
 
   @Column(name = "is_paid_user", nullable = false)
   private boolean isPaidUser;
@@ -72,6 +78,14 @@ public class UserEntity {
   private Instant registrationLockedOn;
 
   public UserEntity() {}
+
+  public void addRole(RoleEntity role) {
+    this.roles.add(role);
+  }
+
+  public void removeRole(RoleEntity role) {
+    this.roles.remove(role);
+  }
 
   public Long getId() {
     return id;
@@ -109,12 +123,12 @@ public class UserEntity {
     return this;
   }
 
-  public String getRole() {
-    return role.getValue();
+  public Set<RoleEntity> getRoles() {
+    return roles;
   }
 
-  public UserEntity setRole(Role role) {
-    this.role = role;
+  public UserEntity setRoles(Set<RoleEntity> roles) {
+    this.roles = roles;
     return this;
   }
 
