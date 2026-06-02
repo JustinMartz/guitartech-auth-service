@@ -6,7 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import java.time.OffsetDateTime;
+import java.time.Instant;
 import java.util.Objects;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -25,7 +25,7 @@ public class EntitlementEntity {
 
   @CreationTimestamp
   @Column(name = "created_at", nullable = false, updatable = false)
-  private OffsetDateTime createdAt;
+  private Instant createdAt;
 
   public EntitlementEntity() {}
 
@@ -56,11 +56,11 @@ public class EntitlementEntity {
     return this;
   }
 
-  public OffsetDateTime getCreatedAt() {
+  public Instant getCreatedAt() {
     return createdAt;
   }
 
-  public EntitlementEntity setCreatedAt(OffsetDateTime createdAt) {
+  public EntitlementEntity setCreatedAt(Instant createdAt) {
     this.createdAt = createdAt;
     return this;
   }
