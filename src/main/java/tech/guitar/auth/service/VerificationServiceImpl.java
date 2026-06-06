@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
+import tech.guitar.auth.domain.VerificationCode;
 import tech.guitar.auth.entity.EmailVerificationCodeEntity;
 import tech.guitar.auth.repository.VerificationRepository;
 
@@ -72,9 +73,9 @@ public class VerificationServiceImpl implements VerificationService {
   }
 
   @Override
-  public boolean validateCode(String verificationCode) {
+  public boolean validateCode(VerificationCode code) {
     Optional<EmailVerificationCodeEntity> codeOptional =
-        verificationRepository.findByCode(verificationCode.toUpperCase());
+        verificationRepository.findByCode(code.getCode().toUpperCase());
     if (codeOptional.isPresent()) {
       EmailVerificationCodeEntity codeEntity = codeOptional.get();
       if (codeEntity.isInvalid() == false && codeEntity.getExpiresAt().isAfter(Instant.now())) {
@@ -86,9 +87,9 @@ public class VerificationServiceImpl implements VerificationService {
   }
 
   @Override
-  public String getEmailAddressByCode(String verificationCode) {
+  public String getEmailAddressByCode(VerificationCode code) {
     Optional<EmailVerificationCodeEntity> codeOptional =
-        verificationRepository.findByCode(verificationCode);
+        verificationRepository.findByCode(code.getCode());
     if (codeOptional.isPresent()) {
       EmailVerificationCodeEntity codeEntity = codeOptional.get();
 

@@ -1,13 +1,12 @@
 package tech.guitar.auth.service;
 
 import java.time.Instant;
-import java.util.Optional;
 import org.springframework.stereotype.Component;
 import tech.guitar.auth.domain.User;
+import tech.guitar.auth.domain.VerificationCode;
 import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.UserJwtDto;
 import tech.guitar.auth.dto.VerificationCodeDto;
-import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.exception.InvalidCodeException;
 import tech.guitar.auth.exception.InvalidLoginException;
 import tech.guitar.auth.mapper.UserMapper;
@@ -56,27 +55,25 @@ public class TokenFacade {
   }
 
   public UserJwtDto completeRegistration(VerificationCodeDto dto) {
-    boolean isCodeValid = verificationService.validateCode(dto.verificationCode());
+    VerificationCode code = VerificationCode.fromDto(dto);
+    boolean isCodeValid = verificationService.validateCode(code);
 
     if (isCodeValid) {
-      String userEmailAddress = verificationService.getEmailAddressByCode(dto.verificationCode());
-      Optional<UserEntity> userEntityOptional = userService.getUserByEmailAddress(userEmailAddress);
+      String userEmailAddress = verificationService.getEmailAddressByCode(code);
+      User user = userService.getUserByEmailAddress(userEmailAddress);
 
-      if (userEntityOptional.isEmpty()) {
+      if (user == null) {
         verificationService.invalidateUnexpiredCodes(userEmailAddress);
         throw new InvalidCodeException();
       }
 
-      UserEntity userEntity = userEntityOptional.get();
-
-      if (userEntity.isRegistered() == false) {
-        userService.saveRegisteredUser(userEntity);
+      if (user.isRegistered() == false) {
+        User registeredUser = userService.saveRegisteredUser(user);
         verificationService.invalidateUnexpiredCodes(userEmailAddress);
 
-        User user = UserMapper.toDomain(userEntity);
-        String token = tokenService.generateToken(user);
+        String token = tokenService.generateToken(registeredUser);
         Instant expiresAt = tokenService.getTokenExpirationInstant();
-        UserJwtDto response = UserMapper.toUserJwt(user, token, expiresAt);
+        UserJwtDto response = UserMapper.toUserJwt(registeredUser, token, expiresAt);
 
         return response;
       } else {

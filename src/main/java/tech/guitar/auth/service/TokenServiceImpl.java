@@ -7,9 +7,12 @@ import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
+import java.util.Set;
 import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import tech.guitar.auth.domain.Role;
 import tech.guitar.auth.domain.User;
 
 @Service
@@ -30,9 +33,21 @@ public class TokenServiceImpl implements TokenService {
 
   @Override
   public String generateToken(User user) {
+    Set<Role> assignedRoles = user.getAssignedRoles();
+
+    List<String> roles = assignedRoles.stream().map(Role::getName).toList();
+
+    List<String> entitlements =
+        assignedRoles.stream()
+            .flatMap(role -> role.getEntitlements().stream())
+            .map(entitlement -> entitlement.getName())
+            .distinct()
+            .toList();
+
     return Jwts.builder()
-        .setSubject(user.getId().toString())
-        .claim("role", user.getRole())
+        .setSubject(user.getExternalId().toString())
+        .claim("roles", roles)
+        .claim("entitlements", entitlements)
         .setIssuedAt(new Date())
         .setExpiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
         .signWith(key, SignatureAlgorithm.HS512)
