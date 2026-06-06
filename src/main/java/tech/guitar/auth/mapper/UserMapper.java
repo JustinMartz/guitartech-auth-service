@@ -43,7 +43,8 @@ public class UserMapper {
   }
 
   public static UserJwtDto toUserJwt(User user, String token, Instant tokenExpiresAt) {
-    UserJwtDto userJwt = new UserJwtDto(user.getId(), user.getUsername(), token, tokenExpiresAt);
+    UserJwtDto userJwt =
+        new UserJwtDto(user.getExternalId(), user.getUsername(), token, tokenExpiresAt);
 
     return userJwt;
   }
