@@ -15,6 +15,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
@@ -44,9 +45,6 @@ public class UserEntity {
       joinColumns = @JoinColumn(name = "user_id"),
       inverseJoinColumns = @JoinColumn(name = "role_id"))
   private Set<RoleEntity> roles = new HashSet<>();
-
-  @Column(name = "is_paid_user", nullable = false)
-  private boolean isPaidUser;
 
   @Column(name = "is_registered", nullable = false)
   private boolean isRegistered;
@@ -132,15 +130,6 @@ public class UserEntity {
     return this;
   }
 
-  public boolean isPaidUser() {
-    return isPaidUser;
-  }
-
-  public UserEntity setPaidUser(boolean isPaidUser) {
-    this.isPaidUser = isPaidUser;
-    return this;
-  }
-
   public Instant getCreatedAt() {
     return createdAt;
   }
@@ -184,5 +173,20 @@ public class UserEntity {
   public UserEntity setRegistrationLockedOn(Instant registrationLockedOn) {
     this.registrationLockedOn = registrationLockedOn;
     return this;
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(externalId, username, email);
+  }
+
+  @Override
+  public boolean equals(Object obj) {
+    if (this == obj) return true;
+    if (!(obj instanceof UserEntity)) return false;
+    UserEntity other = (UserEntity) obj;
+    return Objects.equals(externalId, other.externalId)
+        && Objects.equals(username, other.username)
+        && Objects.equals(email, other.email);
   }
 }

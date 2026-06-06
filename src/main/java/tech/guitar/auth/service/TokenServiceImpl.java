@@ -33,7 +33,6 @@ public class TokenServiceImpl implements TokenService {
     return Jwts.builder()
         .setSubject(user.getId().toString())
         .claim("role", user.getRole())
-        .claim("isPaidUser", user.isPaidUser())
         .setIssuedAt(new Date())
         .setExpiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
         .signWith(key, SignatureAlgorithm.HS512)

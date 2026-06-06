@@ -15,8 +15,6 @@ import tech.guitar.auth.repository.PasswordRepository;
 
 @Service
 public class PasswordServiceImpl implements PasswordService {
-  private static final String PASSWORD_UPDATED_SUCCESS_MESSAGE = "Password updated successfully.";
-
   private PasswordRepository passwordRepository;
   private PasswordEncoder passwordEncoder;
 

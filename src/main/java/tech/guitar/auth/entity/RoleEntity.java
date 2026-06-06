@@ -11,6 +11,7 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.Set;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -32,13 +33,20 @@ public class RoleEntity {
       name = "role_entitlement",
       joinColumns = @JoinColumn(name = "role_id"),
       inverseJoinColumns = @JoinColumn(name = "entitlement_id"))
-  private Set<EntitlementEntity> entitlements;
+  private Set<EntitlementEntity> entitlements = new HashSet<>();
 
   @CreationTimestamp
   @Column(name = "created_at", nullable = false, updatable = false)
   private Instant createdAt;
 
   public RoleEntity() {}
+
+  public RoleEntity(Long id, String name, String description, Set<EntitlementEntity> entitlements) {
+    this.id = id;
+    this.name = name;
+    this.description = description;
+    this.entitlements = entitlements;
+  }
 
   public void addEntitlement(EntitlementEntity entitlement) {
     this.entitlements.add(entitlement);

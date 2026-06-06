@@ -3,6 +3,7 @@ package tech.guitar.auth.repository;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import tech.guitar.auth.entity.UserEntity;
 
@@ -17,4 +18,11 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
   Optional<UserEntity> findByEmail(String email);
 
   Optional<UserEntity> findByExternalId(UUID externalId);
+
+  @Query(
+      "SELECT u FROM UserEntity u "
+          + "LEFT JOIN FETCH u.roles r "
+          + "LEFT JOIN FETCH r.entitlements "
+          + "WHERE u.username = :username")
+  Optional<UserEntity> findByUsernameWithSecurityGraph(String username);
 }

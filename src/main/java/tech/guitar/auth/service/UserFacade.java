@@ -2,22 +2,20 @@ package tech.guitar.auth.service;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Optional;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import tech.guitar.auth.domain.Password;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.dto.RegistrationDto;
-import tech.guitar.auth.entity.UserEntity;
+import tech.guitar.auth.dto.UpdateUserDto;
+import tech.guitar.auth.dto.UpdatedUserResponseDto;
 import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.GuitarTechApiMessage;
 import tech.guitar.auth.exception.InvalidPasswordException;
 import tech.guitar.auth.exception.UsernameExistsException;
-import tech.guitar.auth.mapper.UserMapper;
-import tech.guitar.auth.repository.PasswordRepository;
 
 @Component
 public class UserFacade {
@@ -26,42 +24,36 @@ public class UserFacade {
   private static final String REGISTRATION_LOCKED = "Registration locked.";
   private static final int MAX_CODES_SENT = 5;
   private static Duration REGISTRATION_LOCK_DURATION = Duration.ofHours(1);
-  private static final String PASSWORD_UPDATED_SUCCESS_MESSAGE = "Password updated successfully.";
-  private static final String ACCESS_DENIED_EXCEPTION_MESSAGE =
-      "Cannot update passwords for other users.";
 
   private final EmailService emailService;
   private final VerificationService verificationService;
   private final UserService userService;
   private final PasswordService passwordService;
 
-  private PasswordRepository passwordRepository;
-
-  private PasswordEncoder passwordEncoder;
-
   public UserFacade(
       EmailService emailService,
       VerificationService verificationService,
       UserService userService,
-      PasswordService passwordService,
-      PasswordRepository passwordRepository,
-      PasswordEncoder passwordEncoder) {
+      PasswordService passwordService) {
     this.emailService = emailService;
     this.verificationService = verificationService;
     this.userService = userService;
     this.passwordService = passwordService;
-    this.passwordRepository = passwordRepository;
-    this.passwordEncoder = passwordEncoder;
   }
 
   public GuitarTechApiMessage initiateRegistration(RegistrationDto dto) {
-    Optional<UserEntity> userOptional = userService.getUserByEmailAddress(dto.email());
+    // 1. check user is already saved by email address
+    User existingUser = userService.getUserByEmailAddress(dto.email());
     GuitarTechApiMessage apiMessage = new GuitarTechApiMessage(null, null);
-    User user = null;
+    User unregisteredUser =
+        User.builder()
+            .username(dto.username())
+            .email(dto.email())
+            .externalId(UUID.randomUUID())
+            .isRegistered(false)
+            .build();
 
-    if (userOptional.isPresent()) {
-      UserEntity userEntity = userOptional.get();
-      User existingUser = UserMapper.toDomain(userEntity);
+    if (existingUser != null) {
       checkUserNotAlreadyRegistered(existingUser, dto);
       boolean isUserLocked = false;
       if (existingUser.getRegistrationLockedOn() != null) {
@@ -89,23 +81,25 @@ public class UserFacade {
       if (codesCount == 0) {
         userService.deleteUser(existingUser);
         passwordService.deletePasswordByUser(existingUser);
-        user = userService.saveUnregisteredUser(dto);
-        Password password = new Password().setPassword(dto.password()).setUser(user);
+        User unregisteredUserWithId = userService.saveUnregisteredUser(unregisteredUser);
+        Password password =
+            new Password().setPassword(dto.password()).setUser(unregisteredUserWithId);
         passwordService.savePassword(password);
       } else {
-        user = existingUser;
+        unregisteredUser = existingUser;
       }
 
     } else {
-      user = userService.saveUnregisteredUser(dto);
-      Password password = new Password().setPassword(dto.password()).setUser(user);
+      User unregisteredUserWithId = userService.saveUnregisteredUser(unregisteredUser);
+      Password password =
+          new Password().setPassword(dto.password()).setUser(unregisteredUserWithId);
       passwordService.savePassword(password);
     }
 
-    verificationService.invalidateUnexpiredCodes(user.getEmail());
+    verificationService.invalidateUnexpiredCodes(dto.email());
     String verificationCode = verificationService.generateCode();
-    verificationService.saveVerificationCode(verificationCode, user.getEmail());
-    apiMessage = emailService.sendVerificationCode(verificationCode, user.getEmail());
+    verificationService.saveVerificationCode(verificationCode, dto.email());
+    apiMessage = emailService.sendVerificationCode(verificationCode, dto.email());
 
     return apiMessage;
   }
@@ -116,6 +110,20 @@ public class UserFacade {
     }
 
     return true;
+  }
+
+  public UpdatedUserResponseDto updateUsername(Authentication authentication, UpdateUserDto dto) {
+    if (userService.checkUsernameExists(dto.username())) {
+      throw new UsernameExistsException(dto.username());
+    }
+
+    Long authenticatedUserId = Long.parseLong(authentication.getName());
+    User existingUser = userService.getUserById(authenticatedUserId);
+    existingUser.withNewUsername(dto.username());
+
+    User updatedUser = userService.updateUsername(existingUser);
+
+    return new UpdatedUserResponseDto(updatedUser.getUsername(), updatedUser.getEmail());
   }
 
   private void checkUserNotAlreadyRegistered(User user, RegistrationDto dto) {
