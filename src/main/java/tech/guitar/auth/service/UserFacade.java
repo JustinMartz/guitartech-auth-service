@@ -14,7 +14,6 @@ import tech.guitar.auth.dto.UpdateUserDto;
 import tech.guitar.auth.dto.UpdatedUserResponseDto;
 import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.GuitarTechApiMessage;
-import tech.guitar.auth.exception.InvalidPasswordException;
 import tech.guitar.auth.exception.UsernameExistsException;
 
 @Component
@@ -138,16 +137,9 @@ public class UserFacade {
     }
   }
 
-  public void updatePassword(
-      String userIdString, Authentication authentication, PasswordDto newPassword) {
-    Long toUserId = Long.parseLong(userIdString);
-    Long fromUserId = Long.parseLong(authentication.getName());
-
-    if (toUserId != fromUserId) {
-      throw new InvalidPasswordException();
-    }
-
-    passwordService.updatePassword(toUserId, newPassword);
+  public void updatePassword(Authentication authentication, PasswordDto newPassword) {
+    Long userId = Long.parseLong(authentication.getName());
+    passwordService.updatePassword(userId, newPassword);
 
     return;
   }

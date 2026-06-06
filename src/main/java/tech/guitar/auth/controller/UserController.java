@@ -44,12 +44,11 @@ public class UserController {
     return ResponseEntity.status(HttpStatus.OK).body(updatedUser);
   }
 
-  @PutMapping("/{userId}/password")
+  @PutMapping("/me/password")
   public ResponseEntity<GuitarTechApiMessage> updatePassword(
       @Valid @RequestBody PasswordDto passwordDto,
-      Authentication authentication,
-      @PathVariable String userId) {
-    userFacade.updatePassword(userId, authentication, passwordDto);
+      Authentication authentication) {
+    userFacade.updatePassword(authentication, passwordDto);
 
     return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
   }
