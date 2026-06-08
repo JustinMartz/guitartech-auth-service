@@ -27,7 +27,6 @@ import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.VerificationCodeDto;
 import tech.guitar.auth.entity.PasswordEntity;
 import tech.guitar.auth.entity.UserEntity;
-import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.repository.PasswordRepository;
 import tech.guitar.auth.repository.UserRepository;
 
@@ -68,7 +67,6 @@ public class TokenControllerTest extends AbstractIntegrationTest {
             .setUsername(USERNAME)
             .setEmail(EMAIL)
             .setExternalId(UUID.randomUUID())
-            .setRole(Role.PLAYER)
             .setRegistered(true);
     UserEntity savedUserEntity = userRepository.save(existingUserEntity);
 

@@ -21,6 +21,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import tech.guitar.auth.domain.VerificationCode;
 import tech.guitar.auth.entity.EmailVerificationCodeEntity;
 import tech.guitar.auth.repository.VerificationRepository;
 
@@ -143,13 +145,14 @@ public class VerificationServiceTest {
             .setCode(validCode)
             .setUserEmail(EMAIL)
             .setExpiresAt(Instant.now().plus(Duration.ofMinutes(1)));
+    VerificationCode verificationCode = new VerificationCode(validCode, EMAIL);
     Optional<EmailVerificationCodeEntity> codeOptional = Optional.of(codeEntity);
 
     when(mockVerificationRepository.findByCode(eq(validCode.toUpperCase())))
         .thenReturn(codeOptional);
 
     // Act
-    boolean isCodeValid = verificationService.validateCode(validCode);
+    boolean isCodeValid = verificationService.validateCode(verificationCode);
 
     // Assert
     assertTrue(isCodeValid);
@@ -162,6 +165,7 @@ public class VerificationServiceTest {
   void validateCodeShouldReturnFalseIfInvalidCode() {
     // Arrange
     String invalidCode = UUID.randomUUID().toString();
+    VerificationCode verificationCode = new VerificationCode(invalidCode);
     EmailVerificationCodeEntity codeEntity =
         new EmailVerificationCodeEntity()
             .setCode(UUID.randomUUID().toString())
@@ -174,7 +178,7 @@ public class VerificationServiceTest {
         .thenReturn(codeOptional);
 
     // Act
-    boolean isCodeValid = verificationService.validateCode(invalidCode);
+    boolean isCodeValid = verificationService.validateCode(verificationCode);
 
     // Assert
     assertFalse(isCodeValid);
@@ -187,6 +191,7 @@ public class VerificationServiceTest {
   void getEmailAddressByCodeShouldReturnEmail() {
     // Arrange
     String code = UUID.randomUUID().toString();
+    VerificationCode verificationCode = new VerificationCode(code);
     EmailVerificationCodeEntity codeEntity =
         new EmailVerificationCodeEntity()
             .setCode(code)
@@ -197,7 +202,7 @@ public class VerificationServiceTest {
     when(mockVerificationRepository.findByCode(eq(code))).thenReturn(codeOptional);
 
     // Act
-    String emailAddress = verificationService.getEmailAddressByCode(code);
+    String emailAddress = verificationService.getEmailAddressByCode(verificationCode);
 
     // Assert
     assertNotNull(emailAddress);
@@ -211,11 +216,12 @@ public class VerificationServiceTest {
   void getEmailAddressByCodeShouldReturnNullWhenNoCode() {
     // Arrange
     String code = UUID.randomUUID().toString();
+    VerificationCode verificationCode = new VerificationCode(code);
 
     when(mockVerificationRepository.findByCode(eq(code))).thenReturn(Optional.empty());
 
     // Act
-    String emailAddress = verificationService.getEmailAddressByCode(code);
+    String emailAddress = verificationService.getEmailAddressByCode(verificationCode);
 
     // Assert
     assertNull(emailAddress);

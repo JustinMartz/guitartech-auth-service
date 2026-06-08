@@ -19,4 +19,9 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
 
   @EntityGraph(attributePaths = {"roles", "roles.entitlements"})
   Optional<UserEntity> findByUsername(String username);
+
+
+// @EntityGraph(attributePaths = {"roles", "roles.entitlements"})
+// Optional<UserEntity> findWithRolesAndEntitlementsByUsername(String username);
+
 }

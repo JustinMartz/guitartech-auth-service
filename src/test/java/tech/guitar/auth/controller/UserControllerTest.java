@@ -23,12 +23,10 @@ import tech.guitar.auth.AbstractIntegrationTest;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.dto.RegistrationDto;
-import tech.guitar.auth.dto.UpdateRoleDto;
 import tech.guitar.auth.dto.UpdateUserDto;
 import tech.guitar.auth.dto.UserJwtDto;
 import tech.guitar.auth.entity.PasswordEntity;
 import tech.guitar.auth.entity.UserEntity;
-import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.repository.PasswordRepository;
 import tech.guitar.auth.repository.UserRepository;
@@ -40,7 +38,7 @@ import tech.guitar.auth.service.TokenService;
 public class UserControllerTest extends AbstractIntegrationTest {
   private static final String BASE_URL = "http://localhost:";
   private static final String USERS_PATH = "/users";
-  private static final String PASSWORD_PATH = "/password";
+  private static final String PASSWORD_PATH = "/me/password";
   private static final String VERIFICATIONS_PATH = "/verifications";
 
   private static final String EXISTING_USERNAME = "gary";
@@ -88,7 +86,6 @@ public class UserControllerTest extends AbstractIntegrationTest {
             .setUsername(EXISTING_USERNAME)
             .setEmail(EXISTING_EMAIL)
             .setExternalId(UUID.randomUUID())
-            .setRole(Role.PLAYER)
             .setRegistered(true);
     UserEntity savedUserEntity = userRepository.save(existingUserEntity);
 
@@ -259,7 +256,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
     // Act & Assert
     restClient
         .put()
-        .uri(BASE_URL + port + USERS_PATH)
+        .uri(BASE_URL + port + USERS_PATH + "/me/username")
         .contentType(MediaType.APPLICATION_JSON)
         .header("Authorization", "Bearer " + registrationResponse.token())
         .body(updateUserDto)
@@ -279,7 +276,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
     // Act & Assert
     restClient
         .put()
-        .uri(BASE_URL + port + USERS_PATH)
+        .uri(BASE_URL + port + USERS_PATH + "/me/username")
         .contentType(MediaType.APPLICATION_JSON)
         .header("Authorization", "Bearer " + registrationResponse.token())
         .body(updateUserDto)
@@ -306,14 +303,13 @@ public class UserControllerTest extends AbstractIntegrationTest {
             .setUsername(NEW_USERNAME)
             .setEmail(NEW_EMAIL)
             .setExternalId(UUID.randomUUID())
-            .setRole(Role.PLAYER)
             .setRegistered(true);
     userRepository.save(existingUserEntity);
 
     // Act & Assert
     restClient
         .put()
-        .uri(BASE_URL + port + USERS_PATH)
+        .uri(BASE_URL + port + USERS_PATH + "/me/username")
         .contentType(MediaType.APPLICATION_JSON)
         .header("Authorization", "Bearer " + registrationResponse.token())
         .body(updateUserDto)
@@ -332,146 +328,6 @@ public class UserControllerTest extends AbstractIntegrationTest {
   }
 
   @Test
-  @DisplayName("updateRole() updates successfully when calling user has ADMIN role")
-  void updateRoleSuccessfulWhenCallingUserIsAdmin(@Autowired RestTestClient restClient) {
-    // Arrange
-    UpdateRoleDto dto = new UpdateRoleDto(Role.ADMIN.getValue());
-    UserEntity adminUserEntity =
-        new UserEntity()
-            .setExternalId(UUID.randomUUID())
-            .setUsername(NEW_USERNAME)
-            .setEmail(NEW_EMAIL)
-            .setRole(Role.ADMIN)
-            .setRegistered(true);
-    UserEntity savedAdminEntity = userRepository.save(adminUserEntity);
-    User adminUser = UserMapper.toDomain(savedAdminEntity);
-
-    Long userId = userRepository.findByUsername(EXISTING_USERNAME).get().getId();
-
-    String adminToken = tokenService.generateToken(adminUser);
-
-    // Act & Assert
-
-    restClient
-        .put()
-        .uri(BASE_URL + port + USERS_PATH + "/" + userId + "/role")
-        .contentType(MediaType.APPLICATION_JSON)
-        .header("Authorization", "Bearer " + adminToken)
-        .body(dto)
-        .exchange()
-        .expectStatus()
-        .isOk()
-        .expectBody()
-        .json(
-            "{\"message\":\""
-                + ROLE_UPDATE_SUCCESSFUL_MESSAGE
-                + "\", \"httpStatus\":"
-                + HttpStatus.OK.value()
-                + "}");
-  }
-
-  @Test
-  @DisplayName("updateRole() throws when calling user does not have ADMIN role")
-  void updateRoleThrowsWhenCallingUserIsNotAdmin(@Autowired RestTestClient restClient) {
-    // Arrange
-    UpdateRoleDto dto = new UpdateRoleDto(Role.ADMIN.getValue());
-    Long userId = userRepository.findByUsername(EXISTING_USERNAME).get().getId();
-
-    // Act & Assert
-    restClient
-        .put()
-        .uri(BASE_URL + port + USERS_PATH + "/" + userId + "/role")
-        .contentType(MediaType.APPLICATION_JSON)
-        .header("Authorization", "Bearer " + registrationResponse.token())
-        .body(dto)
-        .exchange()
-        .expectStatus()
-        .isForbidden()
-        .expectBody()
-        .json(
-            "{\"message\":\""
-                + UPDATE_ROLES_MESSAGE
-                + "\", \"httpStatus\":"
-                + HttpStatus.FORBIDDEN.value()
-                + "}");
-  }
-
-  @Test
-  @DisplayName("updateRole() throws when DTO is not ADMIN or PLAYER")
-  void updateRoleThrowsWhenInvalidDto(@Autowired RestTestClient restClient) {
-    // Arrange
-    UpdateRoleDto dto = new UpdateRoleDto("NOT_A_ROLE");
-
-    // Act & Assert
-    restClient
-        .put()
-        .uri(BASE_URL + port + USERS_PATH + "/" + 1 + "/role")
-        .contentType(MediaType.APPLICATION_JSON)
-        .header("Authorization", "Bearer " + registrationResponse.token())
-        .body(dto)
-        .exchange()
-        .expectStatus()
-        .isBadRequest()
-        .expectBody()
-        .json(
-            "{\"message\":\""
-                + INVALID_ROLE_MESSAGE
-                + "\", \"httpStatus\":"
-                + HttpStatus.BAD_REQUEST.value()
-                + "}");
-  }
-
-  @Test
-  @DisplayName("updateRole() throws when not authenticated")
-  void updateRoleThrowsWhenNotAuthenticated(@Autowired RestTestClient restClient) {
-    // Arrange
-    UpdateRoleDto dto = new UpdateRoleDto(Role.ADMIN.getValue());
-
-    // Act & Assert
-    restClient
-        .put()
-        .uri(BASE_URL + port + USERS_PATH + "/" + 1 + "/role")
-        .contentType(MediaType.APPLICATION_JSON)
-        .header("Authorization", "Bearer " + "NO_TOKEN")
-        .body(dto)
-        .exchange()
-        .expectStatus()
-        .isUnauthorized()
-        .expectBody()
-        .json(
-            "{\"message\":\""
-                + NO_AUTH_MESSAGE
-                + "\", \"httpStatus\":"
-                + HttpStatus.UNAUTHORIZED.value()
-                + "}");
-  }
-
-  @Test
-  @DisplayName("updateRole() should throw when given null DTO")
-  void updateRoleShouldThrowWhenDtoIsNull(@Autowired RestTestClient restClient) {
-    // Arrange
-    UpdateRoleDto dto = new UpdateRoleDto(null);
-
-    // Act & Assert
-    restClient
-        .put()
-        .uri(BASE_URL + port + USERS_PATH + "/" + UUID.randomUUID() + "/role")
-        .contentType(MediaType.APPLICATION_JSON)
-        .header("Authorization", "Bearer " + registrationResponse.token())
-        .body(dto)
-        .exchange()
-        .expectStatus()
-        .isBadRequest()
-        .expectBody()
-        .json(
-            "{\"message\":\""
-                + EMPTY_ROLE_MESSAGE
-                + "\", \"httpStatus\":"
-                + HttpStatus.BAD_REQUEST.value()
-                + "}");
-  }
-
-  @Test
   @DisplayName("updatePassword() should return successfully when valid password given")
   void updatePasswordShouldReturn204WhenValidPassword(@Autowired RestTestClient restClient) {
     // Arrange
@@ -480,7 +336,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
     // Act & Assert
     restClient
         .put()
-        .uri(BASE_URL + port + USERS_PATH + "/" + registrationResponse.id() + PASSWORD_PATH)
+        .uri(BASE_URL + port + USERS_PATH + PASSWORD_PATH)
         .contentType(MediaType.APPLICATION_JSON)
         .header("Authorization", "Bearer " + registrationResponse.token())
         .body(dto)
@@ -494,12 +350,11 @@ public class UserControllerTest extends AbstractIntegrationTest {
   void updatePasswordShouldThrowWhenInvalidPassword(@Autowired RestTestClient restClient) {
     // Arrange
     PasswordDto dto = new PasswordDto(INVALID_PASSWORD);
-    String userId = "/" + Long.toString(registrationResponse.id());
 
     // Act & Assert
     restClient
         .put()
-        .uri(BASE_URL + port + USERS_PATH + userId + PASSWORD_PATH)
+        .uri(BASE_URL + port + USERS_PATH + PASSWORD_PATH)
         .contentType(MediaType.APPLICATION_JSON)
         .header("Authorization", "Bearer " + registrationResponse.token())
         .body(dto)

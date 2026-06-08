@@ -22,7 +22,6 @@ import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.entity.PasswordEntity;
 import tech.guitar.auth.entity.UserEntity;
-import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.repository.PasswordRepository;
 
@@ -46,12 +45,12 @@ public class PasswordServiceImplTest {
   void savePasswordShouldReturnPassword() {
     // Arrange
     User user =
-        new User()
-            .setUsername(VALID_USERNAME)
-            .setEmail(VALID_EMAIL)
-            .setExternalId(UUID.randomUUID())
-            .setRole(Role.PLAYER)
-            .setId(1L);
+        User.builder()
+            .username(VALID_USERNAME)
+            .email(VALID_EMAIL)
+            .externalId(UUID.randomUUID())
+            .id(1L)
+            .build();
     Password unsavedPassword = new Password().setPassword(VALID_PASSWORD).setUser(user);
     PasswordEntity savedPassword =
         new PasswordEntity()
@@ -83,13 +82,13 @@ public class PasswordServiceImplTest {
     // Arrange
     PasswordDto dto = new PasswordDto(NEW_PASSWORD);
     User user =
-        new User()
-            .setUsername(VALID_USERNAME)
-            .setEmail(VALID_EMAIL)
-            .setExternalId(UUID.randomUUID())
-            .setRole(Role.PLAYER)
-            .setId(1L);
-    Long userId = user.getId();
+        User.builder()
+            .username(VALID_USERNAME)
+            .email(VALID_EMAIL)
+            .externalId(UUID.randomUUID())
+            .id(1L)
+            .build();
+    UUID userId = user.getExternalId();
     PasswordEntity passwordEntity =
         new PasswordEntity()
             .setId(1L)
@@ -104,14 +103,14 @@ public class PasswordServiceImplTest {
             .setUser(UserMapper.toEntity(user))
             .setPasswordHash(NEW_PASSWORD_HASH);
 
-    when(mockPasswordRepository.findByUserId(eq(userId))).thenReturn(Optional.of(passwordEntity));
+    when(mockPasswordRepository.findByUserExternalId(eq(userId))).thenReturn(Optional.of(passwordEntity));
     when(mockPasswordRepository.save(any(PasswordEntity.class))).thenReturn(updatedPasswordEntity);
 
     // Act
     passwordService.updatePassword(userId, dto);
 
     // Assert
-    verify(mockPasswordRepository).findByUserId(eq(userId));
+    verify(mockPasswordRepository).findByUserExternalId(eq(userId));
     verify(mockPasswordEncoder).matches(any(String.class), any(String.class));
     verify(mockPasswordEncoder).encode(eq(dto.password()));
     verify(mockPasswordRepository)
@@ -123,12 +122,12 @@ public class PasswordServiceImplTest {
   void deletePasswordByUserShouldDeletePassword() {
     // Arrange
     User user =
-        new User()
-            .setUsername(VALID_USERNAME)
-            .setEmail(VALID_EMAIL)
-            .setExternalId(UUID.randomUUID())
-            .setRole(Role.PLAYER)
-            .setId(1L);
+        User.builder()
+            .username(VALID_USERNAME)
+            .email(VALID_EMAIL)
+            .externalId(UUID.randomUUID())
+            .id(1l)
+            .build();
 
     // Act
     passwordService.deletePasswordByUser(user);

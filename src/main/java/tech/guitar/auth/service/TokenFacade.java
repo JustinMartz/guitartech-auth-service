@@ -41,7 +41,7 @@ public class TokenFacade {
     }
 
     boolean passwordMatchesDto =
-        passwordService.checkPasswordMatchesDto(user.getId(), dto.password());
+        passwordService.checkPasswordMatchesDto(user.getExternalId(), dto.password());
 
     if (passwordMatchesDto == false) {
       throw new InvalidLoginException();
@@ -55,7 +55,7 @@ public class TokenFacade {
   }
 
   public UserJwtDto completeRegistration(VerificationCodeDto dto) {
-    VerificationCode code = VerificationCode.fromDto(dto);
+    VerificationCode code = new VerificationCode(dto.verificationCode());
     boolean isCodeValid = verificationService.validateCode(code);
 
     if (isCodeValid) {

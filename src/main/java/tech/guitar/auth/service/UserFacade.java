@@ -116,11 +116,11 @@ public class UserFacade {
       throw new UsernameExistsException(dto.username());
     }
 
-    Long authenticatedUserId = Long.parseLong(authentication.getName());
-    User existingUser = userService.getUserById(authenticatedUserId);
-    existingUser.withNewUsername(dto.username());
+    UUID authenticatedUserId = UUID.fromString(authentication.getName());
+    User existingUser = userService.getUserByExternalId(authenticatedUserId);
+    User existingUserNewPassword = existingUser.withNewUsername(dto.username());
 
-    User updatedUser = userService.updateUsername(existingUser);
+    User updatedUser = userService.updateUsername(existingUserNewPassword);
 
     return new UpdatedUserResponseDto(updatedUser.getUsername(), updatedUser.getEmail());
   }
@@ -138,8 +138,8 @@ public class UserFacade {
   }
 
   public void updatePassword(Authentication authentication, PasswordDto newPassword) {
-    Long userId = Long.parseLong(authentication.getName());
-    passwordService.updatePassword(userId, newPassword);
+    UUID externalId = UUID.fromString(authentication.getName());
+    passwordService.updatePassword(externalId, newPassword);
 
     return;
   }

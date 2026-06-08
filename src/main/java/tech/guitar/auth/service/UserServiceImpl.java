@@ -1,6 +1,8 @@
 package tech.guitar.auth.service;
 
 import java.util.Optional;
+import java.util.UUID;
+
 import org.springframework.stereotype.Service;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.entity.UserEntity;
@@ -40,8 +42,8 @@ public class UserServiceImpl implements UserService {
     }
   }
 
-  public User getUserById(Long userId) {
-    Optional<UserEntity> userOptional = userRepository.findById(userId);
+  public User getUserByExternalId(UUID externalId) {
+    Optional<UserEntity> userOptional = userRepository.findByExternalId(externalId);
 
     if (userOptional.isPresent()) {
       return UserMapper.toDomain(userOptional.get());
@@ -102,9 +104,4 @@ public class UserServiceImpl implements UserService {
     return UserMapper.toDomain(savedUserEntity);
   }
 
-  @Override
-  public User updateUserRoles(User user) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'updateUserRoles'");
-  }
 }

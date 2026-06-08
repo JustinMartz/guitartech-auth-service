@@ -1,5 +1,7 @@
 package tech.guitar.auth.service;
 
+import java.util.UUID;
+
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.UsernameExistsException;
@@ -9,7 +11,7 @@ public interface UserService {
 
   void deleteUser(User user);
 
-  User getUserById(Long userId);
+  User getUserByExternalId(UUID externalId);
 
   User getUserByUsername(String username);
 
@@ -18,8 +20,6 @@ public interface UserService {
   User saveUnregisteredUser(User user) throws UsernameExistsException, EmailExistsException;
 
   User updateUsername(User user);
-
-  User updateUserRoles(User user);
 
   User getUserByEmailAddress(String emailAddress);
 

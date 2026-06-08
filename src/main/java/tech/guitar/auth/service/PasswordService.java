@@ -1,5 +1,7 @@
 package tech.guitar.auth.service;
 
+import java.util.UUID;
+
 import tech.guitar.auth.domain.Password;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.PasswordDto;
@@ -9,7 +11,7 @@ public interface PasswordService {
 
   void deletePasswordByUser(User user);
 
-  boolean checkPasswordMatchesDto(Long userId, String password);
+  boolean checkPasswordMatchesDto(UUID userId, String password);
 
-  void updatePassword(Long userId, PasswordDto passwordDto);
+  void updatePassword(UUID userId, PasswordDto passwordDto);
 }
