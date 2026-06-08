@@ -68,6 +68,10 @@ public class TokenFacade {
       }
 
       if (user.isRegistered() == false) {
+        // Add PLAYER role
+        // 1. get PLAYER role
+        // 2. add to User
+        
         User registeredUser = userService.saveRegisteredUser(user);
         verificationService.invalidateUnexpiredCodes(userEmailAddress);
 

@@ -89,6 +89,11 @@ public class ExceptionAdvice {
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(message);
   }
 
+  public ResponseEntity<GuitarTechApiMessage> handleInvalidRoleException(InvalidRoleException e) {
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        .body(new GuitarTechApiMessage(e.getMessage(), HttpStatus.BAD_REQUEST));
+  }
+
   private String extractPropertyName(Throwable exception) {
     try {
       java.lang.reflect.Method method = exception.getClass().getMethod("getPropertyName");

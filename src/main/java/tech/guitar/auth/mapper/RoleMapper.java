@@ -8,6 +8,24 @@ import tech.guitar.auth.entity.EntitlementEntity;
 import tech.guitar.auth.entity.RoleEntity;
 
 public class RoleMapper {
+  public static Role toDomain(RoleEntity roleEntity) {
+    Set<Entitlement> domainEntitlements =
+        roleEntity.getEntitlements().stream()
+            .map(
+                entitlement ->
+                    new Entitlement(
+                        entitlement.getId(), entitlement.getName(), entitlement.getDescription()))
+            .collect(Collectors.toSet());
+    Role role =
+        new Role(
+            roleEntity.getId(),
+            roleEntity.getName(),
+            roleEntity.getDescription(),
+            domainEntitlements);
+
+    return role;
+  }
+
   public static Set<Role> toDomainSet(Set<RoleEntity> roleEntities) {
     Set<Role> domainRoles =
         roleEntities.stream()
