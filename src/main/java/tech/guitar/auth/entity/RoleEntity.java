@@ -12,6 +12,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -99,5 +100,18 @@ public class RoleEntity {
   public RoleEntity setCreatedAt(Instant createdAt) {
     this.createdAt = createdAt;
     return this;
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(name);
+  }
+
+  @Override
+  public boolean equals(Object obj) {
+    if (this == obj) return true;
+    if (!(obj instanceof RoleEntity)) return false;
+    RoleEntity other = (RoleEntity) obj;
+    return Objects.equals(name, other.name);
   }
 }

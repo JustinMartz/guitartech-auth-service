@@ -24,7 +24,7 @@ import tech.guitar.auth.entity.RoleEntity;
 
 @DataJpaTest
 @Testcontainers
-@DisplayName("Role repository")
+@DisplayName("RoleRepository")
 public class RoleRepositoryTest {
   private static final String PLAYER_ROLE_NAME = "PLAYER";
   private static final String PLAYER_ROLE_DESCRIPTION = "GuitarTech Player";
@@ -77,6 +77,7 @@ public class RoleRepositoryTest {
         new EntitlementEntity(1L, ENTITLEMENT_NAME, ENTITLEMENT_DESCRIPTION);
     RoleEntity roleEntity =
         new RoleEntity(null, PLAYER_ROLE_NAME, PLAYER_ROLE_DESCRIPTION, Set.of(entitlementEntity));
+
     // Act
     DataAccessException thrown =
         assertThrows(DataAccessException.class, () -> roleRepository.save(roleEntity));
