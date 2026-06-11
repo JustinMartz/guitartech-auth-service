@@ -2,7 +2,6 @@ package tech.guitar.auth.service;
 
 import java.util.Optional;
 import java.util.UUID;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import tech.guitar.auth.domain.Password;
@@ -44,7 +43,8 @@ public class PasswordServiceImpl implements PasswordService {
 
   @Override
   public boolean checkPasswordMatchesDto(UUID userId, String password) {
-    Optional<PasswordEntity> passwordEntityOptional = passwordRepository.findByUserExternalId(userId);
+    Optional<PasswordEntity> passwordEntityOptional =
+        passwordRepository.findByUserExternalId(userId);
 
     if (passwordEntityOptional.isPresent()) {
       PasswordEntity passwordEntity = passwordEntityOptional.get();
@@ -61,7 +61,8 @@ public class PasswordServiceImpl implements PasswordService {
 
   @Override
   public void updatePassword(UUID userId, PasswordDto newPassword) {
-    Optional<PasswordEntity> passwordEntityOptional = passwordRepository.findByUserExternalId(userId);
+    Optional<PasswordEntity> passwordEntityOptional =
+        passwordRepository.findByUserExternalId(userId);
 
     if (passwordEntityOptional.isPresent()) {
       PasswordEntity passwordEntity = passwordEntityOptional.get();

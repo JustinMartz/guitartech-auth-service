@@ -19,7 +19,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
 import tech.guitar.auth.domain.Role;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.domain.VerificationCode;
@@ -86,7 +85,8 @@ public class TokenFacadeTest {
     assertTrue(returnedUserJwtDto.tokenExpiresAt().isBefore(Instant.now()));
 
     verify(mockUserService).getUserByUsername(eq(dto.username()));
-    verify(mockPasswordService).checkPasswordMatchesDto(eq(user.getExternalId()), eq(dto.password()));
+    verify(mockPasswordService)
+        .checkPasswordMatchesDto(eq(user.getExternalId()), eq(dto.password()));
     verify(mockTokenService).generateToken(eq(user));
     verify(mockTokenService).getTokenExpirationInstant();
   }
@@ -183,12 +183,25 @@ public class TokenFacadeTest {
     // Arrange
     VerificationCodeDto dto = new VerificationCodeDto(GENERATED_CODE);
     VerificationCode verificationCode = new VerificationCode(dto.verificationCode());
-    User user = User.builder().id(1L).username(USERNAME).email(EMAIL).isRegistered(false).externalId(UUID.randomUUID()).build();
-    User savedRegisteredUser = User.builder().id(1L).username(USERNAME).email(EMAIL).isRegistered(true).externalId(user.getExternalId()).build();
+    User user =
+        User.builder()
+            .id(1L)
+            .username(USERNAME)
+            .email(EMAIL)
+            .isRegistered(false)
+            .externalId(UUID.randomUUID())
+            .build();
+    User savedRegisteredUser =
+        User.builder()
+            .id(1L)
+            .username(USERNAME)
+            .email(EMAIL)
+            .isRegistered(true)
+            .externalId(user.getExternalId())
+            .build();
     Role role = new Role(1L, "PLAYER", "GuitarTech Player", new HashSet<>());
     when(mockVerificationService.validateCode(verificationCode)).thenReturn(true);
-    when(mockVerificationService.getEmailAddressByCode(verificationCode))
-        .thenReturn(EMAIL);
+    when(mockVerificationService.getEmailAddressByCode(verificationCode)).thenReturn(EMAIL);
     when(mockUserService.getUserByEmailAddress(eq(EMAIL))).thenReturn(user);
     when(mockUserService.saveRegisteredUser(any(User.class))).thenReturn(savedRegisteredUser);
     when(mockRoleService.getRoleByName(eq(role.getName()))).thenReturn(role);
@@ -218,8 +231,7 @@ public class TokenFacadeTest {
     User nullUser = null;
 
     when(mockVerificationService.validateCode(eq(verificationCode))).thenReturn(true);
-    when(mockVerificationService.getEmailAddressByCode(eq(verificationCode)))
-        .thenReturn(EMAIL);
+    when(mockVerificationService.getEmailAddressByCode(eq(verificationCode))).thenReturn(EMAIL);
     when(mockUserService.getUserByEmailAddress(eq(EMAIL))).thenReturn(nullUser);
 
     // Act

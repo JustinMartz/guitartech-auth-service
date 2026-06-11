@@ -20,9 +20,9 @@ import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.repository.UserRepository;
 
-@DisplayName("UserService")
+@DisplayName("UserServiceImpl")
 @ExtendWith(MockitoExtension.class)
-public class UserServiceTest {
+public class UserServiceImplTest {
   private static final String EMAIL = "kurtloder@gmail.com";
   private static final String USERNAME = "k_unit";
   private static final String PASSWORD = "17#Password";
@@ -117,5 +117,20 @@ public class UserServiceTest {
     assertNotNull(user.getRegistrationLockedOn());
 
     verify(mockUserRepository).save(any(UserEntity.class));
+  }
+
+  @Test
+  @DisplayName("deleteUser() should delete User")
+  void deleteUser_shouldDelete_User() {
+    // Arrange
+    User user =
+        User.builder().email(EMAIL).username(USERNAME).id(1L).externalId(UUID.randomUUID()).build();
+
+    // Act
+    userService.deleteUser(user);
+
+    // Assert
+
+    verify(mockUserRepository).delete(any(UserEntity.class));
   }
 }

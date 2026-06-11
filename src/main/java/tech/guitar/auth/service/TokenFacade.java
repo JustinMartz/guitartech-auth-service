@@ -2,9 +2,7 @@ package tech.guitar.auth.service;
 
 import java.time.Instant;
 import java.util.Set;
-
 import org.springframework.stereotype.Component;
-
 import tech.guitar.auth.domain.Role;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.domain.VerificationCode;
@@ -29,7 +27,8 @@ public class TokenFacade {
       UserService userService,
       TokenService tokenService,
       PasswordService passwordService,
-      VerificationService verificationService, RoleService roleService) {
+      VerificationService verificationService,
+      RoleService roleService) {
     this.userService = userService;
     this.tokenService = tokenService;
     this.passwordService = passwordService;

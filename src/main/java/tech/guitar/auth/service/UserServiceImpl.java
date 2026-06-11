@@ -2,7 +2,6 @@ package tech.guitar.auth.service;
 
 import java.util.Optional;
 import java.util.UUID;
-
 import org.springframework.stereotype.Service;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.entity.UserEntity;
@@ -12,10 +11,6 @@ import tech.guitar.auth.repository.UserRepository;
 
 @Service
 public class UserServiceImpl implements UserService {
-  private static final String GRANTED_AUTHORITY_ROLE_ADMIN = "ROLE_ADMIN";
-  private static final String ACCESS_DENIED_EXCEPTION_MESSAGE = "Only admins can update roles.";
-  private static final String ROLE_UPDATED_SUCCESS_MESSAGE = "Role updated successfully.";
-
   private UserRepository userRepository;
 
   public UserServiceImpl(UserRepository userRepository) {
@@ -25,8 +20,6 @@ public class UserServiceImpl implements UserService {
   @Override
   public User saveUnregisteredUser(User user) {
     UserEntity unregisteredUserEntity = UserMapper.toEntity(user);
-    // TODO: move role assignment to when they get registered
-
     UserEntity savedUser = userRepository.save(unregisteredUserEntity);
 
     return UserMapper.toDomain(savedUser);
@@ -103,5 +96,4 @@ public class UserServiceImpl implements UserService {
 
     return UserMapper.toDomain(savedUserEntity);
   }
-
 }

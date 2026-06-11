@@ -10,7 +10,7 @@ public final class VerificationCode {
     this.code = code;
     this.destination = null;
   }
-  
+
   public VerificationCode(String code, String destination) {
     this.code = code;
     this.destination = destination;
@@ -31,13 +31,9 @@ public final class VerificationCode {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (!(obj instanceof VerificationCode))
-      return false;
+    if (this == obj) return true;
+    if (!(obj instanceof VerificationCode)) return false;
     VerificationCode other = (VerificationCode) obj;
     return Objects.equals(code, other.code) && Objects.equals(destination, other.destination);
   }
-
-
 }

@@ -41,7 +41,6 @@ public class UserFacade {
   }
 
   public GuitarTechApiMessage initiateRegistration(RegistrationDto dto) {
-    // 1. check user is already saved by email address
     User existingUser = userService.getUserByEmailAddress(dto.email());
     GuitarTechApiMessage apiMessage = new GuitarTechApiMessage(null, null);
     User unregisteredUser =

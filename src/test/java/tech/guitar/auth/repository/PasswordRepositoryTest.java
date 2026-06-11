@@ -86,10 +86,7 @@ public class PasswordRepositoryTest {
   void findByUserIdShouldReturnPassword() {
     // Arrange
     UserEntity userEntity =
-        new UserEntity()
-            .setEmail(EMAIL)
-            .setUsername(USERNAME)
-            .setExternalId(UUID.randomUUID());
+        new UserEntity().setEmail(EMAIL).setUsername(USERNAME).setExternalId(UUID.randomUUID());
     UserEntity savedUserEntity = userRepository.save(userEntity);
     UUID userId = savedUserEntity.getExternalId();
 

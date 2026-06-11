@@ -103,7 +103,8 @@ public class PasswordServiceImplTest {
             .setUser(UserMapper.toEntity(user))
             .setPasswordHash(NEW_PASSWORD_HASH);
 
-    when(mockPasswordRepository.findByUserExternalId(eq(userId))).thenReturn(Optional.of(passwordEntity));
+    when(mockPasswordRepository.findByUserExternalId(eq(userId)))
+        .thenReturn(Optional.of(passwordEntity));
     when(mockPasswordRepository.save(any(PasswordEntity.class))).thenReturn(updatedPasswordEntity);
 
     // Act

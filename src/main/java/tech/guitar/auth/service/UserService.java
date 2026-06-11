@@ -1,7 +1,6 @@
 package tech.guitar.auth.service;
 
 import java.util.UUID;
-
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.UsernameExistsException;
