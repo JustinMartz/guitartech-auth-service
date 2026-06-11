@@ -1,7 +1,11 @@
 package tech.guitar.auth.service;
 
 import java.time.Instant;
+import java.util.Set;
+
 import org.springframework.stereotype.Component;
+
+import tech.guitar.auth.domain.Role;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.domain.VerificationCode;
 import tech.guitar.auth.dto.LoginDto;
@@ -13,20 +17,24 @@ import tech.guitar.auth.mapper.UserMapper;
 
 @Component
 public class TokenFacade {
-  private UserService userService;
-  private TokenService tokenService;
-  private PasswordService passwordService;
-  private VerificationService verificationService;
+  private static final String DEFAULT_ROLE = "PLAYER";
+
+  private final UserService userService;
+  private final TokenService tokenService;
+  private final PasswordService passwordService;
+  private final VerificationService verificationService;
+  private final RoleService roleService;
 
   public TokenFacade(
       UserService userService,
       TokenService tokenService,
       PasswordService passwordService,
-      VerificationService verificationService) {
+      VerificationService verificationService, RoleService roleService) {
     this.userService = userService;
     this.tokenService = tokenService;
     this.passwordService = passwordService;
     this.verificationService = verificationService;
+    this.roleService = roleService;
   }
 
   public UserJwtDto login(LoginDto dto) {
@@ -68,10 +76,9 @@ public class TokenFacade {
       }
 
       if (user.isRegistered() == false) {
-        // Add PLAYER role
-        // 1. get PLAYER role
-        // 2. add to User
-        
+        Role defaultRole = roleService.getRoleByName(DEFAULT_ROLE);
+        user.withAssignedRoles(Set.of(defaultRole));
+
         User registeredUser = userService.saveRegisteredUser(user);
         verificationService.invalidateUnexpiredCodes(userEmailAddress);
 

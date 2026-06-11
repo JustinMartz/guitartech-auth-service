@@ -11,7 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
-import java.util.Optional;
+import java.util.HashSet;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,6 +19,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import tech.guitar.auth.domain.Role;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.domain.VerificationCode;
 import tech.guitar.auth.dto.LoginDto;
@@ -49,6 +51,7 @@ public class TokenFacadeTest {
   @Mock private TokenService mockTokenService;
   @Mock private PasswordService mockPasswordService;
   @Mock private VerificationService mockVerificationService;
+  @Mock private RoleService mockRoleService;
 
   @InjectMocks private TokenFacade tokenFacade;
 
@@ -182,11 +185,13 @@ public class TokenFacadeTest {
     VerificationCode verificationCode = new VerificationCode(dto.verificationCode());
     User user = User.builder().id(1L).username(USERNAME).email(EMAIL).isRegistered(false).externalId(UUID.randomUUID()).build();
     User savedRegisteredUser = User.builder().id(1L).username(USERNAME).email(EMAIL).isRegistered(true).externalId(user.getExternalId()).build();
+    Role role = new Role(1L, "PLAYER", "GuitarTech Player", new HashSet<>());
     when(mockVerificationService.validateCode(verificationCode)).thenReturn(true);
     when(mockVerificationService.getEmailAddressByCode(verificationCode))
         .thenReturn(EMAIL);
     when(mockUserService.getUserByEmailAddress(eq(EMAIL))).thenReturn(user);
     when(mockUserService.saveRegisteredUser(any(User.class))).thenReturn(savedRegisteredUser);
+    when(mockRoleService.getRoleByName(eq(role.getName()))).thenReturn(role);
 
     // Act
     UserJwtDto userJwtDto = tokenFacade.completeRegistration(dto);
@@ -201,6 +206,7 @@ public class TokenFacadeTest {
     verify(mockVerificationService).invalidateUnexpiredCodes(eq(EMAIL));
     verify(mockTokenService).generateToken(any());
     verify(mockTokenService).getTokenExpirationInstant();
+    verify(mockRoleService).getRoleByName(eq(role.getName()));
   }
 
   @Test

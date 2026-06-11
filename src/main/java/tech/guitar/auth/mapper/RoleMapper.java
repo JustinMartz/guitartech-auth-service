@@ -1,5 +1,6 @@
 package tech.guitar.auth.mapper;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 import tech.guitar.auth.domain.Entitlement;
@@ -9,13 +10,19 @@ import tech.guitar.auth.entity.RoleEntity;
 
 public class RoleMapper {
   public static Role toDomain(RoleEntity roleEntity) {
-    Set<Entitlement> domainEntitlements =
-        roleEntity.getEntitlements().stream()
-            .map(
-                entitlement ->
-                    new Entitlement(
-                        entitlement.getId(), entitlement.getName(), entitlement.getDescription()))
-            .collect(Collectors.toSet());
+    Set<Entitlement> domainEntitlements;
+    if (roleEntity.getEntitlements() == null) {
+      domainEntitlements = Set.of();
+    } else {
+      domainEntitlements =
+          roleEntity.getEntitlements().stream()
+              .map(
+                  entitlement ->
+                      new Entitlement(
+                          entitlement.getId(), entitlement.getName(), entitlement.getDescription()))
+              .collect(Collectors.toSet());
+    }
+
     Role role =
         new Role(
             roleEntity.getId(),

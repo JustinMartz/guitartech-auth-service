@@ -26,8 +26,10 @@ import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.VerificationCodeDto;
 import tech.guitar.auth.entity.PasswordEntity;
+import tech.guitar.auth.entity.RoleEntity;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.repository.PasswordRepository;
+import tech.guitar.auth.repository.RoleRepository;
 import tech.guitar.auth.repository.UserRepository;
 
 @DisplayName("TokenController")
@@ -57,6 +59,7 @@ public class TokenControllerTest extends AbstractIntegrationTest {
   @Autowired private UserRepository userRepository;
   @Autowired private PasswordRepository passwordRepository;
   @Autowired private PasswordEncoder passwordEncoder;
+  @Autowired private RoleRepository roleRepository;
 
   @LocalServerPort int port;
 
@@ -74,12 +77,16 @@ public class TokenControllerTest extends AbstractIntegrationTest {
     PasswordEntity existingPasswordEntity =
         new PasswordEntity().setUser(savedUserEntity).setPasswordHash(passwordHash);
     passwordRepository.save(existingPasswordEntity);
+
+    RoleEntity defaultRole = new RoleEntity(null, "PLAYER", "GuitarTech Player", null);
+    roleRepository.save(defaultRole);
   }
 
   @AfterEach
   void tearDown() {
     passwordRepository.deleteAll();
     userRepository.deleteAll();
+    roleRepository.deleteAll();
   }
 
   @Test

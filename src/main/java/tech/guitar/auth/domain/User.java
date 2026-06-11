@@ -143,7 +143,6 @@ public class User {
     }
 
     public User build() {
-      // Put your domain validation invariants here!
       if (username == null || username.isBlank())
         throw new IllegalStateException("Username is mandatory");
       if (email == null || email.isBlank()) throw new IllegalStateException("Email is mandatory");
