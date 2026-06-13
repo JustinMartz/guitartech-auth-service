@@ -11,7 +11,7 @@ import java.util.Objects;
 import org.hibernate.annotations.CreationTimestamp;
 
 @Entity(name = "Entitlement")
-@Table(name = "Entitlement")
+@Table(name = "entitlement")
 public class EntitlementEntity {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)

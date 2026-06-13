@@ -68,7 +68,6 @@ public class UserControllerTest extends AbstractIntegrationTest {
   private static final String INVALID_PASSWORD_MESSAGE =
       "Password must contain at least one uppercase letter and one special character (!@#$%^&*),"
           + " and cannot have consecutive spaces.";
-  private static final String PASSWORD_UPDATED_MESSAGE = "Password updated successfully.";
 
   @LocalServerPort int port;
 
