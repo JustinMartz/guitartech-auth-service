@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.dto.RegistrationDto;
-import tech.guitar.auth.dto.UpdateUserDto;
+import tech.guitar.auth.dto.UpdateUsernameDto;
 import tech.guitar.auth.dto.UpdatedUserResponseDto;
 import tech.guitar.auth.exception.GuitarTechApiMessage;
 import tech.guitar.auth.service.UserFacade;
@@ -40,12 +40,13 @@ public class UserController {
   @PreAuthorize(USER_UPDATE_ENTITLEMENT)
   @PutMapping("/me/username")
   public ResponseEntity<UpdatedUserResponseDto> updateUsername(
-      @Valid @RequestBody UpdateUserDto dto, Authentication authentication) {
+      @Valid @RequestBody UpdateUsernameDto dto, Authentication authentication) {
     UpdatedUserResponseDto updatedUser = userFacade.updateUsername(authentication, dto);
 
     return ResponseEntity.status(HttpStatus.OK).body(updatedUser);
   }
 
+  @PreAuthorize(USER_UPDATE_ENTITLEMENT)
   @PutMapping("/me/password")
   public ResponseEntity<GuitarTechApiMessage> updatePassword(
       @Valid @RequestBody PasswordDto passwordDto, Authentication authentication) {

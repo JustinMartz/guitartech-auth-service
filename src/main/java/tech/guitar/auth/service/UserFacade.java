@@ -10,7 +10,7 @@ import tech.guitar.auth.domain.Password;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.dto.RegistrationDto;
-import tech.guitar.auth.dto.UpdateUserDto;
+import tech.guitar.auth.dto.UpdateUsernameDto;
 import tech.guitar.auth.dto.UpdatedUserResponseDto;
 import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.GuitarTechApiMessage;
@@ -110,7 +110,8 @@ public class UserFacade {
     return true;
   }
 
-  public UpdatedUserResponseDto updateUsername(Authentication authentication, UpdateUserDto dto) {
+  public UpdatedUserResponseDto updateUsername(
+      Authentication authentication, UpdateUsernameDto dto) {
     if (userService.checkUsernameExists(dto.username())) {
       throw new UsernameExistsException(dto.username());
     }

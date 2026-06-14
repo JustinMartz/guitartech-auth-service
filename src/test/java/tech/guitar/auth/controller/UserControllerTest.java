@@ -23,7 +23,7 @@ import tech.guitar.auth.AbstractIntegrationTest;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.dto.RegistrationDto;
-import tech.guitar.auth.dto.UpdateUserDto;
+import tech.guitar.auth.dto.UpdateUsernameDto;
 import tech.guitar.auth.dto.UserJwtDto;
 import tech.guitar.auth.entity.PasswordEntity;
 import tech.guitar.auth.entity.UserEntity;
@@ -250,7 +250,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
   @DisplayName("updateUsername() should update user when given valid username")
   void updateUsernameShouldUpdateUsernameWhenValidUsername(@Autowired RestTestClient restClient) {
     // Arrange
-    UpdateUserDto updateUserDto = new UpdateUserDto(NEW_USERNAME);
+    UpdateUsernameDto UpdateUsernameDto = new UpdateUsernameDto(NEW_USERNAME);
 
     // Act & Assert
     restClient
@@ -258,7 +258,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
         .uri(BASE_URL + port + USERS_PATH + "/me/username")
         .contentType(MediaType.APPLICATION_JSON)
         .header("Authorization", "Bearer " + registrationResponse.token())
-        .body(updateUserDto)
+        .body(UpdateUsernameDto)
         .exchange()
         .expectStatus()
         .isOk()
@@ -270,7 +270,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
   @DisplayName("updateUsername() should throw when username is invalid")
   void updateUsernameShouldThrowWhenInvalidUsername(@Autowired RestTestClient restClient) {
     // Arrange
-    UpdateUserDto updateUserDto = new UpdateUserDto(INVALID_USERNAME);
+    UpdateUsernameDto UpdateUsernameDto = new UpdateUsernameDto(INVALID_USERNAME);
 
     // Act & Assert
     restClient
@@ -278,7 +278,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
         .uri(BASE_URL + port + USERS_PATH + "/me/username")
         .contentType(MediaType.APPLICATION_JSON)
         .header("Authorization", "Bearer " + registrationResponse.token())
-        .body(updateUserDto)
+        .body(UpdateUsernameDto)
         .exchange()
         .expectStatus()
         .isBadRequest()
@@ -295,7 +295,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
   @DisplayName("updateUsername() should throw when username exists")
   void updateUsernameShouldThrowWhenUsernameExists(@Autowired RestTestClient restClient) {
     // Arrange
-    UpdateUserDto updateUserDto = new UpdateUserDto(NEW_USERNAME);
+    UpdateUsernameDto UpdateUsernameDto = new UpdateUsernameDto(NEW_USERNAME);
 
     UserEntity existingUserEntity =
         new UserEntity()
@@ -311,7 +311,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
         .uri(BASE_URL + port + USERS_PATH + "/me/username")
         .contentType(MediaType.APPLICATION_JSON)
         .header("Authorization", "Bearer " + registrationResponse.token())
-        .body(updateUserDto)
+        .body(UpdateUsernameDto)
         .exchange()
         .expectStatus()
         .isBadRequest()
