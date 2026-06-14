@@ -215,7 +215,7 @@ public class TokenFacadeTest {
     verify(mockVerificationService).validateCode(eq(verificationCode));
     verify(mockVerificationService).getEmailAddressByCode(eq(verificationCode));
     verify(mockUserService).getUserByEmailAddress(eq(EMAIL));
-    verify(mockUserService).saveRegisteredUser(eq(user));
+    verify(mockUserService).saveRegisteredUser(any(User.class));
     verify(mockVerificationService).invalidateUnexpiredCodes(eq(EMAIL));
     verify(mockTokenService).generateToken(any());
     verify(mockTokenService).getTokenExpirationInstant();

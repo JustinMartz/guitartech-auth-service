@@ -3,6 +3,7 @@ package tech.guitar.auth.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -25,10 +26,14 @@ import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.UpdateUsernameDto;
 import tech.guitar.auth.dto.UserJwtDto;
+import tech.guitar.auth.entity.EntitlementEntity;
 import tech.guitar.auth.entity.PasswordEntity;
+import tech.guitar.auth.entity.RoleEntity;
 import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.mapper.UserMapper;
+import tech.guitar.auth.repository.EntitlementRepository;
 import tech.guitar.auth.repository.PasswordRepository;
+import tech.guitar.auth.repository.RoleRepository;
 import tech.guitar.auth.repository.UserRepository;
 import tech.guitar.auth.service.TokenService;
 
@@ -39,7 +44,6 @@ public class UserControllerTest extends AbstractIntegrationTest {
   private static final String BASE_URL = "http://localhost:";
   private static final String USERS_PATH = "/users";
   private static final String PASSWORD_PATH = "/me/password";
-  private static final String VERIFICATIONS_PATH = "/verifications";
 
   private static final String EXISTING_USERNAME = "gary";
   private static final String EXISTING_PASSWORD = "Password#5000";
@@ -55,13 +59,6 @@ public class UserControllerTest extends AbstractIntegrationTest {
   private static final String INVALID_CHARACTERS_USERNAME = "/garytheslash/";
   private static final String INVALID_LENGTH_PASSWORD = "A$";
   private static final String INVALID_PASSWORD = "scoobertdoobert";
-
-  private static final String NO_AUTH_MESSAGE =
-      "Authentication required. Requests need a valid Authentication Bearer token.";
-  private static final String INVALID_ROLE_MESSAGE = "Please provide a valid role.";
-  private static final String UPDATE_ROLES_MESSAGE = "Only admins can update roles.";
-  private static final String ROLE_UPDATE_SUCCESSFUL_MESSAGE = "Role updated successfully.";
-  private static final String EMPTY_ROLE_MESSAGE = "'role' property cannot be empty.";
   private static final String VERIFICATION_CODE_SENT_MESSAGE = "Verification code sent via email.";
   private static final String INVALID_USERNAME_MESSAGE =
       "Username must be between 3 and 32 characters.";
@@ -75,17 +72,31 @@ public class UserControllerTest extends AbstractIntegrationTest {
 
   @Autowired private UserRepository userRepository;
   @Autowired private PasswordRepository passwordRepository;
+  @Autowired private RoleRepository roleRepository;
+  @Autowired private EntitlementRepository entitlementRepository;
   @Autowired private TokenService tokenService;
   @Autowired private PasswordEncoder passwordEncoder;
 
   @BeforeEach
   void setup() {
+    EntitlementEntity entitlementEntity =
+        new EntitlementEntity(
+            null,
+            "guitartech-auth-service.user.update",
+            "Allows a user to update username and email address.");
+    entitlementRepository.save(entitlementEntity);
+
+    RoleEntity roleEntity =
+        new RoleEntity(null, "PLAYER", "GuitarTech Player", Set.of(entitlementEntity));
+    roleRepository.save(roleEntity);
+
     UserEntity existingUserEntity =
         new UserEntity()
             .setUsername(EXISTING_USERNAME)
             .setEmail(EXISTING_EMAIL)
             .setExternalId(UUID.randomUUID())
-            .setRegistered(true);
+            .setRegistered(true)
+            .setRoles(Set.of(roleEntity));
     UserEntity savedUserEntity = userRepository.save(existingUserEntity);
 
     String passwordHash = passwordEncoder.encode(EXISTING_PASSWORD);
