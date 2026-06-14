@@ -33,12 +33,10 @@ public class UserEntity {
   @Column(name = "external_id", unique = true, nullable = false)
   private UUID externalId;
 
-  @NotBlank
-  @Column(unique = true, nullable = false)
+  @NotBlank @Column(unique = true, nullable = false)
   private String username;
 
-  @Email
-  @Column(unique = true, nullable = true)
+  @Email @Column(unique = true, nullable = true)
   private String email;
 
   @ManyToMany(fetch = FetchType.LAZY)
