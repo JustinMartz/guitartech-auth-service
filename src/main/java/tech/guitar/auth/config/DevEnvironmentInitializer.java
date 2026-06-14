@@ -20,12 +20,15 @@ import tech.guitar.auth.repository.UserRepository;
 @Component
 @Profile("dev")
 public class DevEnvironmentInitializer implements CommandLineRunner {
-  private static final String APP_GUITAR_CREATE_NAME = "app-service.guitar.create";
-  private static final String APP_GUITAR_CREATE_DESCRIPTION = "Create a guitar.";
-  private static final String AUTH_ROLE_CREATE_NAME = "auth-service.role.create";
-  private static final String AUTH_ROLE_CREATE_DESCRIPTION = "Create a role.";
-  private static final String AUTH_USER_UPDATE_NAME = "auth-service.user.update";
-  private static final String AUTH_USER_UPDATE_DESCRIPTION = "Update user information.";
+  private static final String APP_GUITAR_CREATE_NAME = "guitartech-app-service.guitar.create";
+  private static final String APP_GUITAR_CREATE_DESCRIPTION =
+      "Allows creation of a new GuitarTech guitar.";
+  private static final String AUTH_ROLE_CREATE_NAME = "guitartech-auth-service.role.create";
+  private static final String AUTH_ROLE_CREATE_DESCRIPTION =
+      "Allows creation of a new GuitarTech role.";
+  private static final String AUTH_USER_UPDATE_NAME = "guitartech-auth-service.user.update";
+  private static final String AUTH_USER_UPDATE_DESCRIPTION =
+      "Allows a user to update username and email address.";
   private static final String ADMIN_ROLE_NAME = "ADMIN";
   private static final String ADMIN_ROLE_DESCRIPTION = "GuitarTech Admin";
   private static final String PLAYER_ROLE_NAME = "PLAYER";

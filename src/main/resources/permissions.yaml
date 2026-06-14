@@ -8,3 +8,5 @@ entitlements:
     description: "Allows updating of a GuitarTech role."
   - name: "guitartech-auth-service.role.delete"
     description: "Allows deletion of a GuitarTech role."
+  - name: "guitartech-auth-service.user.update"
+    description: "Allows a user to update username and email address."

@@ -21,7 +21,8 @@ import tech.guitar.auth.service.UserFacade;
 @RestController
 @RequestMapping(value = "/users", produces = MediaType.APPLICATION_JSON_VALUE)
 public class UserController {
-  private static final String USER_UPDATE_ENTITLEMENT = "hasAuthority('auth-service.user.update')";
+  private static final String USER_UPDATE_ENTITLEMENT =
+      "hasAuthority('guitartech-auth-service.user.update')";
 
   private UserFacade userFacade;
 
