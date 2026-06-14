@@ -156,6 +156,52 @@ public class TokenControllerTest extends AbstractIntegrationTest {
   }
 
   @Test
+  @DisplayName("login() should return 400 when invalid property name")
+  void login_ShouldReturn_400WhenInvalidDto(@Autowired RestTestClient restClient) {
+    // Arrange
+    VerificationCodeDto dto = new VerificationCodeDto(INVALID_VERIFICATION_CODE);
+
+    // Act & Assert
+    restClient
+        .post()
+        .uri(BASE_URL + port + TOKENS_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(dto)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .json(
+            "{\"message\":\"Unknown property 'verification_code' in request"
+                + " body.\",\"httpStatus\":400}");
+  }
+
+  @Test
+  @DisplayName("login() should return 400 when invalid property type")
+  void login_ShouldReturn_400WhenInvalidDtoFormat(@Autowired RestTestClient restClient) {
+    // Arrange
+    String jsonPayload =
+        """
+        {
+          "username": "blag"
+          "email": "test@test.com"
+        }
+        """;
+
+    // Act & Assert
+    restClient
+        .post()
+        .uri(BASE_URL + port + TOKENS_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(jsonPayload)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .json("{\"message\":\"Invalid request body format.\",\"httpStatus\":400}");
+  }
+
+  @Test
   @DisplayName("completeRegistration() should return JWT when given valid DTO")
   void completeRegistrationWithValidDtoShouldReturnSuccessfully(
       @Autowired RestTestClient restClient) {

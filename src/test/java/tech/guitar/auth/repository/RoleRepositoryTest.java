@@ -67,6 +67,7 @@ public class RoleRepositoryTest {
     assertEquals(PLAYER_ROLE_DESCRIPTION, roleEntityOptional.get().getDescription());
     assertTrue(roleEntityOptional.get().getEntitlements().size() > 0);
     assertTrue(roleEntityOptional.get().getCreatedAt().isBefore(Instant.now()));
+    assertNotNull(roleEntityOptional.get().getId());
   }
 
   @Test

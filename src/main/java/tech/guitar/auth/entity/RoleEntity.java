@@ -49,57 +49,24 @@ public class RoleEntity {
     this.entitlements = entitlements;
   }
 
-  public void addEntitlement(EntitlementEntity entitlement) {
-    this.entitlements.add(entitlement);
-  }
-
-  public void removeEntitlement(EntitlementEntity entitlement) {
-    this.entitlements.remove(entitlement);
-  }
-
   public Long getId() {
     return id;
-  }
-
-  public RoleEntity setId(Long id) {
-    this.id = id;
-    return this;
   }
 
   public String getName() {
     return name;
   }
 
-  public RoleEntity setName(String name) {
-    this.name = name;
-    return this;
-  }
-
   public String getDescription() {
     return description;
-  }
-
-  public RoleEntity setDescription(String description) {
-    this.description = description;
-    return this;
   }
 
   public Set<EntitlementEntity> getEntitlements() {
     return entitlements;
   }
 
-  public RoleEntity setEntitlements(Set<EntitlementEntity> entitlements) {
-    this.entitlements = entitlements;
-    return this;
-  }
-
   public Instant getCreatedAt() {
     return createdAt;
-  }
-
-  public RoleEntity setCreatedAt(Instant createdAt) {
-    this.createdAt = createdAt;
-    return this;
   }
 
   @Override

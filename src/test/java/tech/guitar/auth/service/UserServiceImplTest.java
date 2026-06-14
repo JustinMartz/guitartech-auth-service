@@ -2,11 +2,15 @@ package tech.guitar.auth.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,7 +20,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.RegistrationDto;
+import tech.guitar.auth.entity.RoleEntity;
 import tech.guitar.auth.entity.UserEntity;
+import tech.guitar.auth.exception.UserNotFoundException;
 import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.repository.UserRepository;
 
@@ -132,5 +138,39 @@ public class UserServiceImplTest {
     // Assert
 
     verify(mockUserRepository).delete(any(UserEntity.class));
+  }
+
+  @Test
+  @DisplayName("getUserByExternalId() should return User when successful")
+  void getUserByExternalId_ShouldReturn_User() {
+    UUID externalId = UUID.randomUUID();
+    Set<RoleEntity> roles = Set.of();
+    UserEntity userEntity = new UserEntity(USERNAME, EMAIL, externalId, roles, true);
+
+    when(mockUserRepository.findByExternalId(eq(externalId))).thenReturn(Optional.of(userEntity));
+
+    // Act
+    User returnedUser = userService.getUserByExternalId(externalId);
+
+    // Assert
+    assertNotNull(returnedUser);
+    assertEquals(externalId, returnedUser.getExternalId());
+    assertEquals(USERNAME, returnedUser.getUsername());
+    assertEquals(EMAIL, returnedUser.getEmail());
+
+    verify(mockUserRepository).findByExternalId(eq(externalId));
+  }
+
+  @Test
+  @DisplayName("getUserByExternalId() should return UserNotFoundException when failed")
+  void getUserByExternalId_ShouldReturn_Exception() {
+    // Act
+    UserNotFoundException thrown =
+        assertThrows(
+            UserNotFoundException.class, () -> userService.getUserByExternalId(UUID.randomUUID()));
+
+    // Assert
+    assertNotNull(thrown);
+    assertEquals("User not found.", thrown.getMessage());
   }
 }
