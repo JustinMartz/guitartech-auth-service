@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -20,6 +21,7 @@ import tech.guitar.auth.service.UserFacade;
 @RestController
 @RequestMapping(value = "/users", produces = MediaType.APPLICATION_JSON_VALUE)
 public class UserController {
+  private static final String USER_UPDATE_ENTITLEMENT = "hasAuthority('auth-service.user.update')";
 
   private UserFacade userFacade;
 
@@ -35,6 +37,7 @@ public class UserController {
     return ResponseEntity.status(registrationStatus.getHttpStatus()).body(registrationStatus);
   }
 
+  @PreAuthorize(USER_UPDATE_ENTITLEMENT)
   @PutMapping("/me/username")
   public ResponseEntity<UpdatedUserResponseDto> updateUsername(
       @Valid @RequestBody UpdateUserDto dto, Authentication authentication) {

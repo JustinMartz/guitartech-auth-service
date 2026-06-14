@@ -20,10 +20,12 @@ import tech.guitar.auth.repository.UserRepository;
 @Component
 @Profile("dev")
 public class DevEnvironmentInitializer implements CommandLineRunner {
-  private static final String APP_GUITAR_CREATE_NAME = "app.guitar.create";
+  private static final String APP_GUITAR_CREATE_NAME = "app-service.guitar.create";
   private static final String APP_GUITAR_CREATE_DESCRIPTION = "Create a guitar.";
-  private static final String AUTH_ROLE_CREATE_NAME = "auth.role.create";
+  private static final String AUTH_ROLE_CREATE_NAME = "auth-service.role.create";
   private static final String AUTH_ROLE_CREATE_DESCRIPTION = "Create a role.";
+  private static final String AUTH_USER_UPDATE_NAME = "auth-service.user.update";
+  private static final String AUTH_USER_UPDATE_DESCRIPTION = "Update user information.";
   private static final String ADMIN_ROLE_NAME = "ADMIN";
   private static final String ADMIN_ROLE_DESCRIPTION = "GuitarTech Admin";
   private static final String PLAYER_ROLE_NAME = "PLAYER";
@@ -94,11 +96,14 @@ public class DevEnvironmentInitializer implements CommandLineRunner {
         new EntitlementEntity(null, APP_GUITAR_CREATE_NAME, APP_GUITAR_CREATE_DESCRIPTION);
     EntitlementEntity authEntitlementEntity =
         new EntitlementEntity(null, AUTH_ROLE_CREATE_NAME, AUTH_ROLE_CREATE_DESCRIPTION);
+    EntitlementEntity authUserUpdate =
+        new EntitlementEntity(null, AUTH_USER_UPDATE_NAME, AUTH_USER_UPDATE_DESCRIPTION);
 
-    return Set.of(appEntitlementEntity, authEntitlementEntity);
+    return Set.of(appEntitlementEntity, authEntitlementEntity, authUserUpdate);
   }
 
   private Set<RoleEntity> createRoles(Set<EntitlementEntity> entitlements) {
+    Set<String> playerEntitlements = Set.of(APP_GUITAR_CREATE_NAME, AUTH_USER_UPDATE_NAME);
     RoleEntity adminRoleEntity =
         new RoleEntity(null, ADMIN_ROLE_NAME, ADMIN_ROLE_DESCRIPTION, entitlements);
     RoleEntity playerRoleEntity =
@@ -107,7 +112,7 @@ public class DevEnvironmentInitializer implements CommandLineRunner {
             PLAYER_ROLE_NAME,
             PLAYER_ROLE_DESCRIPTION,
             entitlements.stream()
-                .filter(e -> PLAYER_ROLE_NAME.equals(e.getName()))
+                .filter(e -> playerEntitlements.contains(e.getName()))
                 .collect(Collectors.toSet()));
 
     return Set.of(adminRoleEntity, playerRoleEntity);
