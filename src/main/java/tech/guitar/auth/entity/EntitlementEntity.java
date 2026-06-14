@@ -39,36 +39,16 @@ public class EntitlementEntity {
     return id;
   }
 
-  public EntitlementEntity setId(Long id) {
-    this.id = id;
-    return this;
-  }
-
   public String getName() {
     return name;
-  }
-
-  public EntitlementEntity setName(String name) {
-    this.name = name;
-    return this;
   }
 
   public String getDescription() {
     return description;
   }
 
-  public EntitlementEntity setDescription(String description) {
-    this.description = description;
-    return this;
-  }
-
   public Instant getCreatedAt() {
     return createdAt;
-  }
-
-  public EntitlementEntity setCreatedAt(Instant createdAt) {
-    this.createdAt = createdAt;
-    return this;
   }
 
   @Override

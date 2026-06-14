@@ -1,8 +1,11 @@
 package tech.guitar.auth.repository;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,6 +51,7 @@ public class EntitlementRepositoryTest {
     // Arrange
     EntitlementEntity entitlementEntity =
         new EntitlementEntity(null, ENTITLEMENT_NAME, ENTITLEMENT_DESCRIPTION);
+    EntitlementEntity existingEntitlementEntity = entitlementRepository.findAll().get(0);
 
     // Act
     DataAccessException thrown =
@@ -56,5 +60,21 @@ public class EntitlementRepositoryTest {
 
     // Assert
     assertNotNull(thrown);
+    assertTrue(entitlementEntity.equals(existingEntitlementEntity));
+    assertFalse(entitlementEntity == existingEntitlementEntity);
+  }
+
+  @Test
+  void findByName_ShouldReturn_EntitlementOptional() {
+    // Act
+    Optional<EntitlementEntity> entitlementEntityOptional =
+        entitlementRepository.findByName(ENTITLEMENT_NAME);
+
+    // Assert
+    assertTrue(entitlementEntityOptional.isPresent());
+    assertNotNull(entitlementEntityOptional.get().getId());
+    assertNotNull(entitlementEntityOptional.get().getName());
+    assertNotNull(entitlementEntityOptional.get().getDescription());
+    assertNotNull(entitlementEntityOptional.get().getCreatedAt());
   }
 }

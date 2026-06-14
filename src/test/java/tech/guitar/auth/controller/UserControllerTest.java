@@ -5,8 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -258,6 +256,28 @@ public class UserControllerTest extends AbstractIntegrationTest {
   }
 
   @Test
+  @DisplayName("initiateRegistration() should return EmailExistsException as GuitarTechApiMessage")
+  void initiateRegistration_ShouldReturn_EmailExistsExceptionAsMessage(
+      @Autowired RestTestClient restClient) {
+    // Arrange
+    RegistrationDto dto = new RegistrationDto(NEW_USERNAME, EXISTING_PASSWORD, EXISTING_EMAIL);
+
+    // Act & Assert
+    restClient
+        .post()
+        .uri(BASE_URL + port + USERS_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(dto)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .json(
+            "{\"message\":\"Email address 'gary@google.com' already exists. Please choose a"
+                + " different email address.\",\"httpStatus\":400}");
+  }
+
+  @Test
   @DisplayName("updateUsername() should update user when given valid username")
   void updateUsernameShouldUpdateUsernameWhenValidUsername(@Autowired RestTestClient restClient) {
     // Arrange
@@ -338,6 +358,40 @@ public class UserControllerTest extends AbstractIntegrationTest {
   }
 
   @Test
+  @DisplayName("updateUsername() should throw when user is not entitled")
+  void updateUsername_ShouldThrow_WhenNotEntitled(@Autowired RestTestClient restClient) {
+    // Arrange
+    UpdateUsernameDto dto = new UpdateUsernameDto(EXISTING_USERNAME);
+    User user =
+        User.builder()
+            .email(EXISTING_EMAIL)
+            .username(EXISTING_USERNAME)
+            .id(1L)
+            .externalId(UUID.randomUUID())
+            .assignedRoles(Set.of())
+            .build();
+    String token = tokenService.generateToken(user);
+    Instant expiresAt = tokenService.getTokenExpirationInstant();
+    registrationResponse = UserMapper.toUserJwt(user, token, expiresAt);
+
+    // Act & Assert
+    restClient
+        .put()
+        .uri(BASE_URL + port + USERS_PATH + "/me/username")
+        .contentType(MediaType.APPLICATION_JSON)
+        .header("Authorization", "Bearer " + registrationResponse.token())
+        .body(dto)
+        .exchange()
+        .expectStatus()
+        .isForbidden()
+        .expectBody()
+        .json(
+            "{\"message\":\"Access Denied\", \"httpStatus\": "
+                + HttpStatus.FORBIDDEN.value()
+                + "}");
+  }
+
+  @Test
   @DisplayName("updatePassword() should return successfully when valid password given")
   void updatePasswordShouldReturn204WhenValidPassword(@Autowired RestTestClient restClient) {
     // Arrange
@@ -378,16 +432,5 @@ public class UserControllerTest extends AbstractIntegrationTest {
                 + "\", \"httpStatus\":"
                 + HttpStatus.BAD_REQUEST.value()
                 + "}");
-  }
-
-  private String extractCode(String body) {
-    Pattern pattern = Pattern.compile("Verification code:\\s*([A-Z0-9]+)");
-    Matcher matcher = pattern.matcher(body);
-
-    if (matcher.find()) {
-      return matcher.group(1);
-    }
-
-    throw new IllegalStateException("Verification code not found in email body!");
   }
 }
