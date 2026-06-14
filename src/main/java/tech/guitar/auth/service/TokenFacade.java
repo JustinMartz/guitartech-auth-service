@@ -76,7 +76,8 @@ public class TokenFacade {
 
       if (user.isRegistered() == false) {
         Role defaultRole = roleService.getRoleByName(DEFAULT_ROLE);
-        user.withAssignedRoles(Set.of(defaultRole));
+        user = user.withAssignedRoles(Set.of(defaultRole));
+        // TODO: set is registered here, make a generic saveUser() method in service
 
         User registeredUser = userService.saveRegisteredUser(user);
         verificationService.invalidateUnexpiredCodes(userEmailAddress);
