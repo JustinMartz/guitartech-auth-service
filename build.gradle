@@ -55,7 +55,7 @@ tasks.named('test') {
 tasks.register('bootRunDev', org.springframework.boot.gradle.tasks.run.BootRun) {
 	group = 'application'
 	description = 'Runs the Spring Boot application with the dev profile active'
-	
+
 	classpath = sourceSets.main.runtimeClasspath
 	mainClass.set('tech.guitar.auth.GuitartechAuthServiceApplication')
 
