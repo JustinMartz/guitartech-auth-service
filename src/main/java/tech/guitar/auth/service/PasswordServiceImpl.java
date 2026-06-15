@@ -59,6 +59,7 @@ public class PasswordServiceImpl implements PasswordService {
     return false;
   }
 
+  // TODO: take in Domain object
   @Override
   public void updatePassword(UUID userId, PasswordDto newPassword) {
     Optional<PasswordEntity> passwordEntityOptional =
