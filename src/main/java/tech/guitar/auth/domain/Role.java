@@ -4,7 +4,9 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import org.springframework.hateoas.server.core.Relation;
 
+@Relation(value = "role", collectionRelation = "roles")
 public class Role {
   private final Long id;
   private final String name;

@@ -26,6 +26,8 @@ public class DevEnvironmentInitializer implements CommandLineRunner {
   private static final String AUTH_ROLE_CREATE_NAME = "guitartech-auth-service.role.create";
   private static final String AUTH_ROLE_CREATE_DESCRIPTION =
       "Allows creation of a new GuitarTech role.";
+  private static final String ENTITLEMENT_ROLE_READ_NAME = "guitartech-auth-service.role.read";
+  private static final String ENTITLEMENT_ROLE_READ_DESC = "Allows reading of roles.";
   private static final String AUTH_USER_UPDATE_NAME = "guitartech-auth-service.user.update";
   private static final String AUTH_USER_UPDATE_DESCRIPTION =
       "Allows a user to update username and email address.";
@@ -101,8 +103,10 @@ public class DevEnvironmentInitializer implements CommandLineRunner {
         new EntitlementEntity(null, AUTH_ROLE_CREATE_NAME, AUTH_ROLE_CREATE_DESCRIPTION);
     EntitlementEntity authUserUpdate =
         new EntitlementEntity(null, AUTH_USER_UPDATE_NAME, AUTH_USER_UPDATE_DESCRIPTION);
+    EntitlementEntity roleRead =
+        new EntitlementEntity(null, ENTITLEMENT_ROLE_READ_NAME, ENTITLEMENT_ROLE_READ_DESC);
 
-    return Set.of(appEntitlementEntity, authEntitlementEntity, authUserUpdate);
+    return Set.of(appEntitlementEntity, authEntitlementEntity, authUserUpdate, roleRead);
   }
 
   private Set<RoleEntity> createRoles(Set<EntitlementEntity> entitlements) {
