@@ -3,9 +3,9 @@ package tech.guitar.auth.facade;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
-import java.util.Collection;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -72,5 +72,22 @@ public class RoleFacadeTest {
                 model ->
                     model.getContent() != null
                         && ROLE_2.getName().equals(model.getContent().getName())));
+  }
+
+  @Test
+  @DisplayName("getRoleById() should return HAL EntityModel of Role object")
+  void getRoleById_ShouldReturn_EntityModelRole() {
+    // Arrange
+    when(mockRoleService.getRoleById(eq(1L))).thenReturn(ROLE_1);
+    when(mockRoleModelAssembler.toModel(ROLE_1)).thenReturn(EntityModel.of(ROLE_1));
+
+    // Act
+    EntityModel<Role> returnedRole = roleFacade.getRoleById(1L);
+
+    // Assert
+    assertNotNull(returnedRole);
+    assertNotNull(returnedRole.getContent());
+    assertEquals(ROLE_1.getName(), returnedRole.getContent().getName());
+    assertEquals(ROLE_1.getDescription(), returnedRole.getContent().getDescription());
   }
 }
