@@ -22,6 +22,7 @@ import tech.guitar.auth.domain.Role;
 import tech.guitar.auth.entity.EntitlementEntity;
 import tech.guitar.auth.entity.RoleEntity;
 import tech.guitar.auth.exception.InvalidRoleException;
+import tech.guitar.auth.exception.RoleNotFoundException;
 import tech.guitar.auth.repository.RoleRepository;
 
 @DisplayName("RoleServiceImpl")
@@ -39,6 +40,7 @@ public class RoleServiceImplTest {
   private static final String PLAYER_DESCRIPTION = "GuitarTech Player";
   private static final String INVALID_ROLE_EXCEPTION_MESSAGE = "Invalid role: ";
   private static final String NONEXISTENT_ROLE = "CHIEF";
+  private static final String ROLE_NOT_FOUND_MESSAGE = "Role not found.";
 
   @Mock private RoleRepository mockRoleRepository;
 
@@ -208,5 +210,54 @@ public class RoleServiceImplTest {
     // Assert
     assertNotNull(thrown);
     assertEquals("Unimplemented method 'deleteRole'", thrown.getMessage());
+  }
+
+  @Test
+  @DisplayName("getRoleById() should return Role when give valid ID")
+  void getRoleById_ShouldReturn_Role() {
+    // Arrange
+    EntitlementEntity entitlementEntity =
+        new EntitlementEntity(1L, ENTITLEMENT_NAME, ENTITLEMENT_DESCRIPTION);
+    RoleEntity playerRoleEntity =
+        new RoleEntity(1L, PLAYER_ROLE_NAME, PLAYER_ROLE_DESCRIPTION, Set.of(entitlementEntity));
+
+    when(mockRoleRepository.findById(eq(1L))).thenReturn(Optional.of(playerRoleEntity));
+
+    // Act
+    Role role = roleService.getRoleById(1L);
+
+    // Assert
+    assertNotNull(role);
+    assertEquals(playerRoleEntity.getId(), role.getId());
+    assertEquals(playerRoleEntity.getName(), role.getName());
+    assertEquals(playerRoleEntity.getDescription(), role.getDescription());
+    assertEquals(
+        playerRoleEntity.getEntitlements().stream().findFirst().get().getId(),
+        role.getEntitlements().stream().findFirst().get().getId());
+    assertEquals(
+        playerRoleEntity.getEntitlements().stream().findFirst().get().getName(),
+        role.getEntitlements().stream().findFirst().get().getName());
+    assertEquals(
+        playerRoleEntity.getEntitlements().stream().findFirst().get().getDescription(),
+        role.getEntitlements().stream().findFirst().get().getDescription());
+
+    verify(mockRoleRepository).findById(eq(1L));
+  }
+
+  @Test
+  @DisplayName("getRoleById() should throw RoleNotFoundException when RoleEntity not returned")
+  void getRoleById_ShouldThrow_RoleNotFoundException() {
+    // Arrange
+    when(mockRoleRepository.findById(eq(1L))).thenReturn(Optional.empty());
+
+    // Act
+    RoleNotFoundException thrown =
+        assertThrows(RoleNotFoundException.class, () -> roleService.getRoleById(1L));
+
+    // Assert
+    assertNotNull(thrown);
+    assertEquals(ROLE_NOT_FOUND_MESSAGE, thrown.getMessage());
+
+    verify(mockRoleRepository).findById(eq(1L));
   }
 }
