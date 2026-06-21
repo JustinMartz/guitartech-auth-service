@@ -8,6 +8,8 @@ public interface RoleService {
 
   Set<Role> getAllRoles();
 
+  Role getRoleById(Long id);
+
   Role createRole(Role role);
 
   Role updateRole(Role role);

@@ -1,5 +1,7 @@
 package tech.guitar.auth.service;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Service;
@@ -30,8 +32,9 @@ public class RoleServiceImpl implements RoleService {
 
   @Override
   public Set<Role> getAllRoles() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'getAllRoles'");
+    List<RoleEntity> roleEntities = roleRepository.findAll();
+
+    return RoleMapper.toDomainSet(new HashSet<>(roleEntities));
   }
 
   @Override
@@ -50,5 +53,16 @@ public class RoleServiceImpl implements RoleService {
   public void deleteRole(Role role) {
     // TODO Auto-generated method stub
     throw new UnsupportedOperationException("Unimplemented method 'deleteRole'");
+  }
+
+  @Override
+  public Role getRoleById(Long id) {
+    Optional<RoleEntity> roleEntityOptional = roleRepository.findById(id);
+
+    if (roleEntityOptional.isEmpty()) {
+      // TODO: throw RoleNotFoundException
+    }
+
+    return RoleMapper.toDomain(roleEntityOptional.get());
   }
 }
