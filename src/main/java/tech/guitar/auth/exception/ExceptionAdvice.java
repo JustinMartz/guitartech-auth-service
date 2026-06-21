@@ -89,9 +89,16 @@ public class ExceptionAdvice {
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(message);
   }
 
+  @ExceptionHandler(InvalidRoleException.class)
   public ResponseEntity<GuitarTechApiMessage> handleInvalidRoleException(InvalidRoleException e) {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
         .body(new GuitarTechApiMessage(e.getMessage(), HttpStatus.BAD_REQUEST));
+  }
+
+  @ExceptionHandler(RoleNotFoundException.class)
+  public ResponseEntity<GuitarTechApiMessage> handleRoleNotFoundException(RoleNotFoundException e) {
+    return ResponseEntity.status(HttpStatus.NOT_FOUND)
+        .body(new GuitarTechApiMessage(e.getMessage(), HttpStatus.NOT_FOUND));
   }
 
   private String extractPropertyName(Throwable exception) {

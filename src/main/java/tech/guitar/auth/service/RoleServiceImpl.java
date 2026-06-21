@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import tech.guitar.auth.domain.Role;
 import tech.guitar.auth.entity.RoleEntity;
 import tech.guitar.auth.exception.InvalidRoleException;
+import tech.guitar.auth.exception.RoleNotFoundException;
 import tech.guitar.auth.mapper.RoleMapper;
 import tech.guitar.auth.repository.RoleRepository;
 
@@ -60,7 +61,7 @@ public class RoleServiceImpl implements RoleService {
     Optional<RoleEntity> roleEntityOptional = roleRepository.findById(id);
 
     if (roleEntityOptional.isEmpty()) {
-      // TODO: throw RoleNotFoundException
+      throw new RoleNotFoundException();
     }
 
     return RoleMapper.toDomain(roleEntityOptional.get());

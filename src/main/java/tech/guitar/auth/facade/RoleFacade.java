@@ -33,6 +33,8 @@ public class RoleFacade {
   }
 
   public EntityModel<Role> getRoleById(Long id) {
-    return null;
+    Role role = roleService.getRoleById(id);
+
+    return roleModelAssembler.toModel(role);
   }
 }
