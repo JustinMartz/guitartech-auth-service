@@ -1,6 +1,7 @@
 package tech.guitar.auth.service;
 
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import tech.guitar.auth.domain.Password;
@@ -15,8 +16,6 @@ import tech.guitar.auth.repository.PasswordRepository;
 
 @Service
 public class PasswordServiceImpl implements PasswordService {
-  private static final String PASSWORD_UPDATED_SUCCESS_MESSAGE = "Password updated successfully.";
-
   private PasswordRepository passwordRepository;
   private PasswordEncoder passwordEncoder;
 
@@ -43,8 +42,9 @@ public class PasswordServiceImpl implements PasswordService {
   }
 
   @Override
-  public boolean checkPasswordMatchesDto(Long userId, String password) {
-    Optional<PasswordEntity> passwordEntityOptional = passwordRepository.findByUserId(userId);
+  public boolean checkPasswordMatchesDto(UUID userId, String password) {
+    Optional<PasswordEntity> passwordEntityOptional =
+        passwordRepository.findByUserExternalId(userId);
 
     if (passwordEntityOptional.isPresent()) {
       PasswordEntity passwordEntity = passwordEntityOptional.get();
@@ -59,9 +59,11 @@ public class PasswordServiceImpl implements PasswordService {
     return false;
   }
 
+  // TODO: take in Domain object
   @Override
-  public void updatePassword(Long userId, PasswordDto newPassword) {
-    Optional<PasswordEntity> passwordEntityOptional = passwordRepository.findByUserId(userId);
+  public void updatePassword(UUID userId, PasswordDto newPassword) {
+    Optional<PasswordEntity> passwordEntityOptional =
+        passwordRepository.findByUserExternalId(userId);
 
     if (passwordEntityOptional.isPresent()) {
       PasswordEntity passwordEntity = passwordEntityOptional.get();

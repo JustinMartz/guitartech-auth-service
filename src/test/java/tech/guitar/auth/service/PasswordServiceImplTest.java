@@ -1,7 +1,10 @@
 package tech.guitar.auth.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -22,7 +25,7 @@ import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.PasswordDto;
 import tech.guitar.auth.entity.PasswordEntity;
 import tech.guitar.auth.entity.UserEntity;
-import tech.guitar.auth.enums.Role;
+import tech.guitar.auth.exception.InvalidPasswordException;
 import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.repository.PasswordRepository;
 
@@ -35,6 +38,7 @@ public class PasswordServiceImplTest {
   private static final String PASSWORD_HASH = "PASSWORD_HASH";
   private static final String NEW_PASSWORD = "powershellblues";
   private static final String NEW_PASSWORD_HASH = "NEW_PASSWORD_HASH";
+  private static final String INVALID_PASSWORD_MESSAGE = "Invalid password.";
 
   @Mock private PasswordRepository mockPasswordRepository;
   @Mock private PasswordEncoder mockPasswordEncoder;
@@ -46,12 +50,12 @@ public class PasswordServiceImplTest {
   void savePasswordShouldReturnPassword() {
     // Arrange
     User user =
-        new User()
-            .setUsername(VALID_USERNAME)
-            .setEmail(VALID_EMAIL)
-            .setExternalId(UUID.randomUUID())
-            .setRole(Role.PLAYER)
-            .setId(1L);
+        User.builder()
+            .username(VALID_USERNAME)
+            .email(VALID_EMAIL)
+            .externalId(UUID.randomUUID())
+            .id(1L)
+            .build();
     Password unsavedPassword = new Password().setPassword(VALID_PASSWORD).setUser(user);
     PasswordEntity savedPassword =
         new PasswordEntity()
@@ -83,13 +87,13 @@ public class PasswordServiceImplTest {
     // Arrange
     PasswordDto dto = new PasswordDto(NEW_PASSWORD);
     User user =
-        new User()
-            .setUsername(VALID_USERNAME)
-            .setEmail(VALID_EMAIL)
-            .setExternalId(UUID.randomUUID())
-            .setRole(Role.PLAYER)
-            .setId(1L);
-    Long userId = user.getId();
+        User.builder()
+            .username(VALID_USERNAME)
+            .email(VALID_EMAIL)
+            .externalId(UUID.randomUUID())
+            .id(1L)
+            .build();
+    UUID userId = user.getExternalId();
     PasswordEntity passwordEntity =
         new PasswordEntity()
             .setId(1L)
@@ -104,14 +108,15 @@ public class PasswordServiceImplTest {
             .setUser(UserMapper.toEntity(user))
             .setPasswordHash(NEW_PASSWORD_HASH);
 
-    when(mockPasswordRepository.findByUserId(eq(userId))).thenReturn(Optional.of(passwordEntity));
+    when(mockPasswordRepository.findByUserExternalId(eq(userId)))
+        .thenReturn(Optional.of(passwordEntity));
     when(mockPasswordRepository.save(any(PasswordEntity.class))).thenReturn(updatedPasswordEntity);
 
     // Act
     passwordService.updatePassword(userId, dto);
 
     // Assert
-    verify(mockPasswordRepository).findByUserId(eq(userId));
+    verify(mockPasswordRepository).findByUserExternalId(eq(userId));
     verify(mockPasswordEncoder).matches(any(String.class), any(String.class));
     verify(mockPasswordEncoder).encode(eq(dto.password()));
     verify(mockPasswordRepository)
@@ -119,21 +124,81 @@ public class PasswordServiceImplTest {
   }
 
   @Test
+  @DisplayName("updatePassword() should throw InvalidPasswordException")
+  void updatePassword_ShouldThrowInvalidPasswordException_WhenNoPassword() {
+    // Arrange
+    PasswordDto dto = new PasswordDto(NEW_PASSWORD);
+    when(mockPasswordRepository.findByUserExternalId(any(UUID.class))).thenReturn(Optional.empty());
+
+    // Act
+    InvalidPasswordException thrown =
+        assertThrows(
+            InvalidPasswordException.class,
+            () -> passwordService.updatePassword(UUID.randomUUID(), dto));
+
+    // Assert
+    assertNotNull(thrown);
+    assertEquals(INVALID_PASSWORD_MESSAGE, thrown.getMessage());
+  }
+
+  @Test
   @DisplayName("deletePasswordByUser() should delete PasswordEntity")
   void deletePasswordByUserShouldDeletePassword() {
     // Arrange
     User user =
-        new User()
-            .setUsername(VALID_USERNAME)
-            .setEmail(VALID_EMAIL)
-            .setExternalId(UUID.randomUUID())
-            .setRole(Role.PLAYER)
-            .setId(1L);
+        User.builder()
+            .username(VALID_USERNAME)
+            .email(VALID_EMAIL)
+            .externalId(UUID.randomUUID())
+            .id(1l)
+            .build();
 
     // Act
     passwordService.deletePasswordByUser(user);
 
     // Assert
     verify(mockPasswordRepository).deleteByUser(any(UserEntity.class));
+  }
+
+  @Test
+  @DisplayName("checkPasswordMatchesDto() should return true when passwords match")
+  void checkPasswordMatchesDto_ShouldReturnTrue_WhenPasswordsMatch() {
+    // Arrange
+    PasswordEntity password = new PasswordEntity().setPasswordHash(PASSWORD_HASH);
+    UUID userId = UUID.randomUUID();
+
+    when(mockPasswordRepository.findByUserExternalId(eq(userId))).thenReturn(Optional.of(password));
+    when(mockPasswordEncoder.matches(eq(VALID_PASSWORD), eq(password.getPasswordHash())))
+        .thenReturn(true);
+
+    // Act
+    boolean result = passwordService.checkPasswordMatchesDto(userId, VALID_PASSWORD);
+
+    // Assert
+    assertTrue(result);
+
+    verify(mockPasswordRepository).findByUserExternalId(eq(userId));
+    verify(mockPasswordEncoder).matches(eq(VALID_PASSWORD), eq(password.getPasswordHash()));
+  }
+
+  @Test
+  @DisplayName("checkPasswordMatchesDto() should return false when passwords don't match")
+  void checkPasswordMatchesDto_ShouldReturnFalse_WhenPasswordsDoNotMatch() {
+    // Arrange
+    PasswordEntity password = new PasswordEntity().setPasswordHash(PASSWORD_HASH);
+    UUID userId = UUID.randomUUID();
+
+    when(mockPasswordRepository.findByUserExternalId(eq(userId))).thenReturn(Optional.of(password));
+    when(mockPasswordEncoder.matches(eq(VALID_PASSWORD), eq(password.getPasswordHash())))
+        .thenReturn(false);
+
+    // Act
+    boolean result = passwordService.checkPasswordMatchesDto(userId, VALID_PASSWORD);
+
+    // Assert
+    assertFalse(result);
+
+    verify(mockPasswordRepository).findByUserExternalId(eq(userId));
+    verify(mockPasswordEncoder).matches(eq(VALID_PASSWORD), eq(password.getPasswordHash()));
   }
 }

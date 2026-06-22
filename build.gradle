@@ -1,13 +1,13 @@
 plugins {
 	id 'java'
 	id 'jacoco'
-	id 'org.springframework.boot' version '4.0.6'
+	id 'org.springframework.boot' version '4.1.0'
 	id 'io.spring.dependency-management' version '1.1.7'
 	id 'com.diffplug.spotless' version '7.2.1'
 }
 
 group = 'tech.guitar'
-version = '0.0.2'
+version = '0.0.3'
 description = 'GuitarTech auth service'
 
 java {
@@ -21,6 +21,7 @@ repositories {
 }
 
 dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-hateoas'
 	implementation 'org.springframework.boot:spring-boot-starter-mail'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-liquibase'
@@ -52,6 +53,16 @@ tasks.named('test') {
 	finalizedBy jacocoTestReport
 }
 
+tasks.register('bootRunDev', org.springframework.boot.gradle.tasks.run.BootRun) {
+	group = 'application'
+	description = 'Runs the Spring Boot application with the dev profile active'
+
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass.set('tech.guitar.auth.GuitartechAuthServiceApplication')
+
+	systemProperty 'spring.profiles.active', 'dev'
+}
+
 jacocoTestReport {
 	dependsOn test
 	reports {
@@ -60,10 +71,15 @@ jacocoTestReport {
 	}
 	afterEvaluate {
 		classDirectories.setFrom(files(classDirectories.files.collect {
-			fileTree(dir: it, exclude: '/Users/justinmartz/src/guitartech/guitartech-auth-service/src/main/java/tech/guitar/auth/GuitartechAuthServiceApplication.java')
+			fileTree(dir: it, exclude: [
+				'tech/guitar/auth/GuitartechAuthServiceApplication.class',
+				'tech/guitar/auth/config/DevEnvironmentInitializer.class',
+				'tech/guitar/auth/config/AuthenticationEntryPointImpl.class'
+			])
 		}))
 	}
 }
+
 
 jar {
 	enabled = false

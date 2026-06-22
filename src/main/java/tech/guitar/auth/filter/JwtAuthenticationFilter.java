@@ -47,11 +47,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(jwt).getBody();
 
         String userId = claims.getSubject();
-        String role = (String) claims.get("role");
-
         List<GrantedAuthority> authorities = new ArrayList<>();
-        if (role != null) {
-          authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
+
+        Object roleObj = claims.get("roles");
+        if (roleObj instanceof List<?>) {
+          ((List<?>) roleObj)
+              .forEach(r -> authorities.add(new SimpleGrantedAuthority("ROLE_" + r)));
+        } else if (roleObj instanceof String) {
+          authorities.add(new SimpleGrantedAuthority("ROLE_" + roleObj));
+        }
+
+        Object entitlementsObj = claims.get("entitlements");
+        if (entitlementsObj instanceof List<?>) {
+          ((List<?>) entitlementsObj)
+              .forEach(
+                  entitlement -> {
+                    authorities.add(new SimpleGrantedAuthority(entitlement.toString()));
+                  });
         }
 
         UsernamePasswordAuthenticationToken authentication =

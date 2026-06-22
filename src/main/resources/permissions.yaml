@@ -1,0 +1,12 @@
+service: guitartech-auth-service
+entitlements:
+  - name: "guitartech-auth-service.role.create"
+    description: "Allows creation of a new GuitarTech role."
+  - name: "guitartech-auth-service.role.read"
+    description: "Allows reading of GuitarTech roles."
+  - name: "guitartech-auth-service.role.update"
+    description: "Allows updating of a GuitarTech role."
+  - name: "guitartech-auth-service.role.delete"
+    description: "Allows deletion of a GuitarTech role."
+  - name: "guitartech-auth-service.user.update"
+    description: "Allows a user to update username and email address."

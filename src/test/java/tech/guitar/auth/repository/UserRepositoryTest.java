@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.util.HashSet;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,8 +19,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
+import tech.guitar.auth.entity.RoleEntity;
 import tech.guitar.auth.entity.UserEntity;
-import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.testutil.UserEntityBuilder;
 
 @DataJpaTest
@@ -29,10 +30,11 @@ public class UserRepositoryTest {
   private static final String DUPLICATE_USERNAME_EXCEPTION_MESSAGE =
       "could not execute statement [ERROR: duplicate key value violates unique constraint"
           + " \"auth_user_username_key";
-
   private static final String DUPLICATE_EMAIL_EXCEPTION_MESSAGE =
       "could not execute statement [ERROR: duplicate key value violates unique constraint"
           + " \"auth_user_email_key";
+  private static final RoleEntity ADMIN_ROLE =
+      new RoleEntity(1L, "ADMIN", "GuitarTech Administrator", new HashSet<>());
 
   @SuppressWarnings("resource")
   @Container
@@ -61,8 +63,6 @@ public class UserRepositoryTest {
     assertThat(saved.getExternalId()).isEqualTo(user.getExternalId());
     assertThat(saved.getUsername()).isEqualTo("john_doe");
     assertThat(saved.getEmail()).isEqualTo("john@example.com");
-    assertThat(saved.getRole()).isEqualTo(Role.PLAYER.getValue());
-    assertThat(saved.isPaidUser()).isFalse();
   }
 
   @Test
@@ -134,39 +134,38 @@ public class UserRepositoryTest {
   }
 
   @Test
-  @DisplayName("should update username while preserving createdOn")
+  @DisplayName("should update username while preserving createdAt")
   void shouldUpdateUsernameWhilePreservingCreatedOn() {
-    // Arrange
     UserEntity gary = UserEntityBuilder.aUser().withUsername("gary").build();
+    UserEntity savedGary = userRepository.save(gary);
+    Instant originalCreatedAt = savedGary.getCreatedAt();
+    savedGary.setUsername("brandNewGary");
 
     // Act
-    UserEntity savedGary = userRepository.save(gary);
-    Instant originalCreatedOn = savedGary.getCreatedAt();
-    savedGary.setUsername("brandNewGary");
     UserEntity savedBrandNewGary = userRepository.save(savedGary);
 
     // Assert
     assertThat(savedBrandNewGary.getUsername()).isEqualTo("brandNewGary");
-    assertThat(originalCreatedOn).isEqualTo(savedBrandNewGary.getCreatedAt());
-    assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedAt());
+    assertThat(originalCreatedAt).isEqualTo(savedBrandNewGary.getCreatedAt());
+    assertThat(originalCreatedAt).isBefore(savedBrandNewGary.getUpdatedAt());
   }
 
   @Test
-  @DisplayName("should update email while preserving createdOn")
+  @DisplayName("should update email while preserving createdAt")
   void shouldUpdateEmailWhilePreservingCreatedOn() {
     // Arrange
     UserEntity gary = UserEntityBuilder.aUser().withEmail("gary@google.com").build();
 
     // Act
     UserEntity savedGary = userRepository.save(gary);
-    Instant originalCreatedOn = savedGary.getCreatedAt();
+    Instant originalCreatedAt = savedGary.getCreatedAt();
     savedGary.setEmail("brandNewGary@google.com");
     UserEntity savedBrandNewGary = userRepository.save(savedGary);
 
     // Assert
     assertThat(savedBrandNewGary.getEmail()).isEqualTo("brandNewGary@google.com");
-    assertThat(originalCreatedOn).isEqualTo(savedBrandNewGary.getCreatedAt());
-    assertThat(originalCreatedOn).isBefore(savedBrandNewGary.getUpdatedAt());
+    assertThat(originalCreatedAt).isEqualTo(savedBrandNewGary.getCreatedAt());
+    assertThat(originalCreatedAt).isBefore(savedBrandNewGary.getUpdatedAt());
   }
 
   @Test

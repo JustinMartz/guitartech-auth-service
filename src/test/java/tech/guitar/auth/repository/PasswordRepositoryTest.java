@@ -17,7 +17,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import tech.guitar.auth.entity.PasswordEntity;
 import tech.guitar.auth.entity.UserEntity;
-import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.testutil.UserEntityBuilder;
 
 @DataJpaTest
@@ -87,20 +86,16 @@ public class PasswordRepositoryTest {
   void findByUserIdShouldReturnPassword() {
     // Arrange
     UserEntity userEntity =
-        new UserEntity()
-            .setEmail(EMAIL)
-            .setUsername(USERNAME)
-            .setExternalId(UUID.randomUUID())
-            .setRole(Role.PLAYER);
+        new UserEntity().setEmail(EMAIL).setUsername(USERNAME).setExternalId(UUID.randomUUID());
     UserEntity savedUserEntity = userRepository.save(userEntity);
-    Long userId = savedUserEntity.getId();
+    UUID userId = savedUserEntity.getExternalId();
 
     PasswordEntity passwordEntity =
         new PasswordEntity().setPasswordHash(MOCK_PASSWORD_HASH).setUser(savedUserEntity);
     passwordRepository.save(passwordEntity);
 
     // Act
-    PasswordEntity foundPasswordEntity = passwordRepository.findByUserId(userId).get();
+    PasswordEntity foundPasswordEntity = passwordRepository.findByUserExternalId(userId).get();
 
     // Assert
     assertNotNull(foundPasswordEntity);

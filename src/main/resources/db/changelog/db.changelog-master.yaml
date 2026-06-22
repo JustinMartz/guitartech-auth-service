@@ -5,3 +5,5 @@ databaseChangeLog:
       file: db/changelog/migrations/0.0.2-create-verification-table.sql
   - include:
       file: db/changelog/migrations/0.0.2-add-new-user-columns.sql
+  - include:
+      file: db/changelog/migrations/0.0.3-roles-and-entitlements.sql

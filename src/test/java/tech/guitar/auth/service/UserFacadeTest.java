@@ -10,9 +10,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.time.Duration;
 import java.time.Instant;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,10 +19,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import tech.guitar.auth.domain.Password;
 import tech.guitar.auth.domain.User;
 import tech.guitar.auth.dto.RegistrationDto;
-import tech.guitar.auth.entity.UserEntity;
-import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.exception.EmailExistsException;
 import tech.guitar.auth.exception.GuitarTechApiMessage;
 import tech.guitar.auth.exception.UsernameExistsException;
@@ -62,14 +59,19 @@ public class UserFacadeTest {
   void initiateRegistrationShouldInitiateWhenValidDto() {
     // Arrange
     RegistrationDto dto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
-    Optional<UserEntity> userEntityOptional = Optional.empty();
     User savedUnregisteredUser =
-        new User().setEmail(dto.email()).setRegistered(false).setUsername(dto.username()).setId(1L);
+        User.builder()
+            .email(dto.email())
+            .isRegistered(false)
+            .username(dto.username())
+            .id(1L)
+            .build();
+    User nullUser = null;
     GuitarTechApiMessage apiMessage =
         new GuitarTechApiMessage(VERIFICATION_CODE_SENT_MESSAGE, HttpStatus.OK);
 
-    when(mockUserService.getUserByEmailAddress(eq(dto.email()))).thenReturn(userEntityOptional);
-    when(mockUserService.saveUnregisteredUser(eq(dto))).thenReturn(savedUnregisteredUser);
+    when(mockUserService.getUserByEmailAddress(eq(dto.email()))).thenReturn(nullUser);
+    when(mockUserService.saveUnregisteredUser(any(User.class))).thenReturn(savedUnregisteredUser);
     when(mockVerificationService.generateCode()).thenReturn(GENERATED_CODE);
     when(mockEmailService.sendVerificationCode(
             eq(GENERATED_CODE), eq(savedUnregisteredUser.getEmail())))
@@ -84,7 +86,7 @@ public class UserFacadeTest {
     assertEquals(VERIFICATION_CODE_SENT_MESSAGE, returnedApiMessage.getMessage());
 
     verify(mockUserService).getUserByEmailAddress(eq(dto.email()));
-    verify(mockUserService).saveUnregisteredUser(eq(dto));
+    verify(mockUserService).saveUnregisteredUser(any(User.class));
     verify(mockPasswordService).savePassword(any());
     verify(mockVerificationService).invalidateUnexpiredCodes(eq(savedUnregisteredUser.getEmail()));
     verify(mockVerificationService).generateCode();
@@ -104,18 +106,17 @@ public class UserFacadeTest {
   void initateRegistrationShouldInitiateAgainWhenUnregisteredUserExists() {
     // Arrange
     RegistrationDto dto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
-    Optional<UserEntity> userEntityOptional =
-        Optional.of(
-            new UserEntity()
-                .setUsername(dto.username())
-                .setEmail(dto.email())
-                .setRole(Role.PLAYER));
     User savedUnregisteredUser =
-        new User().setEmail(dto.email()).setRegistered(false).setUsername(dto.username()).setId(1L);
+        User.builder()
+            .email(dto.email())
+            .isRegistered(false)
+            .username(dto.username())
+            .id(1L)
+            .build();
     GuitarTechApiMessage apiMessage =
         new GuitarTechApiMessage(VERIFICATION_CODE_SENT_MESSAGE, HttpStatus.OK);
 
-    when(mockUserService.getUserByEmailAddress(eq(dto.email()))).thenReturn(userEntityOptional);
+    when(mockUserService.getUserByEmailAddress(eq(dto.email()))).thenReturn(savedUnregisteredUser);
     when(mockVerificationService.generateCode()).thenReturn(GENERATED_CODE);
     when(mockEmailService.sendVerificationCode(
             eq(GENERATED_CODE), eq(savedUnregisteredUser.getEmail())))
@@ -140,28 +141,26 @@ public class UserFacadeTest {
     verify(mockVerificationService).getCountOfRecentCodes(eq(savedUnregisteredUser.getEmail()));
 
     verify(mockPasswordService, times(0)).savePassword(any());
-    verify(mockUserService, times(0)).saveUnregisteredUser(eq(dto));
+    verify(mockUserService, times(0)).saveUnregisteredUser(any(User.class));
     verify(mockUserService, times(0)).lockRegistrationForUser(any());
     verify(mockUserService, times(0)).deleteUser(any());
     verify(mockPasswordService, times(0)).deletePasswordByUser(any());
   }
 
   @Test
-  @DisplayName("initiateRegistration() should lock user when max attempts reached")
+  @DisplayName("initiateRegistration() should lock User when max attempts reached")
   void initiateRegistrationShouldLockUserWhenMaxAttempts() {
     // Arrange
     RegistrationDto dto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
-    Optional<UserEntity> userEntityOptional =
-        Optional.of(
-            new UserEntity()
-                .setUsername(dto.username())
-                .setEmail(dto.email())
-                .setRole(Role.PLAYER)
-                .setRegistrationLockedOn(Instant.now().minus(Duration.ofHours(2))));
     User savedUnregisteredUser =
-        new User().setEmail(dto.email()).setRegistered(false).setUsername(dto.username()).setId(1L);
+        User.builder()
+            .email(dto.email())
+            .isRegistered(false)
+            .username(dto.username())
+            .id(1L)
+            .build();
 
-    when(mockUserService.getUserByEmailAddress(eq(dto.email()))).thenReturn(userEntityOptional);
+    when(mockUserService.getUserByEmailAddress(eq(dto.email()))).thenReturn(savedUnregisteredUser);
     when(mockVerificationService.getCountOfRecentCodes(eq(savedUnregisteredUser.getEmail())))
         .thenReturn(MAX_CODES_SENT);
 
@@ -180,7 +179,7 @@ public class UserFacadeTest {
 
     verify(mockUserService, times(0)).deleteUser(any());
     verify(mockPasswordService, times(0)).deletePasswordByUser(any());
-    verify(mockUserService, times(0)).saveUnregisteredUser(eq(dto));
+    verify(mockUserService, times(0)).saveUnregisteredUser(any(User.class));
     verify(mockPasswordService, times(0)).savePassword(any());
     verify(mockVerificationService, times(0)).generateCode();
     verify(mockVerificationService, times(0))
@@ -194,15 +193,14 @@ public class UserFacadeTest {
   void initiateRegistrationShouldSendMessageWhenRegistrationLocked() {
     // Arrange
     RegistrationDto dto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
-    Optional<UserEntity> userEntityOptional =
-        Optional.of(
-            new UserEntity()
-                .setUsername(dto.username())
-                .setEmail(dto.email())
-                .setRole(Role.PLAYER)
-                .setRegistrationLockedOn(Instant.now()));
+    User user =
+        User.builder()
+            .username(dto.username())
+            .email(dto.email())
+            .registrationLockedOn(Instant.now())
+            .build();
 
-    when(mockUserService.getUserByEmailAddress(eq(dto.email()))).thenReturn(userEntityOptional);
+    when(mockUserService.getUserByEmailAddress(eq(dto.email()))).thenReturn(user);
 
     // Act
     GuitarTechApiMessage returnedApiMessage = userFacade.initiateRegistration(dto);
@@ -218,7 +216,7 @@ public class UserFacadeTest {
     verify(mockUserService, times(0)).lockRegistrationForUser(any());
     verify(mockUserService, times(0)).deleteUser(any());
     verify(mockPasswordService, times(0)).deletePasswordByUser(any());
-    verify(mockUserService, times(0)).saveUnregisteredUser(eq(dto));
+    verify(mockUserService, times(0)).saveUnregisteredUser(any(User.class));
     verify(mockPasswordService, times(0)).savePassword(any());
     verify(mockVerificationService, times(0)).generateCode();
     verify(mockVerificationService, times(0)).saveVerificationCode(eq(GENERATED_CODE), any());
@@ -230,15 +228,9 @@ public class UserFacadeTest {
   void initiateRegistrationShouldThrowIfUsernameExists() {
     // Arrange
     RegistrationDto dto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
-    Optional<UserEntity> userEntityOptional =
-        Optional.of(
-            new UserEntity()
-                .setUsername(USERNAME)
-                .setEmail(EMAIL)
-                .setRole(Role.PLAYER)
-                .setRegistered(true));
+    User user = User.builder().username(USERNAME).email(EMAIL).isRegistered(true).build();
 
-    when(mockUserService.getUserByEmailAddress(eq(dto.email()))).thenReturn(userEntityOptional);
+    when(mockUserService.getUserByEmailAddress(eq(dto.email()))).thenReturn(user);
 
     // Act
     UsernameExistsException thrown =
@@ -258,7 +250,7 @@ public class UserFacadeTest {
     verify(mockVerificationService, times(0)).invalidateUnexpiredCodes(any());
     verify(mockUserService, times(0)).deleteUser(any());
     verify(mockPasswordService, times(0)).deletePasswordByUser(any());
-    verify(mockUserService, times(0)).saveUnregisteredUser(eq(dto));
+    verify(mockUserService, times(0)).saveUnregisteredUser(any(User.class));
     verify(mockPasswordService, times(0)).savePassword(any());
     verify(mockVerificationService, times(0)).generateCode();
     verify(mockVerificationService, times(0)).saveVerificationCode(eq(GENERATED_CODE), any());
@@ -270,15 +262,9 @@ public class UserFacadeTest {
   void initiateRegistrationShouldThrowIfEmailExists() {
     // Arrange
     RegistrationDto dto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
-    Optional<UserEntity> userEntityOptional =
-        Optional.of(
-            new UserEntity()
-                .setUsername(DIFFERENT_USERNAME)
-                .setEmail(EMAIL)
-                .setRole(Role.PLAYER)
-                .setRegistered(true));
+    User user = User.builder().username(DIFFERENT_USERNAME).email(EMAIL).isRegistered(true).build();
 
-    when(mockUserService.getUserByEmailAddress(eq(dto.email()))).thenReturn(userEntityOptional);
+    when(mockUserService.getUserByEmailAddress(eq(dto.email()))).thenReturn(user);
 
     // Act
     EmailExistsException thrown =
@@ -298,10 +284,45 @@ public class UserFacadeTest {
     verify(mockVerificationService, times(0)).invalidateUnexpiredCodes(any());
     verify(mockUserService, times(0)).deleteUser(any());
     verify(mockPasswordService, times(0)).deletePasswordByUser(any());
-    verify(mockUserService, times(0)).saveUnregisteredUser(eq(dto));
+    verify(mockUserService, times(0)).saveUnregisteredUser(any(User.class));
     verify(mockPasswordService, times(0)).savePassword(any());
     verify(mockVerificationService, times(0)).generateCode();
     verify(mockVerificationService, times(0)).saveVerificationCode(eq(GENERATED_CODE), any());
     verify(mockEmailService, times(0)).sendVerificationCode(eq(GENERATED_CODE), any());
+  }
+
+  @Test
+  void initiateRegistration_shouldDelete_existingUser_whenNoRecentCodes() {
+    // Arrange
+    int countOfRecentCodes = 0;
+    RegistrationDto dto = new RegistrationDto(USERNAME, PASSWORD, EMAIL);
+    User savedUnregisteredUser =
+        User.builder()
+            .email(dto.email())
+            .isRegistered(false)
+            .username(dto.username())
+            .id(1L)
+            .build();
+    GuitarTechApiMessage apiMessage =
+        new GuitarTechApiMessage(VERIFICATION_CODE_SENT_MESSAGE, HttpStatus.OK);
+
+    when(mockUserService.getUserByEmailAddress(eq(dto.email()))).thenReturn(savedUnregisteredUser);
+    when(mockVerificationService.getCountOfRecentCodes(any(String.class)))
+        .thenReturn(countOfRecentCodes);
+    when(mockVerificationService.generateCode()).thenReturn(GENERATED_CODE);
+    when(mockEmailService.sendVerificationCode(
+            eq(GENERATED_CODE), eq(savedUnregisteredUser.getEmail())))
+        .thenReturn(apiMessage);
+
+    // Act
+    GuitarTechApiMessage returnedApiMessage = userFacade.initiateRegistration(dto);
+
+    // Assert
+    assertNotNull(returnedApiMessage);
+
+    verify(mockUserService).deleteUser(eq(savedUnregisteredUser));
+    verify(mockPasswordService).deletePasswordByUser(eq(savedUnregisteredUser));
+    verify(mockUserService).saveUnregisteredUser(any(User.class));
+    verify(mockPasswordService).savePassword(any(Password.class));
   }
 }

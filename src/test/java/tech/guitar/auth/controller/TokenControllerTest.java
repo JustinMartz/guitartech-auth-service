@@ -26,9 +26,10 @@ import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.RegistrationDto;
 import tech.guitar.auth.dto.VerificationCodeDto;
 import tech.guitar.auth.entity.PasswordEntity;
+import tech.guitar.auth.entity.RoleEntity;
 import tech.guitar.auth.entity.UserEntity;
-import tech.guitar.auth.enums.Role;
 import tech.guitar.auth.repository.PasswordRepository;
+import tech.guitar.auth.repository.RoleRepository;
 import tech.guitar.auth.repository.UserRepository;
 
 @DisplayName("TokenController")
@@ -58,6 +59,7 @@ public class TokenControllerTest extends AbstractIntegrationTest {
   @Autowired private UserRepository userRepository;
   @Autowired private PasswordRepository passwordRepository;
   @Autowired private PasswordEncoder passwordEncoder;
+  @Autowired private RoleRepository roleRepository;
 
   @LocalServerPort int port;
 
@@ -68,7 +70,6 @@ public class TokenControllerTest extends AbstractIntegrationTest {
             .setUsername(USERNAME)
             .setEmail(EMAIL)
             .setExternalId(UUID.randomUUID())
-            .setRole(Role.PLAYER)
             .setRegistered(true);
     UserEntity savedUserEntity = userRepository.save(existingUserEntity);
 
@@ -76,12 +77,16 @@ public class TokenControllerTest extends AbstractIntegrationTest {
     PasswordEntity existingPasswordEntity =
         new PasswordEntity().setUser(savedUserEntity).setPasswordHash(passwordHash);
     passwordRepository.save(existingPasswordEntity);
+
+    RoleEntity defaultRole = new RoleEntity(null, "PLAYER", "GuitarTech Player", null);
+    roleRepository.save(defaultRole);
   }
 
   @AfterEach
   void tearDown() {
     passwordRepository.deleteAll();
     userRepository.deleteAll();
+    roleRepository.deleteAll();
   }
 
   @Test
@@ -148,6 +153,52 @@ public class TokenControllerTest extends AbstractIntegrationTest {
         .expectBody()
         .json(
             "{\"message\":\"Invalid username or password. Please try again.\",\"httpStatus\":401}");
+  }
+
+  @Test
+  @DisplayName("login() should return 400 when invalid property name")
+  void login_ShouldReturn_400WhenInvalidDto(@Autowired RestTestClient restClient) {
+    // Arrange
+    VerificationCodeDto dto = new VerificationCodeDto(INVALID_VERIFICATION_CODE);
+
+    // Act & Assert
+    restClient
+        .post()
+        .uri(BASE_URL + port + TOKENS_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(dto)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .json(
+            "{\"message\":\"Unknown property 'verification_code' in request"
+                + " body.\",\"httpStatus\":400}");
+  }
+
+  @Test
+  @DisplayName("login() should return 400 when invalid property type")
+  void login_ShouldReturn_400WhenInvalidDtoFormat(@Autowired RestTestClient restClient) {
+    // Arrange
+    String jsonPayload =
+        """
+        {
+          "username": "blag"
+          "email": "test@test.com"
+        }
+        """;
+
+    // Act & Assert
+    restClient
+        .post()
+        .uri(BASE_URL + port + TOKENS_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(jsonPayload)
+        .exchange()
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .json("{\"message\":\"Invalid request body format.\",\"httpStatus\":400}");
   }
 
   @Test

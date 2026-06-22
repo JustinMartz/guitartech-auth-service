@@ -1,31 +1,16 @@
 package tech.guitar.auth.service;
 
-import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import tech.guitar.auth.domain.User;
-import tech.guitar.auth.dto.RegistrationDto;
-import tech.guitar.auth.dto.UpdateRoleDto;
-import tech.guitar.auth.dto.UpdateUserDto;
-import tech.guitar.auth.dto.UpdatedUserResponseDto;
 import tech.guitar.auth.entity.UserEntity;
-import tech.guitar.auth.enums.Role;
-import tech.guitar.auth.exception.GuitarTechApiMessage;
 import tech.guitar.auth.exception.UserNotFoundException;
-import tech.guitar.auth.exception.UsernameExistsException;
 import tech.guitar.auth.mapper.UserMapper;
 import tech.guitar.auth.repository.UserRepository;
 
 @Service
 public class UserServiceImpl implements UserService {
-  private static final String GRANTED_AUTHORITY_ROLE_ADMIN = "ROLE_ADMIN";
-  private static final String ACCESS_DENIED_EXCEPTION_MESSAGE = "Only admins can update roles.";
-  private static final String ROLE_UPDATED_SUCCESS_MESSAGE = "Role updated successfully.";
-
   private UserRepository userRepository;
 
   public UserServiceImpl(UserRepository userRepository) {
@@ -33,73 +18,40 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
-  public User saveUnregisteredUser(RegistrationDto dto) {
-    UserEntity user = new UserEntity();
-    user.setExternalId(UUID.randomUUID());
-    user.setUsername(dto.username());
-    user.setEmail(dto.email());
-    user.setRole(Role.PLAYER);
-    user.setRegistered(false);
-
-    UserEntity savedUser = userRepository.save(user);
+  public User saveUnregisteredUser(User user) {
+    UserEntity unregisteredUserEntity = UserMapper.toEntity(user);
+    UserEntity savedUser = userRepository.save(unregisteredUserEntity);
 
     return UserMapper.toDomain(savedUser);
   }
 
-  @Override
-  public UpdatedUserResponseDto updateUsername(Authentication authentication, UpdateUserDto dto) {
-    Long authenticatedUserId = Long.parseLong(authentication.getName());
-    UserEntity userEntity =
-        userRepository.findById(authenticatedUserId).orElseThrow(UserNotFoundException::new);
-
-    if (!dto.username().equals(userEntity.getUsername())) {
-      if (userRepository.existsByUsername(dto.username())) {
-        throw new UsernameExistsException(dto.username());
-      }
-      userEntity.setUsername(dto.username());
-    } else {
-      return UserMapper.toUpdatedUserResponse(userEntity);
-    }
-
-    UserEntity updatedUser = userRepository.save(userEntity);
-
-    return UserMapper.toUpdatedUserResponse(updatedUser);
-  }
-
-  @Override
-  public GuitarTechApiMessage updateRole(
-      Long userId, UpdateRoleDto dto, Authentication authentication) {
-    boolean isAdmin =
-        authentication.getAuthorities().stream()
-            .anyMatch(auth -> GRANTED_AUTHORITY_ROLE_ADMIN.equals(auth.getAuthority()));
-
-    if (!isAdmin) {
-      throw new AccessDeniedException(ACCESS_DENIED_EXCEPTION_MESSAGE);
-    }
-
-    UserEntity existingUser =
-        userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
-
-    boolean isDifferentRole =
-        Role.fromString(dto.role()) != Role.fromString(existingUser.getRole());
-
-    if (isDifferentRole) {
-      existingUser.setRole(Role.fromString(dto.role()));
-      userRepository.save(existingUser);
-    }
-
-    return new GuitarTechApiMessage(ROLE_UPDATED_SUCCESS_MESSAGE, HttpStatus.OK);
-  }
-
-  public Optional<UserEntity> getUserByEmailAddress(String emailAddress) {
+  public User getUserByEmailAddress(String emailAddress) {
     Optional<UserEntity> userOptional = userRepository.findByEmail(emailAddress);
 
-    return userOptional;
+    if (userOptional.isPresent()) {
+      return UserMapper.toDomain(userOptional.get());
+    } else {
+      return null;
+    }
+  }
+
+  public User getUserByExternalId(UUID externalId) {
+    Optional<UserEntity> userOptional = userRepository.findByExternalId(externalId);
+
+    if (userOptional.isPresent()) {
+      return UserMapper.toDomain(userOptional.get());
+    } else {
+      throw new UserNotFoundException();
+    }
+  }
+
+  public boolean checkUsernameExists(String username) {
+    return userRepository.existsByUsername(username);
   }
 
   @Override
   public User lockRegistrationForUser(User user) {
-    user.setRegistrationLockedOn(Instant.now());
+    user.withRegistrationLocked();
     UserEntity userEntity = UserMapper.toEntity(user);
     UserEntity savedUser = userRepository.save(userEntity);
 
@@ -109,20 +61,11 @@ public class UserServiceImpl implements UserService {
   @Override
   public void deleteUser(User user) {
     UserEntity userEntity = UserMapper.toEntity(user);
-    if (userEntity == null) {
+    if (userEntity == null || userEntity.getId() == null) {
       return;
     }
 
     userRepository.delete(userEntity);
-  }
-
-  @Override
-  public User saveRegisteredUser(UserEntity userEntity) {
-    userEntity.setRegistered(true);
-    userEntity.setRegistrationLockedOn(null);
-    UserEntity savedUserEntity = userRepository.save(userEntity);
-
-    return UserMapper.toDomain(savedUserEntity);
   }
 
   @Override
@@ -134,5 +77,23 @@ public class UserServiceImpl implements UserService {
     }
 
     return null;
+  }
+
+  @Override
+  public User saveRegisteredUser(User user) {
+    UserEntity userEntity = UserMapper.toEntity(user);
+    userEntity.setRegistered(true);
+    userEntity.setRegistrationLockedOn(null);
+    UserEntity savedUserEntity = userRepository.save(userEntity);
+
+    return UserMapper.toDomain(savedUserEntity);
+  }
+
+  @Override
+  public User updateUsername(User user) {
+    UserEntity updatedUser = UserMapper.toEntity(user);
+    UserEntity savedUserEntity = userRepository.save(updatedUser);
+
+    return UserMapper.toDomain(savedUserEntity);
   }
 }

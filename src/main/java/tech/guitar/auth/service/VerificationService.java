@@ -1,5 +1,6 @@
 package tech.guitar.auth.service;
 
+import tech.guitar.auth.domain.VerificationCode;
 import tech.guitar.auth.entity.EmailVerificationCodeEntity;
 
 public interface VerificationService {
@@ -11,7 +12,7 @@ public interface VerificationService {
 
   void invalidateUnexpiredCodes(String emailAddress);
 
-  boolean validateCode(String verificationCode);
+  boolean validateCode(VerificationCode code);
 
-  String getEmailAddressByCode(String verificationCode);
+  String getEmailAddressByCode(VerificationCode code);
 }

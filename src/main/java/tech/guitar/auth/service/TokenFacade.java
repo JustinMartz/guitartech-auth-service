@@ -1,33 +1,39 @@
 package tech.guitar.auth.service;
 
 import java.time.Instant;
-import java.util.Optional;
+import java.util.Set;
 import org.springframework.stereotype.Component;
+import tech.guitar.auth.domain.Role;
 import tech.guitar.auth.domain.User;
+import tech.guitar.auth.domain.VerificationCode;
 import tech.guitar.auth.dto.LoginDto;
 import tech.guitar.auth.dto.UserJwtDto;
 import tech.guitar.auth.dto.VerificationCodeDto;
-import tech.guitar.auth.entity.UserEntity;
 import tech.guitar.auth.exception.InvalidCodeException;
 import tech.guitar.auth.exception.InvalidLoginException;
 import tech.guitar.auth.mapper.UserMapper;
 
 @Component
 public class TokenFacade {
-  private UserService userService;
-  private TokenService tokenService;
-  private PasswordService passwordService;
-  private VerificationService verificationService;
+  private static final String DEFAULT_ROLE = "PLAYER";
+
+  private final UserService userService;
+  private final TokenService tokenService;
+  private final PasswordService passwordService;
+  private final VerificationService verificationService;
+  private final RoleService roleService;
 
   public TokenFacade(
       UserService userService,
       TokenService tokenService,
       PasswordService passwordService,
-      VerificationService verificationService) {
+      VerificationService verificationService,
+      RoleService roleService) {
     this.userService = userService;
     this.tokenService = tokenService;
     this.passwordService = passwordService;
     this.verificationService = verificationService;
+    this.roleService = roleService;
   }
 
   public UserJwtDto login(LoginDto dto) {
@@ -42,7 +48,7 @@ public class TokenFacade {
     }
 
     boolean passwordMatchesDto =
-        passwordService.checkPasswordMatchesDto(user.getId(), dto.password());
+        passwordService.checkPasswordMatchesDto(user.getExternalId(), dto.password());
 
     if (passwordMatchesDto == false) {
       throw new InvalidLoginException();
@@ -56,27 +62,29 @@ public class TokenFacade {
   }
 
   public UserJwtDto completeRegistration(VerificationCodeDto dto) {
-    boolean isCodeValid = verificationService.validateCode(dto.verificationCode());
+    VerificationCode code = new VerificationCode(dto.verificationCode());
+    boolean isCodeValid = verificationService.validateCode(code);
 
     if (isCodeValid) {
-      String userEmailAddress = verificationService.getEmailAddressByCode(dto.verificationCode());
-      Optional<UserEntity> userEntityOptional = userService.getUserByEmailAddress(userEmailAddress);
+      String userEmailAddress = verificationService.getEmailAddressByCode(code);
+      User user = userService.getUserByEmailAddress(userEmailAddress);
 
-      if (userEntityOptional.isEmpty()) {
+      if (user == null) {
         verificationService.invalidateUnexpiredCodes(userEmailAddress);
         throw new InvalidCodeException();
       }
 
-      UserEntity userEntity = userEntityOptional.get();
+      if (user.isRegistered() == false) {
+        Role defaultRole = roleService.getRoleByName(DEFAULT_ROLE);
+        user = user.withAssignedRoles(Set.of(defaultRole));
+        // TODO: set is registered here, make a generic saveUser() method in service
 
-      if (userEntity.isRegistered() == false) {
-        userService.saveRegisteredUser(userEntity);
+        User registeredUser = userService.saveRegisteredUser(user);
         verificationService.invalidateUnexpiredCodes(userEmailAddress);
 
-        User user = UserMapper.toDomain(userEntity);
-        String token = tokenService.generateToken(user);
+        String token = tokenService.generateToken(registeredUser);
         Instant expiresAt = tokenService.getTokenExpirationInstant();
-        UserJwtDto response = UserMapper.toUserJwt(user, token, expiresAt);
+        UserJwtDto response = UserMapper.toUserJwt(registeredUser, token, expiresAt);
 
         return response;
       } else {

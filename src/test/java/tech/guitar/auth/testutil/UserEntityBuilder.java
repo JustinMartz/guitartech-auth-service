@@ -1,22 +1,24 @@
 package tech.guitar.auth.testutil;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
+import tech.guitar.auth.entity.RoleEntity;
 import tech.guitar.auth.entity.UserEntity;
-import tech.guitar.auth.enums.Role;
 
 public class UserEntityBuilder {
   private Long id;
   private UUID externalId;
   private String username;
   private String email;
-  private Role role = Role.PLAYER;
-  private boolean isPaidUser = false;
+  private Set<RoleEntity> roles = new HashSet<>();
 
   private UserEntityBuilder() {
     this.externalId = UUID.randomUUID();
     long nanoTime = System.nanoTime();
     this.username = "testuser_" + nanoTime;
     this.email = "test_" + nanoTime + "@example.com";
+    this.roles = new HashSet<>();
   }
 
   public static UserEntityBuilder aUser() {
@@ -43,18 +45,8 @@ public class UserEntityBuilder {
     return this;
   }
 
-  public UserEntityBuilder withRole(Role role) {
-    this.role = role;
-    return this;
-  }
-
-  public UserEntityBuilder asPaidUser() {
-    this.isPaidUser = true;
-    return this;
-  }
-
-  public UserEntityBuilder asFreeUser() {
-    this.isPaidUser = false;
+  public UserEntityBuilder withRole(RoleEntity role) {
+    this.roles = Set.of(role);
     return this;
   }
 
@@ -64,17 +56,7 @@ public class UserEntityBuilder {
     user.setExternalId(externalId);
     user.setUsername(username);
     user.setEmail(email);
-    user.setRole(role);
-    user.setPaidUser(isPaidUser);
+    user.setRoles(roles);
     return user;
-  }
-
-  /**
-   * Convenience method to create unique users in a loop.
-   */
-  public UserEntityBuilder withUniqueUsername(int suffix) {
-    this.username = "user" + suffix;
-    this.email = "user" + suffix + "@example.com";
-    return this;
   }
 }
