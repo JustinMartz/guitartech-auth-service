@@ -71,12 +71,15 @@ jacocoTestReport {
 	}
 	afterEvaluate {
 		classDirectories.setFrom(files(classDirectories.files.collect {
-			fileTree(dir: it, exclude: ['/Users/justinmartz/src/guitartech/guitartech-auth-service/src/main/java/tech/guitar/auth/GuitartechAuthServiceApplication.java',
-			'/Users/justinmartz/src/guitartech/guitartech-auth-service/src/main/java/tech/guitar/auth/config/DevEnvironmentInitializer.java',
-			'/Users/justinmartz/src/guitartech/guitartech-auth-service/src/main/java/tech/guitar/auth/config/AuthenticationEntryPointImpl.java'])
+			fileTree(dir: it, exclude: [
+				'tech/guitar/auth/GuitartechAuthServiceApplication.class',
+				'tech/guitar/auth/config/DevEnvironmentInitializer.class',
+				'tech/guitar/auth/config/AuthenticationEntryPointImpl.class'
+			])
 		}))
 	}
 }
+
 
 jar {
 	enabled = false
